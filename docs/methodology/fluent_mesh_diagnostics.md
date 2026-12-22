@@ -28,7 +28,7 @@ The imported face-zone type may initially be wall; the V0.16 solver workflow exp
 - The fluid domain must be a cell zone.
 - Inlet, outlet, and wall must each be face zones.
 - The three boundary names must be distinct.
-- Every reported zone must have a non-zero entity count.
+- Every required zone must have a non-zero entity count; unrelated empty zones do not block the pipe workflow.
 - Unsupported Fluent thread types are rejected with an actionable error.
 
 ## Verification boundary
