@@ -88,6 +88,7 @@ class RotatingWallPreparation:
     nominal_wall_shear_stress_pa: float
     viscous_heat_flux_w_m2: float
     rotor_wetted_area_m2: float
+    estimated_viscous_torque_nm: float
     estimated_viscous_dissipation_w: float
     angular_velocity_rad_s: float
     rotation_axis_unit_vector: tuple[float, float, float]
@@ -123,6 +124,11 @@ def prepare_rotating_wall_case(
     heat_flux = shear_stress * surface_speed
     area = tau * config.inner_radius_m * config.axial_length_m
     heat_rate = heat_flux * area
+    torque = (
+        shear_stress
+        * area
+        * config.inner_radius_m
+    )
     reynolds = (
         state.density_kg_m3
         * surface_speed
@@ -143,6 +149,7 @@ def prepare_rotating_wall_case(
         nominal_wall_shear_stress_pa=shear_stress,
         viscous_heat_flux_w_m2=heat_flux,
         rotor_wetted_area_m2=area,
+        estimated_viscous_torque_nm=torque,
         estimated_viscous_dissipation_w=heat_rate,
         angular_velocity_rad_s=float(config.angular_velocity_rad_s),
         rotation_axis_unit_vector=axis,
@@ -156,7 +163,7 @@ def prepare_rotating_wall_case(
             "Confirm absolute or relative wall motion matches the chosen reference frame.",
             "Enable the energy equation before interpreting viscous heating.",
             "Inspect mesh resolution and quality across the radial clearance.",
-            "Check the solved torque and heat balance against independent estimates.",
+            "Compare solved rotor torque with the Couette estimate and check heat balance.",
         ),
         assumptions=(
             "concentric cylindrical walls",
