@@ -16,7 +16,7 @@ The project is organized around transparent engineering models with SI units, ex
 | Dynamics | Ball-bearing characteristic frequencies | FTF, BPFO, BPFI, and BSF under idealized kinematics |
 | Vibration | Time-series validation and FFT amplitude spectrum | Basic single-sided spectrum; no envelope analysis or classifier |
 | Thermal | Cylindrical-wall thermal resistance | One-dimensional steady conduction and convection |
-| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh pipe mesh generator, and laminar pipe case workflow | Constant-property oil, laminar model, velocity inlet, pressure outlet, stationary wall, steady solve, and analytical pressure comparison; live Fluent run remains unverified |
+| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh pipe mesh generator, laminar pipe workflow, and mesh preflight diagnostics | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
 | Lubrication flow | Passage velocity, hydraulic diameter, Reynolds number, mass flow, and laminar oil-feed pressure loss | Preliminary steady internal-flow calculations and straight circular-tube Hagen–Poiseuille model |
 
 ## Installation
@@ -98,8 +98,9 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.14 — Gmsh mesh preparation for a straight circular oil-feed passage
 - [x] V0.15 — PyFluent reader for native CFF mesh files
 - [x] V0.16 — Automated laminar circular-pipe Fluent setup and analytical comparison workflow
-- [ ] V0.17 — Live Fluent validation and mesh interoperability verification
-- [ ] V0.18 — Thermal and rotating-wall effects after baseline verification
+- [x] V0.17 — Fluent mesh-zone inventory and preflight validation
+- [ ] V0.18 — Live Fluent validation and mesh interoperability verification
+- [ ] V0.19 — Thermal and rotating-wall effects after baseline verification
 
 ## License
 
