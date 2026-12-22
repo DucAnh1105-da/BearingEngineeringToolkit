@@ -161,3 +161,11 @@ def test_gmsh_neutral_export_contains_named_volume_and_boundaries(
     assert "BOUNDARY CONDITIONS" in neutral_text
     for zone_name in ("fluid", "inlet", "outlet", "wall"):
         assert zone_name in neutral_text
+
+
+
+def test_neutral_mesh_generator_rejects_gmsh_msh_extension(
+    config: CircularPipeMeshConfig,
+) -> None:
+    with pytest.raises(ValueError, match=".neu"):
+        generate_circular_pipe_neutral_mesh(config, "pipe.msh")
