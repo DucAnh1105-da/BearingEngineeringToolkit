@@ -33,6 +33,7 @@ class LaminarPipeCaseConfig:
     wall_zone_name: str = "wall"
     material_name: str = "bearing-oil"
     outlet_gauge_pressure_pa: float = 0.0
+    create_report_monitors: bool = True
 
     def __post_init__(self) -> None:
         if not isinstance(self.passage, CircularOilFeedPassage):
@@ -60,6 +61,8 @@ class LaminarPipeCaseConfig:
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} must not be empty")
+        if not isinstance(self.create_report_monitors, bool):
+            raise TypeError("create_report_monitors must be a boolean")
         if (
             isinstance(self.outlet_gauge_pressure_pa, bool)
             or not isinstance(self.outlet_gauge_pressure_pa, (int, float))
