@@ -1,8 +1,8 @@
 """Independent solver-convergence and mass-balance screening utilities."""
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from math import isfinite
-from collections.abc import Mapping, Sequence
 
 
 @dataclass(frozen=True, slots=True)
