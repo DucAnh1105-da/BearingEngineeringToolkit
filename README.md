@@ -16,7 +16,7 @@ The project is organized around transparent engineering models with SI units, ex
 | Dynamics | Ball-bearing characteristic frequencies | FTF, BPFO, BPFI, and BSF under idealized kinematics |
 | Vibration | Time-series validation and FFT amplitude spectrum | Basic single-sided spectrum; no envelope analysis or classifier |
 | Thermal | Cylindrical-wall thermal resistance | One-dimensional steady conduction and convection |
-| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh .msh/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, mesh preflight diagnostics, post-solve acceptance assessment, and three-grid mesh-independence/GCI analysis | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
+| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh .msh/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, mesh preflight diagnostics, post-solve acceptance assessment, and three-grid mesh-independence/GCI analysis and matched three-mesh Fluent study runner | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
 | Lubrication flow | Passage velocity, hydraulic diameter, Reynolds number, mass flow, and laminar oil-feed pressure loss | Preliminary steady internal-flow calculations and straight circular-tube Hagen–Poiseuille model |
 
 ## Installation
@@ -115,8 +115,8 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.21 — Fluent residual-monitor extraction and reporting
 - [x] V0.22 — Post-solve residual and analytical-pressure acceptance assessment
 - [x] V0.23 — Three-grid Richardson extrapolation and GCI assessment
-- [ ] V0.24 — Live Fluent solver validation and three-grid mesh study
-- [ ] V0.25 — Thermal and rotating-wall effects after baseline verification
+- [x] V0.24 — Matched three-mesh Fluent study runner and JSON GCI report\n- [ ] V0.25 — Live Fluent solver validation, residual acceptance, and mesh study
+- [ ] V0.26 — Thermal and rotating-wall effects after baseline verification
 
 ## License
 
