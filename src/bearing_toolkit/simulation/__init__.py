@@ -11,16 +11,16 @@ from bearing_toolkit.simulation.ansys_mechanical import (
 from bearing_toolkit.simulation.ansys_workflows import (
     prepare_static_structural_model,
 )
+from bearing_toolkit.simulation.laminar_pipe import (
+    LaminarPipeCaseConfig,
+    LaminarPipeCFDResult,
+    run_laminar_pipe_case,
+)
 from bearing_toolkit.simulation.mesh_diagnostics import (
     FluentMeshReport,
     FluentZoneSummary,
     inspect_fluent_mesh,
     validate_pipe_mesh_zones,
-)
-from bearing_toolkit.simulation.laminar_pipe import (
-    LaminarPipeCaseConfig,
-    LaminarPipeCFDResult,
-    run_laminar_pipe_case,
 )
 
 __all__ = [
