@@ -27,7 +27,7 @@ def test_characteristic_frequencies_match_kinematic_reference(
     assert result.fundamental_train_frequency_hz == pytest.approx(12.27272727)
     assert result.ball_pass_frequency_outer_hz == pytest.approx(110.45454545)
     assert result.ball_pass_frequency_inner_hz == pytest.approx(159.54545455)
-    assert result.ball_spin_frequency_hz == pytest.approx(80.04545455)
+    assert result.ball_spin_frequency_hz == pytest.approx(79.77272727)
 
 
 def test_inner_and_outer_pass_frequency_relationship(
