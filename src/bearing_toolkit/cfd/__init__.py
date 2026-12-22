@@ -10,6 +10,7 @@ from bearing_toolkit.cfd.mesh import (
     CircularPipeMeshConfig,
     CircularPipeMeshResult,
     generate_circular_pipe_mesh,
+    generate_circular_pipe_neutral_mesh,
 )
 from bearing_toolkit.cfd.pressure_drop import (
     CircularOilFeedPassage,
@@ -28,4 +29,5 @@ __all__ = [
     "calculate_internal_flow",
     "calculate_laminar_pressure_drop",
     "generate_circular_pipe_mesh",
+    "generate_circular_pipe_neutral_mesh",
 ]
