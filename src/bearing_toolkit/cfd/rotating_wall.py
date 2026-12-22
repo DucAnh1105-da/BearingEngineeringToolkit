@@ -175,3 +175,88 @@ def prepare_rotating_wall_case(
             "viscous dissipation estimate excludes other heat sources and losses",
         ),
     )
+
+
+
+@dataclass(frozen=True, slots=True)
+class RotatingWallSensitivityPoint:
+    """One parameter combination in a rotating-wall Couette sensitivity study."""
+
+    lubricant_temperature_k: float
+    dynamic_viscosity_pa_s: float
+    radial_gap_m: float
+    angular_velocity_rad_s: float
+    estimated_viscous_torque_nm: float
+    estimated_viscous_dissipation_w: float
+    gap_reynolds_number: float
+
+
+def run_rotating_wall_sensitivity_study(
+    base_config: RotatingWallCaseConfig,
+    *,
+    radial_gaps_m: tuple[float, ...],
+    angular_velocities_rad_s: tuple[float, ...],
+    lubricant_temperatures_k: tuple[float, ...] | None = None,
+) -> tuple[RotatingWallSensitivityPoint, ...]:
+    """Evaluate a Cartesian parameter sweep without launching Ansys.
+
+    Every combination is evaluated using the same narrow-gap Couette model
+    as :func:`prepare_rotating_wall_case`. The returned tuple is ordered by
+    temperature, radial gap, then angular velocity.
+    """
+    from dataclasses import replace
+
+    if not isinstance(base_config, RotatingWallCaseConfig):
+        raise TypeError("base_config must be a RotatingWallCaseConfig instance")
+
+    def validate_values(name: str, values: tuple[float, ...]) -> None:
+        if not isinstance(values, tuple) or not values:
+            raise ValueError(f"{name} must be a non-empty tuple")
+        for value in values:
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not isfinite(value)
+            ):
+                raise ValueError(f"{name} values must be finite numbers")
+            if name == "radial_gaps_m" and value <= 0.0:
+                raise ValueError("radial_gaps_m values must be positive")
+
+    validate_values("radial_gaps_m", radial_gaps_m)
+    validate_values("angular_velocities_rad_s", angular_velocities_rad_s)
+    temperatures = (
+        (base_config.lubricant_temperature_k,)
+        if lubricant_temperatures_k is None
+        else lubricant_temperatures_k
+    )
+    validate_values("lubricant_temperatures_k", temperatures)
+    if any(value <= 0.0 for value in temperatures):
+        raise ValueError("lubricant_temperatures_k values must be positive")
+
+    points: list[RotatingWallSensitivityPoint] = []
+    for temperature in temperatures:
+        for gap in radial_gaps_m:
+            for angular_velocity in angular_velocities_rad_s:
+                config = replace(
+                    base_config,
+                    lubricant_temperature_k=temperature,
+                    radial_gap_m=gap,
+                    angular_velocity_rad_s=angular_velocity,
+                )
+                result = prepare_rotating_wall_case(config)
+                points.append(
+                    RotatingWallSensitivityPoint(
+                        lubricant_temperature_k=temperature,
+                        dynamic_viscosity_pa_s=result.dynamic_viscosity_pa_s,
+                        radial_gap_m=gap,
+                        angular_velocity_rad_s=angular_velocity,
+                        estimated_viscous_torque_nm=(
+                            result.estimated_viscous_torque_nm
+                        ),
+                        estimated_viscous_dissipation_w=(
+                            result.estimated_viscous_dissipation_w
+                        ),
+                        gap_reynolds_number=result.gap_reynolds_number,
+                    )
+                )
+    return tuple(points)
