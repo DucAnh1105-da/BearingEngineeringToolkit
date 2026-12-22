@@ -47,8 +47,13 @@ If a monitor set contains multiple report series, pass the corresponding `*_seri
 
 A passing result means only that the configured final residuals, pressure-drop plateau, and inlet/outlet mass-flow balance satisfy the selected numerical screening thresholds. It does not establish mesh independence, physical-model validity, correct boundary conditions, or agreement with experimental measurements.
 
-When using the two surface-pressure monitors, their iteration axes must match exactly; pressure drop is calculated as inlet minus outlet for each matched iteration. When using a single pressure-drop monitor, that report must already represent inlet minus outlet pressure. Mass flow is compared by magnitude because Fluent commonly uses opposite outward-normal signs at inlet and outlet surfaces.
+When using the two surface-pressure monitors, their iteration axes must match exactly; pressure drop is calculated as inlet minus outlet for each matched iteration. The residual and both mass-flow monitor axes must also match the pressure axis exactly. When using a single pressure-drop monitor, that report must already represent inlet minus outlet pressure. Mass flow is compared by magnitude because Fluent commonly uses opposite outward-normal signs at inlet and outlet surfaces.
 
 ## Current boundary
 
 The workflow creates four surface report definitions automatically. The pressure difference is derived in Python from the two surface-pressure histories, avoiding an unverified Fluent expression-report settings API. GitHub CI validates the settings-tree configuration and monitor processing with mocks; it does not launch a live Fluent solver. Verify generated report-plot names and history extraction on the installed Fluent release before relying on them for convergence decisions.
+
+
+## V0.31 data-integrity checks
+
+The convergence extractor now checks all four monitor timelines (residual, pressure, inlet mass flow, and outlet mass flow) before calculating the screening report. Every numeric series must contain exactly one value per iteration entry. This prevents a plausible-looking convergence result from being assembled from truncated or offset monitor histories. It does not interpolate, resample, or infer missing iterations.
