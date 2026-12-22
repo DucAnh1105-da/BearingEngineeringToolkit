@@ -29,10 +29,15 @@ from bearing_toolkit.simulation.mesh_diagnostics import (
     validate_fluent_pipe_mesh,
     validate_pipe_mesh_zones,
 )
-from bearing_toolkit.simulation.solver_convergence import (\n    SolverConvergenceCriteria,\n    SolverConvergenceReport,\n    assess_solver_convergence,\n)\nfrom bearing_toolkit.simulation.mesh_independence import (
+from bearing_toolkit.simulation.mesh_independence import (
     MeshIndependenceReport,
     MeshStudyPoint,
     assess_mesh_independence,
+)
+from bearing_toolkit.simulation.solver_convergence import (
+    SolverConvergenceCriteria,
+    SolverConvergenceReport,
+    assess_solver_convergence,
 )
 
 __all__ = [
@@ -48,7 +53,10 @@ __all__ = [
     "assess_laminar_pipe_result",
     "MeshIndependenceReport",
     "MeshStudyPoint",
-    "assess_mesh_independence",\n    "SolverConvergenceCriteria",\n    "SolverConvergenceReport",\n    "assess_solver_convergence",
+    "assess_mesh_independence",
+    "SolverConvergenceCriteria",
+    "SolverConvergenceReport",
+    "assess_solver_convergence",
     "MechanicalSession",
     "MechanicalSessionConfig",
     "prepare_static_structural_model",
