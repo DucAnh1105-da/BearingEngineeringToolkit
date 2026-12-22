@@ -15,7 +15,7 @@ from bearing_toolkit.simulation.ansys_fluent import (
     FluentSession,
     FluentSessionConfig,
 )
-from bearing_toolkit.simulation.laminar_pipe import (
+from bearing_toolkit.simulation.laminar_pipe_validation import (\n    LaminarPipeAcceptanceCriteria,\n    assess_laminar_pipe_result,\n)\nfrom bearing_toolkit.simulation.laminar_pipe import (
     LaminarPipeCaseConfig,
     run_laminar_pipe_case,
 )
@@ -100,7 +100,7 @@ def main() -> None:
             "same_case_configuration_used": True,
         },
         "runs": runs,
-        "mesh_independence": asdict(gci_report),
+        "mesh_independence": gci_report,\n        "mesh_independence_error": gci_error,
         "limitations": [
             "A fixed iteration count does not guarantee solver convergence.",
             "GCI assumes systematic, geometrically similar mesh refinement.",
@@ -112,7 +112,7 @@ def main() -> None:
     print(serialized)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(serialized + "\n", encoding="utf-8")
-    print(f"Study report written to: {args.output.resolve()}")
+    print(f"Study report written to: {args.output.resolve()}")\n    if gci_report is None:\n        raise SystemExit("Mesh study not accepted; inspect the JSON report and solver results.")
 
 
 if __name__ == "__main__":
