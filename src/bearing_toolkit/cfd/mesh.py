@@ -148,7 +148,6 @@ def _generate_circular_pipe_mesh(
             gmsh.finalize()
 
 
-
 def generate_circular_pipe_mesh(
     config: CircularPipeMeshConfig,
     output_path: str | Path,
