@@ -177,13 +177,13 @@ def run_laminar_pipe_case(
     reduction = client.fields.reduction
     inlet_pressure = float(
         reduction.area_average(
-            expression="StaticPressure",
+            expression="AbsolutePressure",
             locations=[config.inlet_zone_name],
         )
     )
     outlet_pressure = float(
         reduction.area_average(
-            expression="StaticPressure",
+            expression="AbsolutePressure",
             locations=[config.outlet_zone_name],
         )
     )
