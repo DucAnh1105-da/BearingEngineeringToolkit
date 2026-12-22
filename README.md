@@ -17,7 +17,7 @@ The project is organized around transparent engineering models with SI units, ex
 | Vibration | Time-series validation and FFT amplitude spectrum | Basic single-sided spectrum; no envelope analysis or classifier |
 | Thermal | Cylindrical-wall thermal resistance | One-dimensional steady conduction and convection |
 | CFD | PyFluent session adapter | Session lifecycle and TUI access; no bearing CFD solution yet |
-| Lubrication flow | Passage velocity, hydraulic diameter, Reynolds number, and mass flow | Preliminary steady internal-flow calculations with constant lubricant properties |
+| Lubrication flow | Passage velocity, hydraulic diameter, Reynolds number, mass flow, and laminar oil-feed pressure loss | Preliminary steady internal-flow calculations and straight circular-tube Hagen–Poiseuille model |
 
 ## Installation
 
@@ -85,7 +85,7 @@ The current models are preliminary and intentionally bounded. They do not consti
 
 - [x] V0.11 — PyFluent session adapter
 - [x] V0.12 — Lubricant properties and preliminary internal-flow calculations
-- [ ] V0.13 — Simplified oil-feed passage geometry and pressure-drop verification
+- [x] V0.13 — Circular oil-feed passage and laminar pressure-drop verification
 - [ ] V0.14 — Reproducible, low-cost Fluent baseline case
 - [ ] V0.15 — Thermal and rotating-wall effects after baseline verification
 
