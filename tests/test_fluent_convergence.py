@@ -2,11 +2,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from bearing_toolkit.simulation.solver_convergence import SolverConvergenceCriteria
-
 from bearing_toolkit.simulation.fluent_convergence import (
     assess_fluent_solver_convergence,
 )
+from bearing_toolkit.simulation.solver_convergence import SolverConvergenceCriteria
+
 
 
 class FakeMonitors:
@@ -88,10 +88,7 @@ def test_explicit_pressure_series_resolves_ambiguous_set() -> None:
         inlet_mass_flow_monitor_set="mass-flow-inlet",
         outlet_mass_flow_monitor_set="mass-flow-outlet",
         pressure_drop_series="dp",
-        criteria=__import__(
-            "bearing_toolkit.simulation.solver_convergence",
-            fromlist=["SolverConvergenceCriteria"],
-        ).SolverConvergenceCriteria(pressure_window=4),
+        criteria=SolverConvergenceCriteria(pressure_window=4),
     )
     assert result.report.pressure_stable
 
@@ -101,7 +98,10 @@ def test_accepts_numpy_monitor_arrays() -> None:
 
     monitors = FakeMonitors()
     monitors.data = {
-        name: (np.asarray(iterations), {key: np.asarray(values) for key, values in series.items()})
+        name: (
+            np.asarray(iterations),
+            {key: np.asarray(values) for key, values in series.items()},
+        )
         for name, (iterations, series) in monitors.data.items()
     }
     assert assess(make_session(monitors)).report.accepted
