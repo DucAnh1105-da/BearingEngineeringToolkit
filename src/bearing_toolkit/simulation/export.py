@@ -79,7 +79,7 @@ def export_simulation_report(report: Any, output_path: str | Path) -> Path:
                 flattened = {
                     "schema_version": payload["schema_version"],
                     "report_type": payload["report_type"],
-                    **_flatten(payload["data"]),
+                    **_flatten(payload["data"], "data"),
                 }
                 writer = csv.DictWriter(
                     stream,
