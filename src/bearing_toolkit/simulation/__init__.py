@@ -12,14 +12,14 @@ from bearing_toolkit.simulation.ansys_workflows import (
     prepare_static_structural_model,
 )
 from bearing_toolkit.simulation.export import export_simulation_report
+from bearing_toolkit.simulation.fluent_convergence import (
+    FluentSolverConvergenceAssessment,
+    assess_fluent_solver_convergence,
+)
 from bearing_toolkit.simulation.fluent_diagnostics import (
     FluentDiagnosticCheck,
     FluentEnvironmentReport,
     inspect_fluent_environment,
-)
-from bearing_toolkit.simulation.fluent_convergence import (
-    FluentSolverConvergenceAssessment,
-    assess_fluent_solver_convergence,
 )
 from bearing_toolkit.simulation.fluent_monitors import (
     FluentPipeMonitorSetup,
