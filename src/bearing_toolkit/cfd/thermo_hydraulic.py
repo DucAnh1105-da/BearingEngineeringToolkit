@@ -166,9 +166,23 @@ def calculate_thermo_hydraulic_pipe_state(
         * volumetric_flow_rate_m3_s / (pi * inner_diameter_m**4)
     )
     final_shear = final_dp * inner_diameter_m / (4.0 * length_m)
-    final_heat = final_mass_flow * cp * (inlet_temperature_k - outlet_k)
-    energy_residual = final_heat - overall_conductance * (
-        mean_k - ambient_temperature_k
+    inlet_delta = inlet_temperature_k - ambient_temperature_k
+    outlet_delta = outlet_k - ambient_temperature_k
+    if abs(inlet_delta) <= 1.0e-14 and abs(outlet_delta) <= 1.0e-14:
+        log_mean_delta = 0.0
+    elif abs(outlet_delta) <= 1.0e-14:
+        log_mean_delta = 0.0
+    elif abs(inlet_delta - outlet_delta) <= 1.0e-12 * max(
+        abs(inlet_delta), abs(outlet_delta), 1.0
+    ):
+        log_mean_delta = 0.5 * (inlet_delta + outlet_delta)
+    else:
+        log_mean_delta = (inlet_delta - outlet_delta) / log(
+            inlet_delta / outlet_delta
+        )
+    final_heat = overall_conductance * log_mean_delta
+    energy_residual = (
+        final_mass_flow * cp * (inlet_temperature_k - outlet_k) - final_heat
     )
 
     return ThermoHydraulicPipeResult(
