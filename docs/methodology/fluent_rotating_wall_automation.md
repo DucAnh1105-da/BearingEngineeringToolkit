@@ -38,3 +38,17 @@ The example launches Fluent, reads the mesh, and applies the two wall conditions
 The function checks that both wall zones exist before changing either boundary. PyFluent setting calls are covered by mocked tests in CI. No live Fluent session has been used to verify the settings against the user's installed Ansys release. Version-specific live verification remains a separate milestone.
 
 Before solving, inspect the resulting wall settings in Fluent, verify the rotation axis and sign convention, select the correct reference frame, enable the energy model if thermal effects are required, and validate the mesh across the oil gap.
+
+
+## Read-back validation
+
+After setting the wall conditions, `validate_rotating_wall_configuration` reads the active settings back from Fluent and compares:
+- Rotating/stationary wall motion states.
+- Absolute-frame motion flag.
+- Rotational velocity specification.
+- Angular speed.
+- Rotation-axis origin and normalized direction.
+
+The function returns a structured report with one pass/fail check per setting. Missing zones or inaccessible settings are reported as failures; the function does not silently assume that a submitted setting was accepted.
+
+The example now applies the boundary conditions and performs this read-back check. It still does not initialize, iterate, save, or validate a converged flow solution.
