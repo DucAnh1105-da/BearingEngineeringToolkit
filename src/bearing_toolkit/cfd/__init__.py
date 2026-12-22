@@ -1,5 +1,10 @@
 """Computational fluid dynamics workflows and preliminary flow models."""
 
+from bearing_toolkit.cfd.benchmark import (
+    LaminarPipeBenchmark,
+    LaminarPipeBenchmarkPoint,
+    run_laminar_pipe_parametric_study,
+)
 from bearing_toolkit.cfd.lubrication import (
     FlowPassage,
     InternalFlowResult,
@@ -24,10 +29,13 @@ __all__ = [
     "CircularPipeMeshResult",
     "FlowPassage",
     "InternalFlowResult",
+    "LaminarPipeBenchmark",
+    "LaminarPipeBenchmarkPoint",
     "LaminarPressureDropResult",
     "LubricantProperties",
     "calculate_internal_flow",
     "calculate_laminar_pressure_drop",
     "generate_circular_pipe_mesh",
     "generate_circular_pipe_neutral_mesh",
+    "run_laminar_pipe_parametric_study",
 ]
