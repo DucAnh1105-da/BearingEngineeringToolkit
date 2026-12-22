@@ -23,3 +23,7 @@ def test_invalid_poissons_ratio_is_rejected(valid_material: Material, value: flo
     values["poissons_ratio"] = value
     with pytest.raises(ValueError):
         Material(**values)
+
+def test_boolean_material_property_is_rejected() -> None:
+    with pytest.raises(ValueError):
+        Material("Invalid", True, 0.3, 7800.0, 45.0, 460.0, 12e-6)
