@@ -1,13 +1,13 @@
-"""Run the reference laminar oil-feed pipe case in Ansys Fluent.
+"""Run and report the reference laminar oil-feed pipe case in Ansys Fluent.
 
 Usage:
-    python examples/cfd/run_laminar_pipe.py path/to/pipe.neu or path/to/pipe.msh.h5
-
-The mesh must be a Fluent-native CFF mesh with zones named:
-fluid, inlet, outlet, and wall.
+    python examples/cfd/run_laminar_pipe.py path/to/pipe.neu --output reports/pipe.json
 """
 
 import argparse
+import json
+from dataclasses import asdict
+from pathlib import Path
 
 from bearing_toolkit.cfd import CircularOilFeedPassage, LubricantProperties
 from bearing_toolkit.simulation.ansys_fluent import (
@@ -28,6 +28,12 @@ def main() -> None:
     )
     parser.add_argument("--flow-rate", type=float, default=1.0e-6, help="m^3/s")
     parser.add_argument("--iterations", type=int, default=300)
+    parser.add_argument("--cores", type=int, default=2)
+    parser.add_argument(
+        "--output",
+        type=Path,
+        help="Optional JSON report path",
+    )
     args = parser.parse_args()
 
     oil = LubricantProperties(
@@ -45,18 +51,39 @@ def main() -> None:
         iterations=args.iterations,
     )
 
-    with FluentSession.launch(FluentSessionConfig(processor_count=2)) as session:
+    with FluentSession.launch(
+        FluentSessionConfig(processor_count=args.cores)
+    ) as session:
+        fluent_version = session.product_version
         result = run_laminar_pipe_case(session, args.mesh, config)
 
-    print(f"Fluent iterations: {result.iterations}")
-    print(f"Reynolds number: {result.reynolds_number:.4f}")
-    print(f"Mean inlet velocity: {result.mean_velocity_m_s:.6f} m/s")
-    print(f"CFD pressure drop: {result.cfd_pressure_drop_pa:.6f} Pa")
-    print(
-        "Analytical pressure drop: "
-        f"{result.analytical_pressure_drop_pa:.6f} Pa"
-    )
-    print(f"Relative difference: {result.relative_error_percent:.3f} %")
+    report = {
+        "fluent_version": fluent_version,
+        "mesh_path": str(Path(args.mesh).expanduser().resolve()),
+        "case": {
+            "diameter_m": passage.diameter_m,
+            "length_m": passage.length_m,
+            "volumetric_flow_rate_m3_s": args.flow_rate,
+            "iterations": args.iterations,
+            "lubricant": asdict(oil),
+        },
+        "result": asdict(result),
+        "checks": {
+            "reynolds_below_2300": result.reynolds_number < 2300.0,
+            "positive_pressure_drop": result.cfd_pressure_drop_pa > 0.0,
+            "pressure_drop_relative_error_percent": result.relative_error_percent,
+        },
+        "convergence_note": (
+            "A fixed iteration count was used. Residual convergence was not "
+            "independently assessed by this baseline workflow."
+        ),
+    }
+    serialized = json.dumps(report, indent=2, allow_nan=False)
+    print(serialized)
+    if args.output is not None:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(serialized + "\n", encoding="utf-8")
+        print(f"Report written to: {args.output.resolve()}")
 
 
 if __name__ == "__main__":
