@@ -6,6 +6,10 @@ from pathlib import Path
 from typing import Any
 
 from bearing_toolkit.cfd.lubrication import LubricantProperties
+from bearing_toolkit.simulation.mesh_diagnostics import (
+    inspect_fluent_mesh,
+    validate_pipe_mesh_zones,
+)
 from bearing_toolkit.cfd.pressure_drop import (
     CircularOilFeedPassage,
     calculate_laminar_pressure_drop,
@@ -115,14 +119,16 @@ def run_laminar_pipe_case(
     client = session.client
     client.settings.mesh.check()
 
-    setup = client.settings.setup
-    cell_zones = setup.cell_zone_conditions.fluid.get_object_names()
-    if config.fluid_zone_name not in cell_zones:
-        raise ValueError(
-            f"Fluid cell zone {config.fluid_zone_name!r} was not found; "
-            f"available fluid zones: {cell_zones}"
-        )
+    mesh_report = inspect_fluent_mesh(session)
+    validate_pipe_mesh_zones(
+        mesh_report,
+        fluid_zone_name=config.fluid_zone_name,
+        inlet_zone_name=config.inlet_zone_name,
+        outlet_zone_name=config.outlet_zone_name,
+        wall_zone_name=config.wall_zone_name,
+    )
 
+    setup = client.settings.setup
     boundaries = setup.boundary_conditions
     boundaries.set_zone_type(
         zone_list=[config.inlet_zone_name],
