@@ -6,13 +6,13 @@ from pathlib import Path
 from typing import Any
 
 from bearing_toolkit.cfd.lubrication import LubricantProperties
-from bearing_toolkit.simulation.mesh_diagnostics import (
-    inspect_fluent_mesh,
-    validate_pipe_mesh_zones,
-)
 from bearing_toolkit.cfd.pressure_drop import (
     CircularOilFeedPassage,
     calculate_laminar_pressure_drop,
+)
+from bearing_toolkit.simulation.mesh_diagnostics import (
+    inspect_fluent_mesh,
+    validate_pipe_mesh_zones,
 )
 
 
