@@ -7,6 +7,7 @@ from bearing_toolkit.cfd import (
     CircularOilFeedPassage,
     CircularPipeMeshConfig,
     generate_circular_pipe_mesh,
+    generate_circular_pipe_neutral_mesh,
 )
 
 
@@ -121,3 +122,43 @@ def test_missing_physical_surface_is_rejected(
     gmsh.model.getBoundary.return_value = [(2, 11), (2, 12), (2, 13)]
     with pytest.raises(RuntimeError, match="identify all"):
         generate_circular_pipe_mesh(config, tmp_path / "pipe.msh")
+
+
+
+def test_neutral_mesh_generation_uses_gambit_extension(
+    config: CircularPipeMeshConfig, tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    gmsh = make_gmsh_mock()
+    monkeypatch.setitem(__import__("sys").modules, "gmsh", gmsh)
+    output = tmp_path / "pipe.neu"
+
+    result = generate_circular_pipe_neutral_mesh(config, output)
+
+    assert result.output_path == str(output.resolve())
+    assert gmsh.write.call_args.args == (str(output.resolve()),)
+    assert gmsh.model.setPhysicalName.call_count == 4
+
+
+def test_gmsh_neutral_export_contains_named_volume_and_boundaries(
+    tmp_path,
+) -> None:
+    try:
+        import gmsh  # noqa: F401
+    except (ImportError, OSError) as exc:
+        pytest.skip(f"Gmsh runtime is unavailable: {exc}")
+
+    output = tmp_path / "pipe.neu"
+    result = generate_circular_pipe_neutral_mesh(
+        CircularPipeMeshConfig(
+            passage=CircularOilFeedPassage(diameter_m=0.01, length_m=0.1),
+            target_size_m=0.004,
+        ),
+        output,
+    )
+
+    neutral_text = output.read_text(encoding="utf-8", errors="replace")
+    assert result.volume_element_count > 0
+    assert "ELEMENT GROUP" in neutral_text
+    assert "BOUNDARY CONDITIONS" in neutral_text
+    for zone_name in ("fluid", "inlet", "outlet", "wall"):
+        assert zone_name in neutral_text
