@@ -1,7 +1,7 @@
 """Time-domain validation and single-sided FFT spectrum for vibration signals."""
 
 from dataclasses import dataclass
-from typing import Sequence
+from collections.abc import Sequence
 
 
 @dataclass(frozen=True, slots=True)
