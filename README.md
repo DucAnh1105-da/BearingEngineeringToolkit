@@ -16,7 +16,7 @@ The project is organized around transparent engineering models with SI units, ex
 | Dynamics | Ball-bearing characteristic frequencies | FTF, BPFO, BPFI, and BSF under idealized kinematics |
 | Vibration | Time-series validation and FFT amplitude spectrum | Basic single-sided spectrum; no envelope analysis or classifier |
 | Thermal | Cylindrical-wall thermal resistance | One-dimensional steady conduction and convection |
-| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh pipe mesh generator, laminar pipe workflow, and mesh preflight diagnostics | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
+| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh CFF/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, and mesh preflight diagnostics | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
 | Lubrication flow | Passage velocity, hydraulic diameter, Reynolds number, mass flow, and laminar oil-feed pressure loss | Preliminary steady internal-flow calculations and straight circular-tube Hagen–Poiseuille model |
 
 ## Installation
@@ -71,21 +71,23 @@ The Ansys extras require a separately installed and licensed Ansys product. Inst
 
 The values above are illustrative inputs, not a lubricant specification or bearing design recommendation.
 
-## Run the laminar Fluent pipe case
+## Generate and import a Fluent-compatible pipe mesh
 
-The solver requires an installed and licensed Ansys Fluent environment and a Fluent-native mesh with zones named `fluid`, `inlet`, `outlet`, and `wall`:
+Generate a GAMBIT Neutral mesh with Gmsh physical groups:
 
-    python examples/cfd/run_laminar_pipe.py path/to/pipe.msh.h5
+    python examples/cfd/generate_pipe_mesh.py pipe.neu
 
-The example uses an illustrative reference oil and pipe operating point. See `docs/methodology/laminar_pipe_cfd.md` before adapting the inputs.
+The neutral export includes the fluid volume group and named inlet, outlet, and wall boundary sets. Install the optional Gmsh dependency with `python -m pip install -e ".[cfd-mesh]"`.
 
-## Validate a Fluent-native pipe mesh
+On a machine with Ansys Fluent installed and licensed, validate the exported mesh:
 
-Run this on a machine with Ansys Fluent installed and licensed:
+    python examples/cfd/validate_fluent_pipe_mesh.py pipe.neu --output reports/mesh_check.json
 
-    python examples/cfd/validate_fluent_pipe_mesh.py path/to/pipe.msh.h5 --output reports/mesh_check.json
+Then run the laminar pipe case:
 
-This launches Fluent, checks the mesh, and exports the zone inventory. The repository CI uses mocked sessions and does not perform a live Ansys run.
+    python examples/cfd/run_laminar_pipe.py pipe.neu
+
+A Fluent-native CFF file (`.msh.h5`) is also accepted. A Gmsh `.msh` file is not accepted directly. The example uses illustrative oil and pipe inputs; see `docs/methodology/laminar_pipe_cfd.md` before adapting them. GitHub CI uses mocked Fluent sessions and does not launch Ansys.
 
 ## Development and tests
 
@@ -108,8 +110,9 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.16 — Automated laminar circular-pipe Fluent setup and analytical comparison workflow
 - [x] V0.17 — Fluent mesh-zone inventory and preflight validation
 - [x] V0.18 — Fluent-native mesh preflight runner with JSON diagnostics
-- [ ] V0.19 — Live Fluent solver validation and Gmsh-to-Fluent interoperability
-- [ ] V0.20 — Thermal and rotating-wall effects after baseline verification
+- [x] V0.19 — Gmsh-to-Fluent GAMBIT Neutral mesh export and import path
+- [ ] V0.20 — Live Fluent solver validation and analytical CFD comparison
+- [ ] V0.21 — Thermal and rotating-wall effects after baseline verification
 
 ## License
 
