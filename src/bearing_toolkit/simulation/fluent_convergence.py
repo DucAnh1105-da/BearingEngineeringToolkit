@@ -76,6 +76,11 @@ def _read_monitor_set(
             raise RuntimeError(
                 f"Fluent monitor series {name!r} contains empty or non-finite data"
             )
+        if len(numeric) != len(iteration_values):
+            raise RuntimeError(
+                f"Fluent monitor series {name!r} in {monitor_set_name!r} has "
+                "a different number of values than its iteration axis"
+            )
         converted[name] = numeric
 
     return tuple(int(value) for value in iteration_values), converted
@@ -211,8 +216,25 @@ def assess_fluent_solver_convergence(
         pressure_label = (
             f"derived:{pressure_inlet_monitor_set}-{pressure_outlet_monitor_set}"
         )
-    _, inlet_data = _read_monitor_set(manager, inlet_mass_flow_monitor_set)
-    _, outlet_data = _read_monitor_set(manager, outlet_mass_flow_monitor_set)
+    inlet_mass_iterations, inlet_data = _read_monitor_set(
+        manager, inlet_mass_flow_monitor_set
+    )
+    outlet_mass_iterations, outlet_data = _read_monitor_set(
+        manager, outlet_mass_flow_monitor_set
+    )
+    axes = {
+        residual_monitor_set: residual_iterations,
+        pressure_label: pressure_iterations,
+        inlet_mass_flow_monitor_set: inlet_mass_iterations,
+        outlet_mass_flow_monitor_set: outlet_mass_iterations,
+    }
+    reference_name, reference_axis = next(iter(axes.items()))
+    for monitor_name, iteration_axis in axes.items():
+        if iteration_axis != reference_axis:
+            raise RuntimeError(
+                f"Fluent monitor iteration axes do not match: "
+                f"{reference_name!r} and {monitor_name!r}"
+            )
 
     _, inlet_history = _select_series(
         inlet_mass_flow_monitor_set, inlet_data, inlet_mass_flow_series
