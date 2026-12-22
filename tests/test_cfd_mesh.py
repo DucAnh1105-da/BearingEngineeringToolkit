@@ -124,7 +124,6 @@ def test_missing_physical_surface_is_rejected(
         generate_circular_pipe_mesh(config, tmp_path / "pipe.msh")
 
 
-
 def test_neutral_mesh_generation_uses_gambit_extension(
     config: CircularPipeMeshConfig, tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
