@@ -111,6 +111,14 @@ Create a rotating-wall case specification and first-order Couette estimates with
 
 The preparation output includes rotor surface speed, gap Reynolds number, nominal shear stress, estimated viscous dissipation, axis information, and a Fluent setup checklist. It does not automatically configure Fluent; see `docs/methodology/rotating_wall_case_preparation.md` for scope and assumptions.
 
+## Configure rotating-wall boundaries in Fluent
+
+For an existing Fluent-compatible mesh containing `rotor-wall` and `housing-wall` zones:
+
+    python examples/cfd/configure_fluent_rotating_wall.py bearing_gap.msh.h5
+
+This launches Fluent and applies the rotating-wall and stationary-wall settings only; it does not initialize or solve the case. See `docs/methodology/fluent_rotating_wall_automation.md` and verify settings against the installed Fluent release before solving.
+
 ## Generate and import a Fluent-compatible pipe mesh
 
 Generate a GAMBIT Neutral mesh with Gmsh physical groups:
