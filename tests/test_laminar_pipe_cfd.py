@@ -116,6 +116,18 @@ class FakeSession:
                     ),
                 ),
             ),
+            monitors=SimpleNamespace(
+                get_monitor_set_names=lambda: ["residual"],
+                get_monitor_set_data=lambda monitor_set_name: (
+                    [0, 1, 2],
+                    {
+                        "continuity": [1.0, 0.1, 0.01],
+                        "x-velocity": [1.0, 0.2, 0.02],
+                        "y-velocity": [1.0, 0.3, 0.03],
+                        "z-velocity": [1.0, 0.4, 0.04],
+                    },
+                ),
+            ),
             fields=SimpleNamespace(
                 solution_variable_info=SimpleNamespace(
                     get_zones_info=lambda: self.zone_inventory
@@ -164,6 +176,13 @@ def test_pipe_case_configures_and_solves(
     assert result.analytical_pressure_drop_pa == pytest.approx(93.7, rel=1e-3)
     assert result.relative_error_percent > 0.0
     assert result.reynolds_number < 2300.0
+    assert result.residual_iterations == 2
+    assert dict(result.final_residuals) == {
+        "continuity": 0.01,
+        "x-velocity": 0.02,
+        "y-velocity": 0.03,
+        "z-velocity": 0.04,
+    }
 
 
 def test_case_assigns_all_lubricant_properties(
@@ -251,6 +270,46 @@ def test_case_rejects_non_positive_pressure_drop(
         outlet_pressure=outlet_pressure,
     )
     with pytest.raises(RuntimeError, match="non-positive pressure drop"):
+        run_laminar_pipe_case(
+            session, tmp_path / "pipe.msh.h5", case_config
+        )
+
+
+
+def test_case_rejects_missing_residual_monitor(
+    case_config: LaminarPipeCaseConfig, tmp_path: Path
+) -> None:
+    session = FakeSession()
+    session.client.monitors.get_monitor_set_names = lambda: []
+    with pytest.raises(RuntimeError, match="residual monitor is unavailable"):
+        run_laminar_pipe_case(
+            session, tmp_path / "pipe.msh.h5", case_config
+        )
+
+
+def test_case_rejects_empty_residual_data(
+    case_config: LaminarPipeCaseConfig, tmp_path: Path
+) -> None:
+    session = FakeSession()
+    session.client.monitors.get_monitor_set_data = lambda monitor_set_name: (
+        [],
+        {},
+    )
+    with pytest.raises(RuntimeError, match="no iteration data"):
+        run_laminar_pipe_case(
+            session, tmp_path / "pipe.msh.h5", case_config
+        )
+
+
+def test_case_rejects_invalid_residual_values(
+    case_config: LaminarPipeCaseConfig, tmp_path: Path
+) -> None:
+    session = FakeSession()
+    session.client.monitors.get_monitor_set_data = lambda monitor_set_name: (
+        [1],
+        {"continuity": [float("nan")]},
+    )
+    with pytest.raises(RuntimeError, match="invalid final value"):
         run_laminar_pipe_case(
             session, tmp_path / "pipe.msh.h5", case_config
         )
