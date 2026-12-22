@@ -21,11 +21,6 @@ from bearing_toolkit.simulation.laminar_pipe_validation import (
     LaminarPipeAcceptanceReport,
     assess_laminar_pipe_result,
 )
-from bearing_toolkit.simulation.mesh_independence import (
-    MeshIndependenceReport,
-    MeshStudyPoint,
-    assess_mesh_independence,
-)
 from bearing_toolkit.simulation.mesh_diagnostics import (
     FluentMeshReport,
     FluentPipeMeshValidationResult,
@@ -33,6 +28,12 @@ from bearing_toolkit.simulation.mesh_diagnostics import (
     inspect_fluent_mesh,
     validate_fluent_pipe_mesh,
     validate_pipe_mesh_zones,
+)
+
+from bearing_toolkit.simulation.mesh_independence import (
+    MeshIndependenceReport,
+    MeshStudyPoint,
+    assess_mesh_independence,
 )
 
 __all__ = [
