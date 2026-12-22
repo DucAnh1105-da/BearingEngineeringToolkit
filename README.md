@@ -16,7 +16,7 @@ The project is organized around transparent engineering models with SI units, ex
 | Dynamics | Ball-bearing characteristic frequencies | FTF, BPFO, BPFI, and BSF under idealized kinematics |
 | Vibration | Time-series validation and FFT amplitude spectrum | Basic single-sided spectrum; no envelope analysis or classifier |
 | Thermal | Cylindrical-wall thermal resistance | One-dimensional steady conduction and convection |
-| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh CFF/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, and mesh preflight diagnostics | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
+| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh .msh/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, and mesh preflight diagnostics | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
 | Lubrication flow | Passage velocity, hydraulic diameter, Reynolds number, mass flow, and laminar oil-feed pressure loss | Preliminary steady internal-flow calculations and straight circular-tube Hagen–Poiseuille model |
 
 ## Installation
@@ -94,7 +94,7 @@ A Fluent-native CFF file (`.msh.h5`) is also accepted. A Gmsh `.msh` file is not
     python -m pytest
     ruff check src tests
 
-The test suite uses analytical identities, limiting cases, and input-validation checks. External Ansys and Gmsh operations require separate environment-level verification; passing unit tests does not imply that a live solver run has been completed.
+The test suite uses analytical identities, limiting cases, input-validation checks, and a live Gmsh neutral-export integration test. Ansys Fluent still requires separate environment-level validation; passing CI does not imply that a live Fluent solver run has been completed.
 
 ## Engineering limitations
 
