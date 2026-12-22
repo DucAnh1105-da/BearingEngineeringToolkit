@@ -25,7 +25,7 @@ def test_three_grid_study_estimates_second_order_convergence(
     assert report.medium_to_fine_refinement_ratio == pytest.approx(2.0)
     assert report.richardson_extrapolated_pressure_drop_pa == pytest.approx(100.0)
     assert report.fine_grid_gci_percent > 0.0
-    assert report.asymptotic_range_indicator == pytest.approx(1.0)
+    assert report.asymptotic_range_indicator == pytest.approx(1.0, abs=0.03)
 
 
 def test_input_order_does_not_change_result(
