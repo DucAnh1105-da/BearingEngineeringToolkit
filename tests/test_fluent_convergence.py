@@ -104,3 +104,59 @@ def test_accepts_numpy_monitor_arrays() -> None:
         for name, (iterations, series) in monitors.data.items()
     }
     assert assess(make_session(monitors)).report.accepted
+
+
+
+def test_derives_pressure_drop_from_inlet_and_outlet_monitors() -> None:
+    monitors = FakeMonitors()
+    monitors.data["pressure-inlet-rplot"] = (
+        [1, 2, 3, 4],
+        {"inlet-pressure": [210.0, 210.1, 209.9, 210.0]},
+    )
+    monitors.data["pressure-outlet-rplot"] = (
+        [1, 2, 3, 4],
+        {"outlet-pressure": [110.0, 110.0, 110.0, 110.0]},
+    )
+    result = assess_fluent_solver_convergence(
+        make_session(monitors),
+        inlet_mass_flow_monitor_set="mass-flow-inlet",
+        outlet_mass_flow_monitor_set="mass-flow-outlet",
+        pressure_inlet_monitor_set="pressure-inlet-rplot",
+        pressure_outlet_monitor_set="pressure-outlet-rplot",
+        criteria=SolverConvergenceCriteria(pressure_window=4),
+    )
+    assert result.report.pressure_stable
+    assert result.pressure_monitor_set == (
+        "derived:pressure-inlet-rplot-pressure-outlet-rplot"
+    )
+
+
+def test_rejects_mismatched_pressure_monitor_iteration_axes() -> None:
+    monitors = FakeMonitors()
+    monitors.data["pressure-inlet-rplot"] = (
+        [1, 2, 3, 4],
+        {"inlet-pressure": [210.0] * 4},
+    )
+    monitors.data["pressure-outlet-rplot"] = (
+        [1, 2, 4, 5],
+        {"outlet-pressure": [110.0] * 4},
+    )
+    with pytest.raises(RuntimeError, match="iteration axes do not match"):
+        assess_fluent_solver_convergence(
+            make_session(monitors),
+            inlet_mass_flow_monitor_set="mass-flow-inlet",
+            outlet_mass_flow_monitor_set="mass-flow-outlet",
+            pressure_inlet_monitor_set="pressure-inlet-rplot",
+            pressure_outlet_monitor_set="pressure-outlet-rplot",
+            criteria=SolverConvergenceCriteria(pressure_window=4),
+        )
+
+
+def test_requires_both_pressure_surface_monitors() -> None:
+    with pytest.raises(ValueError, match="provided together"):
+        assess_fluent_solver_convergence(
+            make_session(),
+            inlet_mass_flow_monitor_set="mass-flow-inlet",
+            outlet_mass_flow_monitor_set="mass-flow-outlet",
+            pressure_inlet_monitor_set="pressure-inlet-rplot",
+        )
