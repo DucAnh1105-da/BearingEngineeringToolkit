@@ -8,7 +8,6 @@ from bearing_toolkit.simulation.fluent_convergence import (
 from bearing_toolkit.simulation.solver_convergence import SolverConvergenceCriteria
 
 
-
 class FakeMonitors:
     def __init__(self) -> None:
         self.data = {
