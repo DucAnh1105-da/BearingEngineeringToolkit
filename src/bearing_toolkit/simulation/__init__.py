@@ -8,13 +8,13 @@ from bearing_toolkit.simulation.ansys_mechanical import (
     MechanicalSession,
     MechanicalSessionConfig,
 )
+from bearing_toolkit.simulation.ansys_workflows import (
+    prepare_static_structural_model,
+)
 from bearing_toolkit.simulation.laminar_pipe import (
     LaminarPipeCFDResult,
     LaminarPipeCaseConfig,
     run_laminar_pipe_case,
-)
-from bearing_toolkit.simulation.ansys_workflows import (
-    prepare_static_structural_model,
 )
 
 __all__ = [
