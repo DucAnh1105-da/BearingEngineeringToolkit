@@ -98,13 +98,16 @@ def validate_pipe_mesh_zones(
             "Fluent mesh is missing required zones: " + ", ".join(missing)
         )
 
-    empty = [
-        zone.name
+    required_names = (fluid_zone_name, *required_face_names)
+    zone_counts = {
+        zone.name: zone.entity_count
         for zone in (*report.cell_zones, *report.face_zones)
-        if zone.entity_count == 0
+    }
+    empty_required = [
+        name for name in required_names if zone_counts.get(name, 0) == 0
     ]
-    if empty:
+    if empty_required:
         raise ValueError(
-            "Fluent mesh contains required or unrelated empty zones: "
-            + ", ".join(repr(name) for name in empty)
+            "Fluent mesh contains empty required zones: "
+            + ", ".join(repr(name) for name in empty_required)
         )
