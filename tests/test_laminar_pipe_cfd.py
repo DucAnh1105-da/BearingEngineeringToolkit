@@ -213,3 +213,44 @@ def test_case_rejects_invalid_iteration_count(iterations: int) -> None:
 def test_case_rejects_wrong_config(tmp_path: Path) -> None:
     with pytest.raises(TypeError):
         run_laminar_pipe_case(FakeSession(), tmp_path / "pipe.msh.h5", None)
+
+
+
+@pytest.mark.parametrize(
+    ("inlet_pressure", "outlet_pressure"),
+    [(float("nan"), 0.0), (100.0, float("inf"))],
+)
+def test_case_rejects_non_finite_fluent_pressure(
+    case_config: LaminarPipeCaseConfig,
+    tmp_path: Path,
+    inlet_pressure: float,
+    outlet_pressure: float,
+) -> None:
+    session = FakeSession(
+        inlet_pressure=inlet_pressure,
+        outlet_pressure=outlet_pressure,
+    )
+    with pytest.raises(RuntimeError, match="non-finite"):
+        run_laminar_pipe_case(
+            session, tmp_path / "pipe.msh.h5", case_config
+        )
+
+
+@pytest.mark.parametrize(
+    ("inlet_pressure", "outlet_pressure"),
+    [(0.0, 100.0), (100.0, 100.0)],
+)
+def test_case_rejects_non_positive_pressure_drop(
+    case_config: LaminarPipeCaseConfig,
+    tmp_path: Path,
+    inlet_pressure: float,
+    outlet_pressure: float,
+) -> None:
+    session = FakeSession(
+        inlet_pressure=inlet_pressure,
+        outlet_pressure=outlet_pressure,
+    )
+    with pytest.raises(RuntimeError, match="non-positive pressure drop"):
+        run_laminar_pipe_case(
+            session, tmp_path / "pipe.msh.h5", case_config
+        )
