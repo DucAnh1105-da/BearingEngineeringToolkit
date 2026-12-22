@@ -18,7 +18,7 @@ The default oil properties and pipe geometry are identical to the reference sing
 
 ## Output
 
-The JSON report contains the mesh path, Fluent version, fluid cell count, pressure drop, residual values, per-mesh screening results, apparent order, Richardson-extrapolated pressure drop, and fine/medium GCI estimates. GCI is calculated only when all three meshes pass the configured residual and analytical-pressure screening limits. Set these with `--residual-tolerance` and `--max-pressure-error-percent`.
+The JSON report contains the mesh path, Fluent version, fluid cell count, pressure drop, residual values, per-mesh screening results, apparent order, Richardson-extrapolated pressure drop, and fine/medium GCI estimates. GCI is calculated only when all three meshes pass the configured final-residual screening. Analytical pressure-drop error is reported separately because coarse-grid discretization error is expected and should not invalidate a mesh-convergence study by itself. Set these with `--residual-tolerance` and `--max-pressure-error-percent`.
 
 ## Important interpretation
 
