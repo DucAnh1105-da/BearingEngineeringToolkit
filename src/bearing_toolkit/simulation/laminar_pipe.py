@@ -11,7 +11,7 @@ from bearing_toolkit.cfd.pressure_drop import (
     CircularOilFeedPassage,
     calculate_laminar_pressure_drop,
 )
-from bearing_toolkit.simulation.mesh_diagnostics import (
+from bearing_toolkit.simulation.fluent_monitors import (\n    configure_laminar_pipe_monitors,\n)\nfrom bearing_toolkit.simulation.mesh_diagnostics import (
     validate_fluent_pipe_mesh,
 )
 
@@ -205,7 +205,7 @@ def run_laminar_pipe_case(
         config.outlet_gauge_pressure_pa
     )
 
-    client.settings.solution.initialization.hybrid_initialize()
+    if config.create_report_monitors:\n        configure_laminar_pipe_monitors(\n            client.settings,\n            inlet_zone_name=config.inlet_zone_name,\n            outlet_zone_name=config.outlet_zone_name,\n        )\n\n    client.settings.solution.initialization.hybrid_initialize()
     client.settings.solution.run_calculation.iterate(
         iter_count=config.iterations
     )
