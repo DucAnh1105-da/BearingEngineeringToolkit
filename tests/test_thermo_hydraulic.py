@@ -102,3 +102,15 @@ def test_rejects_invalid_iteration_count(
 ) -> None:
     with pytest.raises(ValueError, match="max_iterations"):
         solve(oil_model, max_iterations=0)
+
+
+def test_reports_iteration_limit_without_claiming_convergence(
+    oil_model: LubricantTemperatureModel,
+) -> None:
+    result = solve(
+        oil_model,
+        max_iterations=1,
+        temperature_tolerance_k=1.0e-14,
+    )
+    assert result.iterations == 1
+    assert not result.converged
