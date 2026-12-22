@@ -83,9 +83,9 @@ On a machine with Ansys Fluent installed and licensed, validate the exported mes
 
     python examples/cfd/validate_fluent_pipe_mesh.py pipe.neu --output reports/mesh_check.json
 
-Then run the laminar pipe case:
+Then run the laminar pipe case and optionally save a JSON result report:
 
-    python examples/cfd/run_laminar_pipe.py pipe.neu
+    python examples/cfd/run_laminar_pipe.py pipe.neu --output reports/pipe_result.json
 
 A Fluent-native CFF file (`.msh.h5`) is also accepted. A Gmsh `.msh` file is not accepted directly. The example uses illustrative oil and pipe inputs; see `docs/methodology/laminar_pipe_cfd.md` before adapting them. GitHub CI uses mocked Fluent sessions and does not launch Ansys.
 
@@ -111,8 +111,9 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.17 — Fluent mesh-zone inventory and preflight validation
 - [x] V0.18 — Fluent-native mesh preflight runner with JSON diagnostics
 - [x] V0.19 — Gmsh-to-Fluent GAMBIT Neutral mesh export and import path
-- [ ] V0.20 — Live Fluent solver validation and analytical CFD comparison
-- [ ] V0.21 — Thermal and rotating-wall effects after baseline verification
+- [x] V0.20 — CFD pressure-result sanity checks and JSON reporting
+- [ ] V0.21 — Live Fluent solver validation and residual-convergence assessment
+- [ ] V0.22 — Thermal and rotating-wall effects after baseline verification
 
 ## License
 
