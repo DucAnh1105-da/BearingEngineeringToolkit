@@ -47,6 +47,6 @@ print(setup.mass_flow_inlet_monitor)
 
 - Definitions use fixed names. Calling the setup repeatedly replaces those named definitions.
 - The workflow creates separate inlet and outlet pressure histories, not an algebraic pressure-drop history.
-- `assess_fluent_solver_convergence` currently requires one pressure-drop monitor set. Create that expression report separately in Fluent before using the pressure-stability criterion.
+- `assess_fluent_solver_convergence` accepts either a pressure-drop monitor or the inlet/outlet pressure histories and derives pressure drop from matched iteration axes.
 - CI uses fake settings objects. It verifies the PyFluent settings-tree configuration, not successful creation in a live Fluent process.
 - Confirm generated report plot names and monitor history availability in the installed Fluent/PyFluent version before interpreting results.
