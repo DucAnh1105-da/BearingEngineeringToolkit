@@ -65,9 +65,10 @@ def main() -> None:
             session.read_fluent_mesh(resolved_mesh)
             session.client.settings.mesh.check()
             mesh_report = inspect_fluent_mesh(session)
-            cell_count = sum(zone.entity_count for zone in mesh_report.cell_zones)
+            fluid_zones = [zone for zone in mesh_report.cell_zones if zone.name == "fluid"]
+            cell_count = sum(zone.entity_count for zone in fluid_zones)
             if cell_count < 1:
-                raise RuntimeError(f"No fluid cells were reported for {resolved_mesh}")
+                raise RuntimeError(f"No cells were reported in the required fluid zone for {resolved_mesh}")
             fluent_version = session.product_version
             result = run_laminar_pipe_case(session, resolved_mesh, case)
 
