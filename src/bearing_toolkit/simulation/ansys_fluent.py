@@ -50,6 +50,12 @@ class FluentSession:
             raise RuntimeError("Fluent session is closed")
 
     @property
+    def client(self) -> Any:
+        """Expose the underlying PyFluent client while the session is active."""
+        self._ensure_open()
+        return self._client
+
+    @property
     def product_version(self) -> str:
         """Return the Fluent version reported by the active session."""
         self._ensure_open()
