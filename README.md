@@ -118,8 +118,10 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.24 — Matched three-mesh Fluent study runner and JSON GCI report
 - [x] V0.25 — Solver convergence, pressure-monitor stability, and mass-balance screening utilities
 - [x] V0.26 — PyFluent report-monitor extraction and convergence assessment
-- [x] V0.27 — Atomic JSON/CSV export for CFD results and convergence assessments\n- [ ] V0.28 — Fluent report-monitor creation and live solver validation
-- [ ] V0.29 — Thermal and rotating-wall effects after baseline verification
+- [x] V0.27 — Atomic JSON/CSV export for CFD results and convergence assessments
+- [x] V0.28 — Automated Fluent pipe pressure and mass-flow report monitors
+- [ ] V0.29 — Live solver validation and expression-based pressure-drop monitoring
+- [ ] V0.30 — Thermal and rotating-wall effects after baseline verification
 
 ## License
 
