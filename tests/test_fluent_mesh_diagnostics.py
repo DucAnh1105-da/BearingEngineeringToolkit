@@ -1,0 +1,153 @@
+from types import SimpleNamespace
+
+import pytest
+
+from bearing_toolkit.simulation.mesh_diagnostics import (
+    FluentMeshReport,
+    FluentZoneSummary,
+    inspect_fluent_mesh,
+    validate_pipe_mesh_zones,
+)
+
+
+class FakeZonesInfo(dict):
+    def __init__(self) -> None:
+        super().__init__(
+            fluid=SimpleNamespace(
+                thread_type="Cell",
+                zone_type="fluid",
+                zone_id=1,
+                count=1200,
+            ),
+            inlet=SimpleNamespace(
+                thread_type="Face",
+                zone_type="wall",
+                zone_id=2,
+                count=32,
+            ),
+            outlet=SimpleNamespace(
+                thread_type="Face",
+                zone_type="wall",
+                zone_id=3,
+                count=32,
+            ),
+            wall=SimpleNamespace(
+                thread_type="Face",
+                zone_type="wall",
+                zone_id=4,
+                count=800,
+            ),
+        )
+        self.zone_names = tuple(self.keys())
+
+
+class FakeSession:
+    def __init__(self) -> None:
+        zones = FakeZonesInfo()
+        self.client = SimpleNamespace(
+            fields=SimpleNamespace(
+                solution_variable_info=SimpleNamespace(
+                    get_zones_info=lambda: zones
+                )
+            )
+        )
+
+
+def test_inspect_fluent_mesh_returns_zone_inventory() -> None:
+    report = inspect_fluent_mesh(FakeSession())
+
+    assert [zone.name for zone in report.cell_zones] == ["fluid"]
+    assert [zone.name for zone in report.face_zones] == [
+        "inlet",
+        "outlet",
+        "wall",
+    ]
+    assert report.cell_zones[0].entity_count == 1200
+    assert report.face_zones[0].zone_type == "wall"
+    assert report.zone_names == ("fluid", "inlet", "outlet", "wall")
+
+
+def test_pipe_mesh_zone_validation_accepts_expected_zones() -> None:
+    report = inspect_fluent_mesh(FakeSession())
+
+    validate_pipe_mesh_zones(
+        report,
+        fluid_zone_name="fluid",
+        inlet_zone_name="inlet",
+        outlet_zone_name="outlet",
+        wall_zone_name="wall",
+    )
+
+
+def test_pipe_mesh_zone_validation_rejects_missing_inlet() -> None:
+    report = inspect_fluent_mesh(FakeSession())
+
+    with pytest.raises(ValueError, match="face zone 'supply'"):
+        validate_pipe_mesh_zones(
+            report,
+            fluid_zone_name="fluid",
+            inlet_zone_name="supply",
+            outlet_zone_name="outlet",
+            wall_zone_name="wall",
+        )
+
+
+def test_pipe_mesh_zone_validation_rejects_missing_fluid_zone() -> None:
+    report = inspect_fluent_mesh(FakeSession())
+
+    with pytest.raises(ValueError, match="fluid cell zone"):
+        validate_pipe_mesh_zones(
+            report,
+            fluid_zone_name="oil-domain",
+            inlet_zone_name="inlet",
+            outlet_zone_name="outlet",
+            wall_zone_name="wall",
+        )
+
+
+def test_pipe_mesh_zone_validation_rejects_duplicate_boundary_names() -> None:
+    report = inspect_fluent_mesh(FakeSession())
+
+    with pytest.raises(ValueError, match="must be distinct"):
+        validate_pipe_mesh_zones(
+            report,
+            fluid_zone_name="fluid",
+            inlet_zone_name="inlet",
+            outlet_zone_name="inlet",
+            wall_zone_name="wall",
+        )
+
+
+def test_pipe_mesh_zone_validation_rejects_empty_zone() -> None:
+    report = FluentMeshReport(
+        cell_zones=(
+            FluentZoneSummary("fluid", 1, "Cell", "fluid", 1200),
+        ),
+        face_zones=(
+            FluentZoneSummary("inlet", 2, "Face", "wall", 32),
+            FluentZoneSummary("outlet", 3, "Face", "wall", 32),
+            FluentZoneSummary("wall", 4, "Face", "wall", 0),
+        ),
+    )
+
+    with pytest.raises(ValueError, match="empty zones"):
+        validate_pipe_mesh_zones(
+            report,
+            fluid_zone_name="fluid",
+            inlet_zone_name="inlet",
+            outlet_zone_name="outlet",
+            wall_zone_name="wall",
+        )
+
+
+def test_inspect_rejects_unknown_thread_type() -> None:
+    session = FakeSession()
+    session.client.fields.solution_variable_info.get_zones_info = lambda: {
+        "mystery": SimpleNamespace(
+            thread_type="Other", zone_type="unknown", zone_id=5, count=1
+        ),
+        "zone_names": ["mystery"],
+    }
+
+    with pytest.raises(RuntimeError, match="Unsupported Fluent thread type"):
+        inspect_fluent_mesh(session)
