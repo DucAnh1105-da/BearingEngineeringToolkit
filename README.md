@@ -16,7 +16,7 @@ The project is organized around transparent engineering models with SI units, ex
 | Dynamics | Ball-bearing characteristic frequencies | FTF, BPFO, BPFI, and BSF under idealized kinematics |
 | Vibration | Time-series validation and FFT amplitude spectrum | Basic single-sided spectrum; no envelope analysis or classifier |
 | Thermal | Cylindrical-wall thermal resistance | One-dimensional steady conduction and convection |
-| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh .msh/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, mesh preflight diagnostics, post-solve acceptance assessment, three-grid mesh-independence/GCI analysis, matched three-mesh Fluent study runner, independent residual/pressure/mass-balance convergence assessment with PyFluent monitor extraction, pressure-drop derivation from matched inlet/outlet pressure histories, strict iteration-axis alignment across residual/pressure/mass-flow monitors, live Fluent environment preflight diagnostics, and atomic JSON/CSV report export | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
+| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh .msh/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, mesh preflight diagnostics, post-solve acceptance assessment, three-grid mesh-independence/GCI analysis, matched three-mesh Fluent study runner, independent residual/pressure/mass-balance convergence assessment with PyFluent monitor extraction, pressure-drop derivation from matched inlet/outlet pressure histories, strict iteration-axis alignment across residual/pressure/mass-flow monitors, live Fluent environment preflight diagnostics, atomic JSON/CSV report export, and Ansys-independent analytical laminar pipe parametric benchmarks | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
 | Lubrication flow | Passage velocity, hydraulic diameter, Reynolds number, mass flow, and laminar oil-feed pressure loss | Preliminary steady internal-flow calculations and straight circular-tube Hagen–Poiseuille model |
 
 ## Installation
@@ -70,6 +70,14 @@ The Ansys extras require a separately installed and licensed Ansys product. Inst
     print(f"Mass flow rate: {result.mass_flow_rate_kg_s:.6f} kg/s")
 
 The values above are illustrative inputs, not a lubricant specification or bearing design recommendation.
+
+## Run an Ansys-independent analytical pipe benchmark
+
+No Ansys installation is required for the analytical benchmark:
+
+    python examples/cfd/run_analytical_benchmark.py --output reports/pipe_benchmark.csv
+
+The default sweep evaluates 27 combinations of pipe diameter, length, and oil flow rate. Points outside the configured laminar Reynolds-number range are retained but are not assigned a laminar pressure-drop result. See `docs/methodology/analytical_laminar_benchmark.md` for equations, assumptions, and verification invariants.
 
 ## Generate and import a Fluent-compatible pipe mesh
 
