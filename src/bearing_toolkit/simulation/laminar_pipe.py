@@ -11,8 +11,7 @@ from bearing_toolkit.cfd.pressure_drop import (
     calculate_laminar_pressure_drop,
 )
 from bearing_toolkit.simulation.mesh_diagnostics import (
-    inspect_fluent_mesh,
-    validate_pipe_mesh_zones,
+    validate_fluent_pipe_mesh,
 )
 
 
@@ -115,18 +114,15 @@ def run_laminar_pipe_case(
         config.passage,
         config.volumetric_flow_rate_m3_s,
     )
-    session.read_fluent_mesh(mesh_path)
-    client = session.client
-    client.settings.mesh.check()
-
-    mesh_report = inspect_fluent_mesh(session)
-    validate_pipe_mesh_zones(
-        mesh_report,
+    validate_fluent_pipe_mesh(
+        session,
+        mesh_path,
         fluid_zone_name=config.fluid_zone_name,
         inlet_zone_name=config.inlet_zone_name,
         outlet_zone_name=config.outlet_zone_name,
         wall_zone_name=config.wall_zone_name,
     )
+    client = session.client
 
     setup = client.settings.setup
     boundaries = setup.boundary_conditions
