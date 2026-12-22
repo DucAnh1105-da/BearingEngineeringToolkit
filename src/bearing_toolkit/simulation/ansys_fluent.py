@@ -1,0 +1,80 @@
+"""Optional PyFluent session adapter for Ansys Fluent."""
+
+from dataclasses import dataclass
+from typing import Any
+
+
+@dataclass(frozen=True, slots=True)
+class FluentSessionConfig:
+    """Local Fluent launch configuration."""
+
+    processor_count: int = 2
+
+    def __post_init__(self) -> None:
+        if isinstance(self.processor_count, bool) or not isinstance(
+            self.processor_count, int
+        ):
+            raise TypeError("processor_count must be an integer")
+        if self.processor_count < 1:
+            raise ValueError("processor_count must be at least 1")
+
+
+class FluentSession:
+    """Small wrapper around a PyFluent solver session."""
+
+    def __init__(self, client: Any) -> None:
+        self._client = client
+        self._closed = False
+
+    @classmethod
+    def launch(
+        cls,
+        config: FluentSessionConfig | None = None,
+    ) -> "FluentSession":
+        """Launch a local Fluent solver session using PyFluent."""
+        settings = config or FluentSessionConfig()
+        try:
+            from ansys.fluent.core import launch_fluent
+        except ImportError as exc:
+            raise ImportError(
+                "PyFluent is required. Install the optional 'cfd' dependency "
+                "and configure an accessible Ansys Fluent installation."
+            ) from exc
+
+        client = launch_fluent(processor_count=settings.processor_count)
+        return cls(client)
+
+    def _ensure_open(self) -> None:
+        if self._closed:
+            raise RuntimeError("Fluent session is closed")
+
+    @property
+    def product_version(self) -> str:
+        """Return the Fluent version reported by the active session."""
+        self._ensure_open()
+        return str(self._client.get_fluent_version())
+
+    def is_server_healthy(self) -> bool:
+        """Check whether the Fluent gRPC server is healthy."""
+        self._ensure_open()
+        return bool(self._client.is_server_healthy())
+
+    def execute_tui(self, command: str) -> Any:
+        """Execute a Fluent text user interface command."""
+        self._ensure_open()
+        if not isinstance(command, str) or not command.strip():
+            raise ValueError("command must be a non-empty string")
+        return self._client.execute_tui(command)
+
+    def close(self) -> None:
+        """Close the Fluent session and release its solver process."""
+        if not self._closed:
+            self._client.exit()
+            self._closed = True
+
+    def __enter__(self) -> "FluentSession":
+        self._ensure_open()
+        return self
+
+    def __exit__(self, exc_type: Any, exc_value: Any, traceback: Any) -> None:
+        self.close()
