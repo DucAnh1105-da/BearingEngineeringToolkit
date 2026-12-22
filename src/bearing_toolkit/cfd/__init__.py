@@ -6,6 +6,11 @@ from bearing_toolkit.cfd.lubrication import (
     LubricantProperties,
     calculate_internal_flow,
 )
+from bearing_toolkit.cfd.mesh import (
+    CircularPipeMeshConfig,
+    CircularPipeMeshResult,
+    generate_circular_pipe_mesh,
+)
 from bearing_toolkit.cfd.pressure_drop import (
     CircularOilFeedPassage,
     LaminarPressureDropResult,
@@ -14,10 +19,13 @@ from bearing_toolkit.cfd.pressure_drop import (
 
 __all__ = [
     "CircularOilFeedPassage",
+    "CircularPipeMeshConfig",
+    "CircularPipeMeshResult",
     "FlowPassage",
     "InternalFlowResult",
     "LaminarPressureDropResult",
     "LubricantProperties",
     "calculate_internal_flow",
     "calculate_laminar_pressure_drop",
+    "generate_circular_pipe_mesh",
 ]
