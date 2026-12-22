@@ -29,7 +29,6 @@ from bearing_toolkit.simulation.mesh_diagnostics import (
     validate_fluent_pipe_mesh,
     validate_pipe_mesh_zones,
 )
-
 from bearing_toolkit.simulation.mesh_independence import (
     MeshIndependenceReport,
     MeshStudyPoint,
