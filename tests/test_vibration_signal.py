@@ -64,3 +64,8 @@ def test_unsupported_window_is_rejected() -> None:
 def test_non_monotonic_time_is_rejected() -> None:
     with pytest.raises(ValueError, match="strictly increasing"):
         analyze_acceleration_signal([0.0, 0.1, 0.1, 0.3], [0.0, 1.0, 0.0, -1.0])
+
+def test_non_string_window_is_rejected() -> None:
+    time_s, acceleration = make_signal()
+    with pytest.raises(ValueError, match="window"):
+        analyze_acceleration_signal(time_s, acceleration, window=[])
