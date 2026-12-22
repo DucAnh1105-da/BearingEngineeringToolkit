@@ -1,5 +1,6 @@
 """A reproducible laminar circular-pipe CFD workflow for PyFluent."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from math import isfinite, pi
 from pathlib import Path
@@ -76,6 +77,8 @@ class LaminarPipeCFDResult:
     mean_velocity_m_s: float
     reynolds_number: float
     iterations: int
+    residual_iterations: int
+    final_residuals: tuple[tuple[str, float], ...]
 
 
 def _set_laminar_model(models: Any) -> None:
@@ -83,6 +86,36 @@ def _set_laminar_model(models: Any) -> None:
     children = models.child_names
     model_group_name = "turbulence" if "turbulence" in children else "viscous"
     getattr(models, model_group_name).model.set_state("laminar")
+
+
+def _read_final_residuals(monitors: Any) -> tuple[int, tuple[tuple[str, float], ...]]:
+    """Extract final residual values from Fluent's residual monitor set."""
+    monitor_names = monitors.get_monitor_set_names()
+    if "residual" not in monitor_names:
+        raise RuntimeError("Fluent residual monitor is unavailable")
+
+    iterations, residual_series = monitors.get_monitor_set_data(
+        monitor_set_name="residual"
+    )
+    if len(iterations) == 0:
+        raise RuntimeError("Fluent residual monitor returned no iteration data")
+    if not isinstance(residual_series, Mapping):
+        raise TypeError("Fluent residual monitor data must be a mapping")
+
+    final_values: list[tuple[str, float]] = []
+    for name, values in sorted(residual_series.items()):
+        if len(values) == 0:
+            raise RuntimeError(f"Fluent residual series {name!r} is empty")
+        value = float(values[-1])
+        if not isfinite(value) or value < 0.0:
+            raise RuntimeError(
+                f"Fluent residual series {name!r} returned an invalid final value"
+            )
+        final_values.append((str(name), value))
+
+    if not final_values:
+        raise RuntimeError("Fluent residual monitor returned no residual series")
+    return int(iterations[-1]), tuple(final_values)
 
 
 def run_laminar_pipe_case(
@@ -176,6 +209,9 @@ def run_laminar_pipe_case(
     client.settings.solution.run_calculation.iterate(
         iter_count=config.iterations
     )
+    residual_iterations, final_residuals = _read_final_residuals(
+        client.monitors
+    )
 
     reduction = client.fields.reduction
     inlet_pressure = float(
@@ -215,4 +251,6 @@ def run_laminar_pipe_case(
         mean_velocity_m_s=analytical.mean_velocity_m_s,
         reynolds_number=analytical.reynolds_number,
         iterations=config.iterations,
+        residual_iterations=residual_iterations,
+        final_residuals=final_residuals,
     )
