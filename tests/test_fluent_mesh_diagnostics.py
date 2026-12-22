@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -6,6 +7,7 @@ from bearing_toolkit.simulation.mesh_diagnostics import (
     FluentMeshReport,
     FluentZoneSummary,
     inspect_fluent_mesh,
+    validate_fluent_pipe_mesh,
     validate_pipe_mesh_zones,
 )
 
@@ -44,13 +46,23 @@ class FakeZonesInfo(dict):
 class FakeSession:
     def __init__(self) -> None:
         zones = FakeZonesInfo()
+        self.mesh_path = None
+        self.mesh_check = Mock()
         self.client = SimpleNamespace(
+            settings=SimpleNamespace(mesh=SimpleNamespace(check=self.mesh_check)),
             fields=SimpleNamespace(
                 solution_variable_info=SimpleNamespace(
                     get_zones_info=lambda: zones
                 )
-            )
+            ),
         )
+
+    @property
+    def product_version(self) -> str:
+        return "2026 R1"
+
+    def read_fluent_mesh(self, mesh_path) -> None:
+        self.mesh_path = mesh_path
 
 
 def test_inspect_fluent_mesh_returns_zone_inventory() -> None:
@@ -177,3 +189,27 @@ def test_pipe_mesh_zone_validation_ignores_unrelated_empty_zone() -> None:
         outlet_zone_name="outlet",
         wall_zone_name="wall",
     )
+
+
+
+def test_validate_fluent_pipe_mesh_loads_and_checks_mesh(tmp_path) -> None:
+    session = FakeSession()
+    mesh_path = tmp_path / "pipe.msh.h5"
+    mesh_path.touch()
+
+    result = validate_fluent_pipe_mesh(session, mesh_path)
+
+    assert session.mesh_path == mesh_path
+    session.mesh_check.assert_called_once_with()
+    assert result.product_version == "2026 R1"
+    assert result.mesh_check_completed
+    assert result.mesh_report.zone_names == ("fluid", "inlet", "outlet", "wall")
+
+
+def test_validate_fluent_pipe_mesh_rejects_wrong_zone_names(tmp_path) -> None:
+    session = FakeSession()
+    mesh_path = tmp_path / "pipe.msh.h5"
+    mesh_path.touch()
+
+    with pytest.raises(ValueError, match="face zone 'feed'"):
+        validate_fluent_pipe_mesh(session, mesh_path, inlet_zone_name="feed")
