@@ -237,6 +237,16 @@ def test_case_rejects_invalid_iteration_count(iterations: int) -> None:
         )
 
 
+def test_case_rejects_non_boolean_monitor_flag() -> None:
+    with pytest.raises(TypeError, match="create_report_monitors"):
+        LaminarPipeCaseConfig(
+            passage=CircularOilFeedPassage(0.01, 0.5),
+            lubricant=LubricantProperties("Oil", 860.0, 0.046, 1900.0, 0.13),
+            volumetric_flow_rate_m3_s=1.0e-6,
+            create_report_monitors=1,
+        )
+
+
 def test_case_rejects_wrong_config(tmp_path: Path) -> None:
     with pytest.raises(TypeError):
         run_laminar_pipe_case(FakeSession(), tmp_path / "pipe.msh.h5", None)
