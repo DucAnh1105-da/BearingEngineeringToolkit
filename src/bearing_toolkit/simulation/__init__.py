@@ -21,7 +21,7 @@ from bearing_toolkit.simulation.laminar_pipe_validation import (
     LaminarPipeAcceptanceReport,
     assess_laminar_pipe_result,
 )
-from bearing_toolkit.simulation.mesh_diagnostics import (
+from bearing_toolkit.simulation.mesh_independence import (\n    MeshIndependenceReport,\n    MeshStudyPoint,\n    assess_mesh_independence,\n)\nfrom bearing_toolkit.simulation.mesh_diagnostics import (
     FluentMeshReport,
     FluentPipeMeshValidationResult,
     FluentZoneSummary,
@@ -41,7 +41,7 @@ __all__ = [
     "LaminarPipeAcceptanceCriteria",
     "LaminarPipeAcceptanceReport",
     "assess_laminar_pipe_result",
-    "MechanicalSession",
+    "MeshIndependenceReport",\n    "MeshStudyPoint",\n    "assess_mesh_independence",\n    "MechanicalSession",
     "MechanicalSessionConfig",
     "prepare_static_structural_model",
     "run_laminar_pipe_case",
