@@ -47,7 +47,7 @@ class MechanicalSession:
     def launch(
         cls,
         config: MechanicalSessionConfig | None = None,
-    ) -> "MechanicalSession":
+    ) -> MechanicalSession:
         """Launch Mechanical using the installed PyMechanical package."""
         settings = config or MechanicalSessionConfig()
         try:
@@ -108,7 +108,7 @@ class MechanicalSession:
             self._client.exit()
             self._closed = True
 
-    def __enter__(self) -> "MechanicalSession":
+    def __enter__(self) -> MechanicalSession:
         self._ensure_open()
         return self
 
