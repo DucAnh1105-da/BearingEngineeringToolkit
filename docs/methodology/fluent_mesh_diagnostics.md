@@ -1,36 +1,37 @@
-# V0.17 — Fluent Mesh Preflight Diagnostics
+# V0.18 — Live Fluent Mesh Preflight Runner
 
 ## Purpose
 
-Before solver setup, inspect the mesh loaded in Fluent and verify that the required named zones exist with the correct zone classes.
+The repository now includes a command-line runner that launches Ansys Fluent, loads a Fluent-native mesh, executes Fluent's mesh check, inspects zone metadata, and writes a machine-readable JSON report.
 
-## PyFluent data source
+## Command
 
-The workflow uses the public solution-variable information API:
+    python examples/cfd/validate_fluent_pipe_mesh.py path/to/pipe.msh.h5
 
-    zones_info = solver.fields.solution_variable_info.get_zones_info()
+Optional settings:
 
-The returned zone inventory exposes names and per-zone metadata including zone ID, entity count, and thread type. The toolkit separates cell zones from face zones and validates the expected pipe-domain names.
+    --cores 2
+    --fluid-zone fluid
+    --inlet-zone inlet
+    --outlet-zone outlet
+    --wall-zone wall
+    --output reports/pipe_mesh_check.json
 
-## Required pipe mesh topology
+## Report content
 
-| Name | Required mesh class | Expected role |
-|---|---|---|
-| fluid | Cell | Oil volume |
-| inlet | Face | Velocity inlet |
-| outlet | Face | Pressure outlet |
-| wall | Face | Stationary no-slip wall |
+The JSON report contains:
 
-The imported face-zone type may initially be wall; the V0.16 solver workflow explicitly converts the inlet and outlet to the required Fluent boundary types.
+- Fluent product version.
+- Whether the Fluent mesh check completed.
+- Cell-zone names, IDs, types, and entity counts.
+- Face-zone names, IDs, types, and entity counts.
 
-## Checks performed
+The validation fails before solver setup if the required fluid cell zone or any required inlet, outlet, or wall face zone is missing or empty.
 
-- The fluid domain must be a cell zone.
-- Inlet, outlet, and wall must each be face zones.
-- The three boundary names must be distinct.
-- Every required zone must have a non-zero entity count; unrelated empty zones do not block the pipe workflow.
-- Unsupported Fluent thread types are rejected with an actionable error.
+## Environment requirements
 
-## Verification boundary
+This command must be run on a machine with an accessible Ansys Fluent installation and a valid license. The mesh must be a Fluent-native CFF file. The Gmsh mesh generator in this repository still writes Gmsh-format .msh files; it does not directly create the CFF file required by this runner.
 
-The automated tests use a mocked zone inventory. They verify validation logic, not a live Fluent import. A real mesh must still be loaded into Ansys Fluent to confirm its topology, zone names, mesh quality, and solver compatibility.
+## Verification status
+
+CI tests use a mocked PyFluent session to verify the runner's orchestration and JSON-ready data structure. GitHub-hosted CI does not launch Ansys Fluent. A real import and mesh check must be run in the user's Ansys environment before marking the mesh interoperability workflow as live-validated.
