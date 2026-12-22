@@ -92,8 +92,9 @@ def run_laminar_pipe_case(
 ) -> LaminarPipeCFDResult:
     """Load a Fluent-native mesh, configure, solve, and compare pipe flow.
 
-    The supplied mesh must already be a Fluent-native .msh.h5 file and contain
-    the configured fluid, inlet, outlet, and wall zone names. The inlet is a
+    The supplied mesh must be a Fluent CFF .msh.h5 or GAMBIT Neutral .neu
+    file and contain the configured fluid, inlet, outlet, and wall zone names.
+    The inlet is a
     uniform velocity boundary; the outlet is a pressure outlet. The workflow
     uses a constant-property Newtonian oil, a laminar viscous model, and a
     stationary no-slip wall. It does not enable energy, cavitation, or
@@ -189,7 +190,16 @@ def run_laminar_pipe_case(
             locations=[config.outlet_zone_name],
         )
     )
+    if not isfinite(inlet_pressure) or not isfinite(outlet_pressure):
+        raise RuntimeError(
+            "Fluent returned a non-finite area-averaged absolute pressure"
+        )
     cfd_pressure_drop = inlet_pressure - outlet_pressure
+    if not isfinite(cfd_pressure_drop) or cfd_pressure_drop <= 0.0:
+        raise RuntimeError(
+            "Fluent returned a non-positive pressure drop; check boundary "
+            "zone assignment, flow direction, and solver stability"
+        )
     relative_error = (
         abs(cfd_pressure_drop - analytical.pressure_drop_pa)
         / analytical.pressure_drop_pa
