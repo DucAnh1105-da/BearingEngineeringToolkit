@@ -18,10 +18,10 @@ The default oil properties and pipe geometry are identical to the reference sing
 
 ## Output
 
-The JSON report contains the mesh path, Fluent version, fluid cell count, pressure drop, residual values, apparent order, Richardson-extrapolated pressure drop, and fine/medium GCI estimates.
+The JSON report contains the mesh path, Fluent version, fluid cell count, pressure drop, residual values, per-mesh screening results, apparent order, Richardson-extrapolated pressure drop, and fine/medium GCI estimates. GCI is calculated only when all three meshes pass the configured residual and analytical-pressure screening limits. Set these with `--residual-tolerance` and `--max-pressure-error-percent`.
 
 ## Important interpretation
 
-The script currently uses a fixed iteration count per mesh. Inspect residual histories and the pressure monitor before treating any result as converged. It does not automatically enforce a residual acceptance threshold, establish mass conservation, or prove mesh quality. The GCI implementation rejects non-monotonic pressure convergence and materially inconsistent refinement ratios. The cell-count approximation (h\propto N^{-1/3}) is only a proxy for characteristic mesh size in a 3D domain.
+The script currently uses a fixed iteration count per mesh and screens only the final residual values plus analytical pressure-drop error. Inspect residual histories and pressure monitors before treating any result as converged. It does not automatically enforce a residual acceptance threshold, establish mass conservation, or prove mesh quality. The GCI implementation rejects non-monotonic pressure convergence and materially inconsistent refinement ratios. The cell-count approximation (h\propto N^{-1/3}) is only a proxy for characteristic mesh size in a 3D domain.
 
 This example has not been verified against a live Fluent installation in CI. Run it only where a compatible Ansys Fluent installation and PyFluent are available.
