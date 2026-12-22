@@ -4,29 +4,24 @@
 
 Bearing Engineering Toolkit is a modular engineering software project for investigating rolling-element bearings and bearing systems. It connects analytical calculations, geometry and meshing workflows, finite element analysis (FEA), vibration analysis, thermal investigation, and computational fluid dynamics (CFD).
 
-> **Development status:** V0.2 — foundational bearing data models and validation. This project is a research and learning toolkit, not a certified bearing-design tool.
-
-## Project goals
-
-- Build a traceable analytical calculation framework for rolling bearings.
-- Investigate contact mechanics and structural behavior using FEA.
-- Study bearing-system dynamics and vibration signatures.
-- Explore thermal behavior and lubricant flow.
-- Provide a modular Python application and reproducible engineering workflows.
+> **Development status:** V0.3 — foundational bearing data models and an idealized Hertz sphere-on-flat contact model. This project is a research and learning toolkit, not a certified bearing-design tool.
 
 ## Current capabilities
 
-- SI-based bearing geometry data model.
-- Material-property data model.
-- Input validation with explicit engineering constraints.
-- Automated unit tests.
+- SI-based, immutable bearing geometry data model with input validation.
+- Isotropic material-property data model with physical-range validation.
+- Classical Hertzian sphere-on-flat contact calculation.
+- Equivalent elastic modulus, contact radius, contact area, maximum pressure, and elastic approach.
+- Unit tests for valid inputs, invalid inputs, symmetry, and a numerical reference case.
 
 ## Planned capabilities
 
 | Module | Planned scope | Status |
 |---|---|---|
-| Core data models | Bearing geometry, materials, configuration | In progress |
-| Analytical calculations | Load distribution, Hertz contact, bearing life | Planned |
+| Core data models | Bearing geometry, materials, configuration | Implemented |
+| Analytical calculations | Hertz sphere-on-flat model | Implemented |
+| Bearing load distribution | Rolling-element load sharing | Planned |
+| Bearing life | Basic rating life with documented ISO 281 assumptions | Planned |
 | CAD and meshing | Parametric geometry, Gmsh workflows | Planned |
 | FEA integration | Ansys Mechanical / PyMechanical adapters | Planned |
 | Dynamics and vibration | Characteristic frequencies, time signals, FFT | Planned |
@@ -65,12 +60,16 @@ Every implemented model should document governing equations, assumptions, input 
 
 Verification and validation are treated separately. Agreement with a numerical solver alone does not establish physical validity.
 
+## Model limitations
+
+The current Hertz implementation is the classical frictionless elastic sphere-on-flat solution. It is an equation-verification model, not an elliptical ball-to-raceway contact solver. Bearing groove curvature must be included before using contact results to assess a real bearing.
+
 ## Development roadmap
 
 - [x] V0.1 — Repository scaffold, package configuration, tests, and documentation
 - [x] V0.2 — Bearing geometry and material data models with validation
-- [ ] V0.3 — Analytical load distribution and Hertz contact models
-- [ ] V0.4 — Bearing-life calculations with documented ISO 281 assumptions
+- [x] V0.3 — Hertz sphere-on-flat contact model and verification tests
+- [ ] V0.4 — Rolling-element load distribution and bearing-life calculations
 - [ ] V0.5 — CAD and mesh-generation workflow
 - [ ] V0.6 — FEA workflow and result import
 - [ ] V0.7 — Dynamics and vibration analysis
