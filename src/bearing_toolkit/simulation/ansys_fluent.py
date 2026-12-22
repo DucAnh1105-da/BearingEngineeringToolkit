@@ -30,7 +30,7 @@ class FluentSession:
     def launch(
         cls,
         config: FluentSessionConfig | None = None,
-    ) -> "FluentSession":
+    ) -> FluentSession:
         """Launch a local Fluent solver session using PyFluent."""
         settings = config or FluentSessionConfig()
         try:
@@ -72,7 +72,7 @@ class FluentSession:
             self._client.exit()
             self._closed = True
 
-    def __enter__(self) -> "FluentSession":
+    def __enter__(self) -> FluentSession:
         self._ensure_open()
         return self
 
