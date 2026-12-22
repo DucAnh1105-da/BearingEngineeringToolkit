@@ -12,10 +12,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
+      - name: Install Gmsh runtime dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libglu1-mesa
       - name: Install project
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ".[dev]"
+          python -m pip install -e ".[dev,cfd-mesh]"
       - name: Run Ruff
         run: ruff check src tests
       - name: Run tests
