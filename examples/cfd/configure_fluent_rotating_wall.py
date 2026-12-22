@@ -1,4 +1,4 @@
-"""Configure rotating and stationary wall boundaries in an existing Fluent mesh."""
+"""Configure and verify rotating/stationary wall boundaries in Fluent."""
 
 import argparse
 
@@ -12,6 +12,7 @@ from bearing_toolkit.simulation import (
     FluentSession,
     FluentSessionConfig,
     configure_rotating_wall_boundaries,
+    validate_rotating_wall_configuration,
 )
 
 
@@ -50,6 +51,14 @@ def main() -> None:
     with FluentSession(FluentSessionConfig(processor_count=args.processors)) as session:
         session.read_fluent_mesh(args.mesh)
         applied = configure_rotating_wall_boundaries(session, preparation)
+        report = validate_rotating_wall_configuration(session, preparation)
+        print(f"Read-back validation: {'PASSED' if report.passed else 'FAILED'}")
+        for check in report.checks:
+            print(f"  {check.name}: {'PASS' if check.passed else 'FAIL'}")
+        if not report.passed:
+            raise RuntimeError(
+                "Fluent rotating-wall settings did not match the requested configuration"
+            )
         print(f"Configured rotating wall: {applied.rotating_wall_zone_name}")
         print(f"Configured stationary wall: {applied.stationary_wall_zone_name}")
         print(f"Angular velocity: {applied.angular_velocity_rad_s:.6g} rad/s")
