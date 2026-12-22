@@ -141,13 +141,17 @@ def test_pipe_mesh_zone_validation_rejects_empty_zone() -> None:
 
 
 def test_inspect_rejects_unknown_thread_type() -> None:
+    class UnknownZonesInfo(dict):
+        zone_names = ("mystery",)
+
     session = FakeSession()
-    session.client.fields.solution_variable_info.get_zones_info = lambda: {
-        "mystery": SimpleNamespace(
-            thread_type="Other", zone_type="unknown", zone_id=5, count=1
-        ),
-        "zone_names": ["mystery"],
-    }
+    session.client.fields.solution_variable_info.get_zones_info = lambda: (
+        UnknownZonesInfo(
+            mystery=SimpleNamespace(
+                thread_type="Other", zone_type="unknown", zone_id=5, count=1
+            )
+        )
+    )
 
     with pytest.raises(RuntimeError, match="Unsupported Fluent thread type"):
         inspect_fluent_mesh(session)
