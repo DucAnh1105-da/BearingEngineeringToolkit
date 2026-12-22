@@ -1,10 +1,10 @@
 """Portable JSON and CSV export for simulation assessment results."""
 
-from dataclasses import asdict, is_dataclass
 import csv
 import json
 import os
 import tempfile
+from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from typing import Any
 
