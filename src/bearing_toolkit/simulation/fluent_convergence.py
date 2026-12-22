@@ -105,11 +105,15 @@ def _select_series(
 def assess_fluent_solver_convergence(
     session: Any,
     *,
-    pressure_drop_monitor_set: str,
+    pressure_drop_monitor_set: str | None = None,
     inlet_mass_flow_monitor_set: str,
     outlet_mass_flow_monitor_set: str,
     residual_monitor_set: str = "residual",
+    pressure_inlet_monitor_set: str | None = None,
+    pressure_outlet_monitor_set: str | None = None,
     pressure_drop_series: str | None = None,
+    pressure_inlet_series: str | None = None,
+    pressure_outlet_series: str | None = None,
     inlet_mass_flow_series: str | None = None,
     outlet_mass_flow_series: str | None = None,
     criteria: SolverConvergenceCriteria | None = None,
@@ -117,36 +121,99 @@ def assess_fluent_solver_convergence(
     """Assess a solved Fluent session using pre-configured report monitor sets.
 
     Configure report plots/monitors in the Fluent case before calling this
-    function. The pressure monitor must represent pressure drop (inlet minus
-    outlet), and the two mass-flow monitors must represent the named boundary
-    surfaces. Fluent's outward-normal convention commonly gives opposite signs
-    for inlet and outlet; the assessment compares magnitudes.
+    function. Supply either a pressure-drop monitor, or both inlet and outlet
+    static-pressure monitors. In the latter case, pressure drop is derived as
+    inlet minus outlet after verifying that their iteration axes match. The
+    mass-flow monitors must represent the named boundary surfaces. Fluent's
+    outward-normal convention commonly gives opposite signs for inlet and
+    outlet; the assessment compares magnitudes.
     """
     selected_criteria = criteria or SolverConvergenceCriteria()
     if not isinstance(selected_criteria, SolverConvergenceCriteria):
         raise TypeError("criteria must be a SolverConvergenceCriteria instance")
     required_names = (
         residual_monitor_set,
-        pressure_drop_monitor_set,
         inlet_mass_flow_monitor_set,
         outlet_mass_flow_monitor_set,
     )
     if any(not isinstance(name, str) or not name.strip() for name in required_names):
         raise ValueError("monitor set names must be non-empty strings")
+    if pressure_drop_monitor_set is not None and (
+        not isinstance(pressure_drop_monitor_set, str)
+        or not pressure_drop_monitor_set.strip()
+    ):
+        raise ValueError("pressure_drop_monitor_set must be a non-empty string")
+    paired_pressure_names = (
+        pressure_inlet_monitor_set,
+        pressure_outlet_monitor_set,
+    )
+    if (paired_pressure_names[0] is None) != (paired_pressure_names[1] is None):
+        raise ValueError(
+            "pressure_inlet_monitor_set and pressure_outlet_monitor_set must be "
+            "provided together"
+        )
+    if pressure_drop_monitor_set is None and paired_pressure_names[0] is None:
+        raise ValueError(
+            "provide pressure_drop_monitor_set or both inlet/outlet pressure monitor sets"
+        )
+    if pressure_drop_monitor_set is not None and paired_pressure_names[0] is not None:
+        raise ValueError(
+            "provide either pressure_drop_monitor_set or inlet/outlet pressure monitors, not both"
+        )
+    if any(
+        name is not None and (not isinstance(name, str) or not name.strip())
+        for name in paired_pressure_names
+    ):
+        raise ValueError("pressure monitor set names must be non-empty strings")
 
     manager = _get_monitor_manager(session)
     residual_iterations, residuals = _read_monitor_set(
         manager, residual_monitor_set
     )
-    pressure_iterations, pressure_data = _read_monitor_set(
-        manager, pressure_drop_monitor_set
-    )
+    if pressure_drop_monitor_set is not None:
+        pressure_iterations, pressure_data = _read_monitor_set(
+            manager, pressure_drop_monitor_set
+        )
+        _, pressure_history = _select_series(
+            pressure_drop_monitor_set, pressure_data, pressure_drop_series
+        )
+        pressure_label = pressure_drop_monitor_set
+    else:
+        assert pressure_inlet_monitor_set is not None
+        assert pressure_outlet_monitor_set is not None
+        inlet_pressure_iterations, inlet_pressure_data = _read_monitor_set(
+            manager, pressure_inlet_monitor_set
+        )
+        outlet_pressure_iterations, outlet_pressure_data = _read_monitor_set(
+            manager, pressure_outlet_monitor_set
+        )
+        if inlet_pressure_iterations != outlet_pressure_iterations:
+            raise RuntimeError(
+                "Inlet and outlet pressure monitor iteration axes do not match"
+            )
+        _, inlet_pressure = _select_series(
+            pressure_inlet_monitor_set, inlet_pressure_data, pressure_inlet_series
+        )
+        _, outlet_pressure = _select_series(
+            pressure_outlet_monitor_set, outlet_pressure_data, pressure_outlet_series
+        )
+        if len(inlet_pressure) != len(outlet_pressure):
+            raise RuntimeError(
+                "Inlet and outlet pressure monitor value counts do not match"
+            )
+        pressure_iterations = inlet_pressure_iterations
+        pressure_history = tuple(
+            inlet_value - outlet_value
+            for inlet_value, outlet_value in zip(
+                inlet_pressure, outlet_pressure, strict=True
+            )
+        )
+        pressure_label = (
+            f"derived:{pressure_inlet_monitor_set}-{pressure_outlet_monitor_set}"
+        )
     _, inlet_data = _read_monitor_set(manager, inlet_mass_flow_monitor_set)
     _, outlet_data = _read_monitor_set(manager, outlet_mass_flow_monitor_set)
 
-    _, pressure_history = _select_series(
-        pressure_drop_monitor_set, pressure_data, pressure_drop_series
-    )
     _, inlet_history = _select_series(
         inlet_mass_flow_monitor_set, inlet_data, inlet_mass_flow_series
     )
@@ -166,7 +233,7 @@ def assess_fluent_solver_convergence(
     return FluentSolverConvergenceAssessment(
         iteration_count=residual_iterations[-1],
         residual_monitor_set=residual_monitor_set,
-        pressure_monitor_set=pressure_drop_monitor_set,
+        pressure_monitor_set=pressure_label,
         inlet_mass_flow_monitor_set=inlet_mass_flow_monitor_set,
         outlet_mass_flow_monitor_set=outlet_mass_flow_monitor_set,
         report=report,
