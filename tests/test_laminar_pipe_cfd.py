@@ -36,6 +36,12 @@ class FakeSession:
                 material=SimpleNamespace(set_state=set_material)
             )
         )
+
+        class FluidZones(dict):
+            def get_object_names(self) -> list[str]:
+                return list(self.keys())
+
+        fluid_zones = FluidZones(fluid=fluid_zone)
         inlet = SimpleNamespace(
             momentum=SimpleNamespace(
                 velocity_magnitude=SimpleNamespace(
@@ -72,12 +78,7 @@ class FakeSession:
             settings=SimpleNamespace(
                 mesh=SimpleNamespace(check=Mock()),
                 setup=SimpleNamespace(
-                    cell_zone_conditions=SimpleNamespace(
-                        fluid=SimpleNamespace(
-                            get_object_names=lambda: ["fluid"],
-                            __getitem__=lambda self, key: fluid_zone,
-                        )
-                    ),
+                    cell_zone_conditions=SimpleNamespace(fluid=fluid_zones),
                     boundary_conditions=BoundaryConditions(),
                     materials=SimpleNamespace(fluid=Materials()),
                     models=SimpleNamespace(
@@ -159,8 +160,9 @@ def test_missing_fluid_zone_is_reported(
     case_config: LaminarPipeCaseConfig, tmp_path: Path
 ) -> None:
     session = FakeSession()
-    session.client.settings.setup.cell_zone_conditions.fluid.get_object_names = (
-        lambda: ["other-fluid"]
+    session.client.settings.setup.cell_zone_conditions.fluid.clear()
+    session.client.settings.setup.cell_zone_conditions.fluid["other-fluid"] = (
+        SimpleNamespace()
     )
     with pytest.raises(ValueError, match="Fluid cell zone"):
         run_laminar_pipe_case(session, tmp_path / "pipe.msh.h5", case_config)
