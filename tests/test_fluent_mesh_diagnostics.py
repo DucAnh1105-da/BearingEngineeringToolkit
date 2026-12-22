@@ -155,3 +155,25 @@ def test_inspect_rejects_unknown_thread_type() -> None:
 
     with pytest.raises(RuntimeError, match="Unsupported Fluent thread type"):
         inspect_fluent_mesh(session)
+
+
+def test_pipe_mesh_zone_validation_ignores_unrelated_empty_zone() -> None:
+    report = FluentMeshReport(
+        cell_zones=(
+            FluentZoneSummary("fluid", 1, "Cell", "fluid", 1200),
+            FluentZoneSummary("unused-cell", 5, "Cell", "fluid", 0),
+        ),
+        face_zones=(
+            FluentZoneSummary("inlet", 2, "Face", "wall", 32),
+            FluentZoneSummary("outlet", 3, "Face", "wall", 32),
+            FluentZoneSummary("wall", 4, "Face", "wall", 800),
+        ),
+    )
+
+    validate_pipe_mesh_zones(
+        report,
+        fluid_zone_name="fluid",
+        inlet_zone_name="inlet",
+        outlet_zone_name="outlet",
+        wall_zone_name="wall",
+    )
