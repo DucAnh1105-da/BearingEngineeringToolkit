@@ -16,7 +16,7 @@ from bearing_toolkit.simulation.laminar_pipe import (
     LaminarPipeCFDResult,
     run_laminar_pipe_case,
 )
-from bearing_toolkit.simulation.mesh_diagnostics import (
+from bearing_toolkit.simulation.laminar_pipe_validation import (\n    LaminarPipeAcceptanceCriteria,\n    LaminarPipeAcceptanceReport,\n    assess_laminar_pipe_result,\n)\nfrom bearing_toolkit.simulation.mesh_diagnostics import (
     FluentMeshReport,
     FluentPipeMeshValidationResult,
     FluentZoneSummary,
@@ -32,7 +32,7 @@ __all__ = [
     "FluentPipeMeshValidationResult",
     "FluentZoneSummary",
     "LaminarPipeCFDResult",
-    "LaminarPipeCaseConfig",
+    "LaminarPipeCaseConfig",\n    "LaminarPipeAcceptanceCriteria",\n    "LaminarPipeAcceptanceReport",\n    "assess_laminar_pipe_result",
     "MechanicalSession",
     "MechanicalSessionConfig",
     "prepare_static_structural_model",
