@@ -30,7 +30,7 @@ def simulate(model: LubricantTemperatureModel, **overrides: float):
         "initial_temperature_k": 333.15,
         "ambient_temperature_k": 313.15,
         "oil_mass_kg": 0.5,
-        "heat_input_w": 15.0,
+        "heat_input_w": 25.0,
         "thermal_conductance_w_k": 0.8,
         "duration_s": 120.0,
         "time_step_s": 2.0,
