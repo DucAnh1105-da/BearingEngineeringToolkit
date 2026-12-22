@@ -4,24 +4,25 @@
 
 Bearing Engineering Toolkit is a modular engineering software project for investigating rolling-element bearings and bearing systems. It connects analytical calculations, geometry and meshing workflows, finite element analysis (FEA), vibration analysis, thermal investigation, and computational fluid dynamics (CFD).
 
-> **Development status:** V0.3 — foundational bearing data models and an idealized Hertz sphere-on-flat contact model. This project is a research and learning toolkit, not a certified bearing-design tool.
+> **Development status:** V0.4 — foundational bearing data models, Hertzian sphere-on-flat contact, simplified radial load distribution, and basic rating-life calculations. This project is a research and learning toolkit, not a certified bearing-design tool.
 
 ## Current capabilities
 
-- SI-based, immutable bearing geometry data model with input validation.
-- Isotropic material-property data model with physical-range validation.
-- Classical Hertzian sphere-on-flat contact calculation.
-- Equivalent elastic modulus, contact radius, contact area, maximum pressure, and elastic approach.
-- Unit tests for valid inputs, invalid inputs, symmetry, and a numerical reference case.
+- SI-based immutable bearing geometry and isotropic material data models.
+- Input validation for physical ranges, finite values, and invalid boolean inputs.
+- Classical Hertzian sphere-on-flat contact: equivalent modulus, contact radius, area, maximum pressure, and elastic approach.
+- Simplified zero-clearance radial load distribution across equally spaced rolling elements.
+- Basic L10 rating-life calculations for ball and roller bearings.
+- Automated tests for validation, equilibrium, symmetry, and reference calculations.
 
 ## Planned capabilities
 
 | Module | Planned scope | Status |
 |---|---|---|
-| Core data models | Bearing geometry, materials, configuration | Implemented |
-| Analytical calculations | Hertz sphere-on-flat model | Implemented |
-| Bearing load distribution | Rolling-element load sharing | Planned |
-| Bearing life | Basic rating life with documented ISO 281 assumptions | Planned |
+| Core data models | Bearing geometry and material properties | Implemented |
+| Hertz contact | Idealized sphere-on-flat contact | Implemented |
+| Load distribution | Simplified zero-clearance radial load sharing | Implemented |
+| Bearing life | Basic L10 rating life | Implemented |
 | CAD and meshing | Parametric geometry, Gmsh workflows | Planned |
 | FEA integration | Ansys Mechanical / PyMechanical adapters | Planned |
 | Dynamics and vibration | Characteristic frequencies, time signals, FFT | Planned |
@@ -62,14 +63,14 @@ Verification and validation are treated separately. Agreement with a numerical s
 
 ## Model limitations
 
-The current Hertz implementation is the classical frictionless elastic sphere-on-flat solution. It is an equation-verification model, not an elliptical ball-to-raceway contact solver. Bearing groove curvature must be included before using contact results to assess a real bearing.
+The Hertz implementation is the classical frictionless elastic sphere-on-flat solution, not an elliptical ball-to-raceway solver. The radial load distribution assumes zero internal clearance, pure radial loading, equally spaced elements, zero nominal contact angle, and rigid rings. The basic L10 calculation does not apply modified-life factors. These models are preliminary analytical tools and require validation before engineering design use.
 
 ## Development roadmap
 
-- [x] V0.1 — Repository scaffold, package configuration, tests, and documentation
+- [x] V0.1 — Repository scaffold and development tooling
 - [x] V0.2 — Bearing geometry and material data models with validation
 - [x] V0.3 — Hertz sphere-on-flat contact model and verification tests
-- [ ] V0.4 — Rolling-element load distribution and bearing-life calculations
+- [x] V0.4 — Simplified radial load distribution and basic L10 life
 - [ ] V0.5 — CAD and mesh-generation workflow
 - [ ] V0.6 — FEA workflow and result import
 - [ ] V0.7 — Dynamics and vibration analysis
@@ -78,7 +79,7 @@ The current Hertz implementation is the classical frictionless elastic sphere-on
 
 ## Engineering data policy
 
-Do not invent catalog dimensions or material properties. Store manufacturer catalog values only with a traceable source, edition, page, and redistribution permission. Use explicit units in variable names and documentation; convert to SI at module boundaries.
+Do not invent catalog dimensions, dynamic load ratings, or material properties. Store manufacturer data only with a traceable source, edition, page, and redistribution permission. Use explicit units in variable names and convert to SI at module boundaries.
 
 ## Contributing
 
