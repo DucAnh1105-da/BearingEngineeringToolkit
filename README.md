@@ -16,7 +16,7 @@ The project is organized around transparent engineering models with SI units, ex
 | Dynamics | Ball-bearing characteristic frequencies | FTF, BPFO, BPFI, and BSF under idealized kinematics |
 | Vibration | Time-series validation and FFT amplitude spectrum | Basic single-sided spectrum; no envelope analysis or classifier |
 | Thermal | Cylindrical-wall thermal resistance | One-dimensional steady conduction and convection |
-| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh .msh/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, mesh preflight diagnostics, post-solve acceptance assessment, three-grid mesh-independence/GCI analysis, matched three-mesh Fluent study runner, independent residual/pressure/mass-balance convergence assessment with PyFluent monitor extraction, pressure-drop derivation from matched inlet/outlet pressure histories, strict iteration-axis alignment across residual/pressure/mass-flow monitors, live Fluent environment preflight diagnostics, atomic JSON/CSV report export, Ansys-independent analytical laminar pipe parametric benchmarks, and ASTM D341 temperature-dependent lubricant viscosity | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
+| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh .msh/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, mesh preflight diagnostics, post-solve acceptance assessment, three-grid mesh-independence/GCI analysis, matched three-mesh Fluent study runner, independent residual/pressure/mass-balance convergence assessment with PyFluent monitor extraction, pressure-drop derivation from matched inlet/outlet pressure histories, strict iteration-axis alignment across residual/pressure/mass-flow monitors, live Fluent environment preflight diagnostics, atomic JSON/CSV report export, Ansys-independent analytical laminar pipe parametric benchmarks, ASTM D341 temperature-dependent lubricant viscosity, and steady thermal-hydraulic pipe coupling | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
 | Lubrication flow | Passage velocity, hydraulic diameter, Reynolds number, mass flow, and laminar oil-feed pressure loss | Preliminary steady internal-flow calculations and straight circular-tube Hagen–Poiseuille model |
 
 ## Installation
@@ -86,6 +86,14 @@ The two-point ASTM D341 / Walther model uses measured kinematic viscosity at two
     python examples/cfd/run_temperature_sensitivity.py
 
 The model interpolates only inside the supplied temperature interval and can provide a temperature-specific `LubricantProperties` instance for the existing pipe-flow calculations. See `docs/methodology/viscosity_temperature.md` for assumptions and limitations.
+
+## Run a steady thermal-hydraulic oil-passage estimate
+
+This reduced-order Python model couples an oil energy balance, cylindrical wall conduction, external convection, temperature-dependent viscosity, and laminar pressure loss:
+
+    python examples/cfd/run_thermo_hydraulic_pipe.py
+
+It does not require Ansys. The example uses illustrative oil data and thermal boundary conditions; see `docs/methodology/thermo_hydraulic_coupling.md` for equations and limitations. It is not a conjugate heat-transfer CFD simulation.
 
 ## Generate and import a Fluent-compatible pipe mesh
 
