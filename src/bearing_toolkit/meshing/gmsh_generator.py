@@ -4,8 +4,8 @@ Gmsh is imported lazily so the analytical package remains usable without it.
 """
 
 from dataclasses import dataclass
-from pathlib import Path
 from math import isfinite
+from pathlib import Path
 
 from bearing_toolkit.core.bearing import BearingGeometry
 from bearing_toolkit.geometry.bearing_assembly import build_simplified_bearing_layout
