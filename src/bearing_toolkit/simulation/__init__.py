@@ -11,7 +11,7 @@ from bearing_toolkit.simulation.ansys_mechanical import (
 from bearing_toolkit.simulation.ansys_workflows import (
     prepare_static_structural_model,
 )
-from bearing_toolkit.simulation.fluent_convergence import (
+from bearing_toolkit.simulation.export import export_simulation_report\nfrom bearing_toolkit.simulation.fluent_convergence import (
     FluentSolverConvergenceAssessment,
     assess_fluent_solver_convergence,
 )
@@ -45,7 +45,7 @@ from bearing_toolkit.simulation.solver_convergence import (
 )
 
 __all__ = [
-    "FluentSession",
+    "export_simulation_report",\n    "FluentSession",
     "FluentSessionConfig",
     "FluentSolverConvergenceAssessment",
     "assess_fluent_solver_convergence",
