@@ -32,6 +32,15 @@ class FakeFluentClient:
         self.exit_called = True
 
 
+def test_fluent_client_is_exposed_while_session_is_open() -> None:
+    client = FakeFluentClient()
+    session = FluentSession(client)
+    assert session.client is client
+    session.close()
+    with pytest.raises(RuntimeError, match="closed"):
+        _ = session.client
+
+
 def test_fluent_version_and_health() -> None:
     session = FluentSession(FakeFluentClient())
     assert session.product_version == "2026 R1"
