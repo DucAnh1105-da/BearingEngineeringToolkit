@@ -94,3 +94,14 @@ def test_explicit_pressure_series_resolves_ambiguous_set() -> None:
         ).SolverConvergenceCriteria(pressure_window=4),
     )
     assert result.report.pressure_stable
+
+
+def test_accepts_numpy_monitor_arrays() -> None:
+    import numpy as np
+
+    monitors = FakeMonitors()
+    monitors.data = {
+        name: (np.asarray(iterations), {key: np.asarray(values) for key, values in series.items()})
+        for name, (iterations, series) in monitors.data.items()
+    }
+    assert assess(make_session(monitors)).report.accepted
