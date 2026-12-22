@@ -9,7 +9,7 @@ V0.26 connects the pure-Python convergence checks to monitor histories already a
 - `mass-flow-inlet`: mass-flow report for the inlet boundary.
 - `mass-flow-outlet`: mass-flow report for the outlet boundary.
 
-The pressure and mass-flow report monitors must be created in the Fluent case before assessment. This module reads monitor data; it does not silently create or alter Fluent report definitions.
+The automated pipe workflow creates inlet/outlet static-pressure and mass-flow surface report definitions, with report files and plots, before initialization. Their report-plot names are `pressure-inlet-rplot`, `pressure-outlet-rplot`, `mass-flow-inlet-rplot`, and `mass-flow-outlet-rplot`. The convergence extractor still expects one `pressure-drop` history, so an expression report must be configured separately until expression-report creation and monitor extraction are verified against the installed Fluent release.
 
 ## Example
 
@@ -50,4 +50,4 @@ The pressure-drop monitor must be defined consistently as inlet minus outlet pre
 
 ## Current boundary
 
-This release does not generate report definitions automatically and does not launch a live Fluent solver in CI. The next milestone will automate monitor/report-definition creation and verify the workflow against an installed Fluent release.
+The workflow creates four surface report definitions automatically, but it does not yet create the algebraic pressure-drop expression report. GitHub CI validates the settings-tree configuration with mocks; it does not launch a live Fluent solver. Verify generated report-plot names and history extraction on the installed Fluent release before relying on them for convergence decisions.
