@@ -95,6 +95,14 @@ This reduced-order Python model couples an oil energy balance, cylindrical wall 
 
 It does not require Ansys. The example uses illustrative oil data and thermal boundary conditions; see `docs/methodology/thermo_hydraulic_coupling.md` for equations and limitations. It is not a conjugate heat-transfer CFD simulation.
 
+## Simulate transient lubricant temperature
+
+Run the Ansys-independent lumped-capacitance thermal model:
+
+    python examples/cfd/run_transient_oil_thermal.py
+
+The model advances the oil energy balance with an analytical time-step update and evaluates ASTM D341 viscosity and density at every time point. Oil data and heat-transfer inputs are illustrative; see `docs/methodology/transient_lubricant_thermal.md`. This is a lumped thermal estimate, not a spatial bearing or CFD model.
+
 ## Generate and import a Fluent-compatible pipe mesh
 
 Generate a GAMBIT Neutral mesh with Gmsh physical groups:
