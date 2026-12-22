@@ -15,9 +15,13 @@ from bearing_toolkit.simulation.ansys_fluent import (
     FluentSession,
     FluentSessionConfig,
 )
-from bearing_toolkit.simulation.laminar_pipe_validation import (\n    LaminarPipeAcceptanceCriteria,\n    assess_laminar_pipe_result,\n)\nfrom bearing_toolkit.simulation.laminar_pipe import (
+from bearing_toolkit.simulation.laminar_pipe import (
     LaminarPipeCaseConfig,
     run_laminar_pipe_case,
+)
+from bearing_toolkit.simulation.laminar_pipe_validation import (
+    LaminarPipeAcceptanceCriteria,
+    assess_laminar_pipe_result,
 )
 from bearing_toolkit.simulation.mesh_diagnostics import inspect_fluent_mesh
 from bearing_toolkit.simulation.mesh_independence import (
@@ -34,6 +38,8 @@ def main() -> None:
     parser.add_argument("--flow-rate", type=float, default=1.0e-6, help="m^3/s")
     parser.add_argument("--iterations", type=int, default=500)
     parser.add_argument("--cores", type=int, default=2)
+    parser.add_argument("--residual-tolerance", type=float, default=1.0e-5)
+    parser.add_argument("--max-pressure-error-percent", type=float, default=5.0)
     parser.add_argument("--output", type=Path, default=Path("reports/mesh_study.json"))
     args = parser.parse_args()
 
@@ -51,6 +57,10 @@ def main() -> None:
         volumetric_flow_rate_m3_s=args.flow_rate,
         iterations=args.iterations,
     )
+    criteria = LaminarPipeAcceptanceCriteria(
+        residual_tolerance=args.residual_tolerance,
+        max_pressure_error_percent=args.max_pressure_error_percent,
+    )
 
     points: list[MeshStudyPoint] = []
     runs: list[dict[str, object]] = []
@@ -65,13 +75,18 @@ def main() -> None:
             session.read_fluent_mesh(resolved_mesh)
             session.client.settings.mesh.check()
             mesh_report = inspect_fluent_mesh(session)
-            fluid_zones = [zone for zone in mesh_report.cell_zones if zone.name == "fluid"]
+            fluid_zones = [
+                zone for zone in mesh_report.cell_zones if zone.name == "fluid"
+            ]
             cell_count = sum(zone.entity_count for zone in fluid_zones)
             if cell_count < 1:
-                raise RuntimeError(f"No cells were reported in the required fluid zone for {resolved_mesh}")
+                raise RuntimeError(
+                    f"No cells were reported in the required fluid zone for {resolved_mesh}"
+                )
             fluent_version = session.product_version
             result = run_laminar_pipe_case(session, resolved_mesh, case)
 
+        acceptance = assess_laminar_pipe_result(result, criteria)
         mesh_name = resolved_mesh.stem
         points.append(
             MeshStudyPoint(
@@ -87,10 +102,23 @@ def main() -> None:
                 "cell_count": cell_count,
                 "fluent_version": fluent_version,
                 "result": asdict(result),
+                "acceptance": asdict(acceptance),
             }
         )
 
-    gci_report = assess_mesh_independence(tuple(points))
+    all_meshes_accepted = all(run["acceptance"]["accepted"] for run in runs)
+    gci_report = None
+    gci_error = None
+    if all_meshes_accepted:
+        try:
+            gci_report = asdict(assess_mesh_independence(tuple(points)))
+        except ValueError as exc:
+            gci_error = str(exc)
+    else:
+        gci_error = (
+            "At least one mesh failed residual or analytical-pressure screening."
+        )
+
     output = {
         "study": {
             "method": "three-grid Richardson extrapolation and GCI",
@@ -98,9 +126,12 @@ def main() -> None:
             "iterations_per_mesh": args.iterations,
             "cores_per_session": args.cores,
             "same_case_configuration_used": True,
+            "acceptance_criteria": asdict(criteria),
+            "all_meshes_accepted": all_meshes_accepted,
         },
         "runs": runs,
-        "mesh_independence": gci_report,\n        "mesh_independence_error": gci_error,
+        "mesh_independence": gci_report,
+        "mesh_independence_error": gci_error,
         "limitations": [
             "A fixed iteration count does not guarantee solver convergence.",
             "GCI assumes systematic, geometrically similar mesh refinement.",
@@ -112,7 +143,11 @@ def main() -> None:
     print(serialized)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(serialized + "\n", encoding="utf-8")
-    print(f"Study report written to: {args.output.resolve()}")\n    if gci_report is None:\n        raise SystemExit("Mesh study not accepted; inspect the JSON report and solver results.")
+    print(f"Study report written to: {args.output.resolve()}")
+    if gci_report is None:
+        raise SystemExit(
+            "Mesh study not accepted; inspect the JSON report and solver results."
+        )
 
 
 if __name__ == "__main__":
