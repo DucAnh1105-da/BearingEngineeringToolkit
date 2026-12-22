@@ -126,7 +126,8 @@ def calculate_thermo_hydraulic_pipe_state(
     final_heat = 0.0
     iterations = 0
 
-    for iterations in range(1, max_iterations + 1):
+    for iteration in range(1, max_iterations + 1):
+        iterations = iteration
         mean_k = 0.5 * (inlet_temperature_k + outlet_k)
         oil = lubricant_model.lubricant_properties_at(mean_k - 273.15)
         area = pi * inner_diameter_m**2 / 4.0
