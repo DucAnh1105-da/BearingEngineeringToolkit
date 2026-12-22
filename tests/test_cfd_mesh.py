@@ -21,18 +21,14 @@ def make_gmsh_mock(initialized: bool = False) -> SimpleNamespace:
     occ = SimpleNamespace(
         addCylinder=Mock(return_value=7),
         synchronize=Mock(),
+        getCenterOfMass=Mock(
+            side_effect=[(0.0, 0.0, 0.0), (0.0, 0.0, 0.5), (0.0, 0.0, 0.25)]
+        ),
     )
     model = SimpleNamespace(
         add=Mock(),
         occ=occ,
         getBoundary=Mock(return_value=[(2, 11), (2, 12), (2, 13)]),
-        getBoundingBox=Mock(
-            side_effect=[
-                (0, 0, 0, 1, 1, 0),
-                (0, 0, 0.5, 1, 1, 0.5),
-                (0, 0, 0, 1, 1, 0.5),
-            ]
-        ),
         addPhysicalGroup=Mock(side_effect=[1, 2, 3, 4]),
         setPhysicalName=Mock(),
         getEntities=Mock(return_value=[(0, 1), (0, 2)]),
@@ -111,11 +107,11 @@ def test_missing_physical_surface_is_rejected(
     config: CircularPipeMeshConfig, tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     gmsh = make_gmsh_mock()
-    gmsh.model.getBoundingBox = Mock(
+    gmsh.model.occ.getCenterOfMass = Mock(
         side_effect=[
-            (0, 0, 0, 1, 1, 0),
-            (0, 0, 0.5, 1, 1, 0.5),
-            (0, 0, 0.5, 1, 1, 0.5),
+            (0.0, 0.0, 0.0),
+            (0.0, 0.0, 0.5),
+            (0.0, 0.0, 0.5),
         ]
     )
     monkeypatch.setitem(__import__("sys").modules, "gmsh", gmsh)
