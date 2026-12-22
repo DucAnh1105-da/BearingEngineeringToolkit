@@ -55,7 +55,23 @@ def test_rotating_wall_preparation_calculates_couette_estimates(
     )
 
 
-def test_zero_rotation_gives_zero_shear_and_dissipation(
+def test_viscous_torque_matches_shear_moment_and_power_balance(
+    oil_model: LubricantTemperatureModel,
+) -> None:
+    config = make_config(oil_model)
+    result = prepare_rotating_wall_case(config)
+    expected_torque = (
+        result.nominal_wall_shear_stress_pa
+        * result.rotor_wetted_area_m2
+        * config.inner_radius_m
+    )
+    assert result.estimated_viscous_torque_nm == pytest.approx(expected_torque)
+    assert result.estimated_viscous_dissipation_w == pytest.approx(
+        result.estimated_viscous_torque_nm * abs(config.angular_velocity_rad_s)
+    )
+
+
+def test_zero_rotation_gives_zero_shear_torque_and_dissipation(
     oil_model: LubricantTemperatureModel,
 ) -> None:
     result = prepare_rotating_wall_case(
@@ -63,17 +79,21 @@ def test_zero_rotation_gives_zero_shear_and_dissipation(
     )
     assert result.rotor_surface_speed_m_s == 0.0
     assert result.nominal_wall_shear_stress_pa == 0.0
+    assert result.estimated_viscous_torque_nm == 0.0
     assert result.estimated_viscous_dissipation_w == 0.0
 
 
-def test_rotation_direction_is_preserved_but_speed_is_nonnegative(
+def test_rotation_direction_is_preserved_but_estimates_use_magnitudes(
     oil_model: LubricantTemperatureModel,
 ) -> None:
-    result = prepare_rotating_wall_case(
+    positive = prepare_rotating_wall_case(make_config(oil_model))
+    negative = prepare_rotating_wall_case(
         make_config(oil_model, angular_velocity_rad_s=-100.0)
     )
-    assert result.angular_velocity_rad_s == -100.0
-    assert result.rotor_surface_speed_m_s == 5.0
+    assert negative.angular_velocity_rad_s == -100.0
+    assert negative.rotor_surface_speed_m_s == positive.rotor_surface_speed_m_s
+    assert negative.estimated_viscous_torque_nm == positive.estimated_viscous_torque_nm
+    assert negative.estimated_viscous_dissipation_w == positive.estimated_viscous_dissipation_w
 
 
 def test_rotation_axis_is_normalized(
@@ -113,4 +133,5 @@ def test_preparation_serializes_to_json_compatible_dict(
     payload = result.to_dict()
     assert payload["rotating_wall_zone_name"] == "rotor-wall"
     assert payload["stationary_wall_zone_name"] == "housing-wall"
+    assert "estimated_viscous_torque_nm" in payload
     assert "fluent_setup_requirements" in payload
