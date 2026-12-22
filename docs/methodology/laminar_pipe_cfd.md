@@ -48,8 +48,9 @@ These are a reproducible software verification point, not a real lubricant datas
 5. Set velocity inlet, zero-gauge-pressure outlet, and stationary wall zone types.
 6. Initialize with hybrid initialization and iterate the steady solver.
 7. Extract area-averaged absolute pressure at inlet and outlet.
-8. Reject non-finite or non-positive CFD pressure drops.
-9. Compare the CFD pressure difference with the analytical result and optionally write a JSON report.
+8. Extract final continuity and momentum residual values from Fluent's residual monitor.
+9. Reject missing/invalid residual data and non-finite or non-positive pressure drops.
+10. Compare the CFD pressure difference with the analytical result and optionally write a JSON report.
 
 ## Interpretation and limitations
 
@@ -57,4 +58,4 @@ The comparison uses area-averaged pressure at the inlet and outlet boundaries. T
 
 This baseline is single-phase, incompressible, Newtonian, steady, isothermal, and laminar. It does not model bearing raceways, rotation, oil-air interfaces, cavitation, thermal viscosity variation, or elastohydrodynamic lubrication.
 
-The Python unit tests use a mocked Fluent client. They validate API orchestration, physical sanity checks, and engineering input calculations, but they do not launch Ansys Fluent or prove that a particular mesh imports and converges. The example script can write a JSON result report. It uses a fixed iteration count and does not independently assess residual convergence. A live solver run remains an environment-level validation.
+The Python unit tests use a mocked Fluent client. They validate API orchestration, residual-monitor extraction, physical sanity checks, and engineering input calculations, but they do not launch Ansys Fluent or prove that a particular mesh imports and converges. The example script can write a JSON result report containing final residual values. It uses a fixed iteration count; residual values are reported but no convergence threshold is imposed by the toolkit. A live solver run remains an environment-level validation.
