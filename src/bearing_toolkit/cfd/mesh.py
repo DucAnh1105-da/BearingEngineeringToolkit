@@ -96,14 +96,11 @@ def _generate_circular_pipe_mesh(
         for dimension, surface_tag in boundary:
             if dimension != 2:
                 continue
-            bounds = gmsh.model.getBoundingBox(2, surface_tag)
-            z_min, z_max = bounds[2], bounds[5]
-            if abs(z_min) <= tolerance and abs(z_max) <= tolerance:
+            center_of_mass = gmsh.model.occ.getCenterOfMass(2, surface_tag)
+            center_z = center_of_mass[2]
+            if abs(center_z) <= tolerance:
                 inlet_surfaces.append(surface_tag)
-            elif (
-                abs(z_min - passage.length_m) <= tolerance
-                and abs(z_max - passage.length_m) <= tolerance
-            ):
+            elif abs(center_z - passage.length_m) <= tolerance:
                 outlet_surfaces.append(surface_tag)
             else:
                 wall_surfaces.append(surface_tag)
