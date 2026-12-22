@@ -85,7 +85,7 @@ On a machine with Ansys Fluent installed and licensed, validate the exported mes
 
 Then run the laminar pipe case and optionally save a JSON result report:
 
-    python examples/cfd/run_laminar_pipe.py pipe.neu --output reports/pipe_result.json
+    python examples/cfd/run_laminar_pipe.py pipe.neu --output reports/pipe_result.json --csv-output reports/pipe_result.csv
 
 A Fluent-native CFF file (`.msh.h5`) is also accepted. A Gmsh `.msh` file is not accepted directly. The example uses illustrative oil and pipe inputs; see `docs/methodology/laminar_pipe_cfd.md` before adapting them. GitHub CI uses mocked Fluent sessions and does not launch Ansys.
 
@@ -94,7 +94,7 @@ A Fluent-native CFF file (`.msh.h5`) is also accepted. A Gmsh `.msh` file is not
     python -m pytest
     ruff check src tests
 
-The test suite uses analytical identities, limiting cases, input-validation checks, and a live Gmsh neutral-export integration test. Ansys Fluent still requires separate environment-level validation; passing CI does not imply that a live Fluent solver run has been completed.
+Use `export_simulation_report()` to export pipe results, acceptance assessments, and convergence assessments as versioned JSON or flattened CSV. The test suite uses analytical identities, limiting cases, input-validation checks, and a live Gmsh neutral-export integration test. Ansys Fluent still requires separate environment-level validation; passing CI does not imply that a live Fluent solver run has been completed.
 
 ## Engineering limitations
 
