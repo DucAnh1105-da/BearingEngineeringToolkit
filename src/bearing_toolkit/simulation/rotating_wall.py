@@ -68,7 +68,7 @@ def configure_rotating_wall_boundaries(
     rotating_momentum.wall_motion.set_state("Moving Wall")
     rotating_momentum.relative.set_state(False)
     rotating_momentum.velocity_spec.set_state("Rotational")
-    rotating_momentum.rotation_speed.set_state(
+    rotating_momentum.rotation_speed.value.set_state(
         preparation.angular_velocity_rad_s
     )
     rotating_momentum.rotation_axis_origin.set_state(
