@@ -112,7 +112,9 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.18 — Fluent-native mesh preflight runner with JSON diagnostics
 - [x] V0.19 — Gmsh-to-Fluent GAMBIT Neutral mesh export and import path
 - [x] V0.20 — CFD pressure-result sanity checks and JSON reporting
-- [x] V0.21 — Fluent residual-monitor extraction and reporting\n- [x] V0.22 — Post-solve residual and analytical-pressure acceptance assessment
+- [x] V0.21 — Fluent residual-monitor extraction and reporting
+- [x] V0.22 — Post-solve residual and analytical-pressure acceptance assessment
+- [x] V0.23 — Three-grid Richardson extrapolation and GCI assessment
 - [ ] V0.24 — Live Fluent solver validation and three-grid mesh study
 - [ ] V0.25 — Thermal and rotating-wall effects after baseline verification
 
