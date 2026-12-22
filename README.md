@@ -143,8 +143,11 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.29 — Pressure-drop derivation from matched Fluent inlet/outlet surface-pressure monitors
 - [x] V0.30 — Live Fluent environment preflight diagnostics and JSON report
 - [x] V0.31 — Strict cross-monitor iteration alignment and data-length validation for Fluent convergence assessment
-- [ ] V0.32 — End-to-end live solver validation on an installed Fluent release
-- [ ] V0.33 — Thermal and rotating-wall effects after baseline verification
+- [x] V0.32 — Ansys-independent analytical laminar pipe benchmark and parametric scaling tests
+- [x] V0.33 — ASTM D341 lubricant viscosity-temperature interpolation and flow sensitivity integration
+- [ ] V0.34 — Temperature-dependent lubricant sensitivity and thermal model coupling
+- [ ] V0.35 — Rotating-wall CFD case preparation
+- [ ] V0.36 — End-to-end live solver validation on an installed Fluent release
 
 ## License
 
