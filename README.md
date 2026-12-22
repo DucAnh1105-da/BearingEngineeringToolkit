@@ -16,7 +16,7 @@ The project is organized around transparent engineering models with SI units, ex
 | Dynamics | Ball-bearing characteristic frequencies | FTF, BPFO, BPFI, and BSF under idealized kinematics |
 | Vibration | Time-series validation and FFT amplitude spectrum | Basic single-sided spectrum; no envelope analysis or classifier |
 | Thermal | Cylindrical-wall thermal resistance | One-dimensional steady conduction and convection |
-| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh .msh/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, mesh preflight diagnostics, post-solve acceptance assessment, three-grid mesh-independence/GCI analysis, matched three-mesh Fluent study runner, independent residual/pressure/mass-balance convergence assessment with PyFluent monitor extraction, and atomic JSON/CSV report export | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
+| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh .msh/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, mesh preflight diagnostics, post-solve acceptance assessment, three-grid mesh-independence/GCI analysis, matched three-mesh Fluent study runner, independent residual/pressure/mass-balance convergence assessment with PyFluent monitor extraction and pressure-drop derivation from matched inlet/outlet pressure histories, and atomic JSON/CSV report export | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
 | Lubrication flow | Passage velocity, hydraulic diameter, Reynolds number, mass flow, and laminar oil-feed pressure loss | Preliminary steady internal-flow calculations and straight circular-tube Hagen–Poiseuille model |
 
 ## Installation
@@ -120,8 +120,9 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.26 — PyFluent report-monitor extraction and convergence assessment
 - [x] V0.27 — Atomic JSON/CSV export for CFD results and convergence assessments
 - [x] V0.28 — Automated Fluent pipe pressure and mass-flow report monitors
-- [ ] V0.29 — Live solver validation and expression-based pressure-drop monitoring
-- [ ] V0.30 — Thermal and rotating-wall effects after baseline verification
+- [x] V0.29 — Pressure-drop derivation from matched Fluent inlet/outlet surface-pressure monitors
+- [ ] V0.30 — Live solver validation on an installed Fluent release
+- [ ] V0.31 — Thermal and rotating-wall effects after baseline verification
 
 ## License
 
