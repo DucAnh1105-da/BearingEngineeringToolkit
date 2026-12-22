@@ -79,6 +79,14 @@ The solver requires an installed and licensed Ansys Fluent environment and a Flu
 
 The example uses an illustrative reference oil and pipe operating point. See `docs/methodology/laminar_pipe_cfd.md` before adapting the inputs.
 
+## Validate a Fluent-native pipe mesh
+
+Run this on a machine with Ansys Fluent installed and licensed:
+
+    python examples/cfd/validate_fluent_pipe_mesh.py path/to/pipe.msh.h5 --output reports/mesh_check.json
+
+This launches Fluent, checks the mesh, and exports the zone inventory. The repository CI uses mocked sessions and does not perform a live Ansys run.
+
 ## Development and tests
 
     python -m pytest
@@ -99,8 +107,9 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.15 — PyFluent reader for native CFF mesh files
 - [x] V0.16 — Automated laminar circular-pipe Fluent setup and analytical comparison workflow
 - [x] V0.17 — Fluent mesh-zone inventory and preflight validation
-- [ ] V0.18 — Live Fluent validation and mesh interoperability verification
-- [ ] V0.19 — Thermal and rotating-wall effects after baseline verification
+- [x] V0.18 — Fluent-native mesh preflight runner with JSON diagnostics
+- [ ] V0.19 — Live Fluent solver validation and Gmsh-to-Fluent interoperability
+- [ ] V0.20 — Thermal and rotating-wall effects after baseline verification
 
 ## License
 
