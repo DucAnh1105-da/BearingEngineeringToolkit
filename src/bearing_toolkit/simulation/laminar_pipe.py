@@ -69,8 +69,8 @@ class LaminarPipeCaseConfig:
 class LaminarPipeCFDResult:
     """CFD pressure result and analytical comparison for a pipe-flow case."""
 
-    inlet_static_pressure_pa: float
-    outlet_static_pressure_pa: float
+    inlet_absolute_pressure_pa: float
+    outlet_absolute_pressure_pa: float
     cfd_pressure_drop_pa: float
     analytical_pressure_drop_pa: float
     relative_error_percent: float
@@ -100,7 +100,7 @@ def run_laminar_pipe_case(
     stationary no-slip wall. It does not enable energy, cavitation, or
     multiphase physics.
 
-    Pressure comparison uses area-averaged static pressure at the inlet and
+    Pressure comparison uses area-averaged absolute pressure at the inlet and
     outlet boundaries. The analytical reference is fully developed
     Hagen-Poiseuille flow; inlet development and end effects can therefore
     contribute to the CFD discrepancy.
@@ -201,8 +201,8 @@ def run_laminar_pipe_case(
     )
 
     return LaminarPipeCFDResult(
-        inlet_static_pressure_pa=inlet_pressure,
-        outlet_static_pressure_pa=outlet_pressure,
+        inlet_absolute_pressure_pa=inlet_pressure,
+        outlet_absolute_pressure_pa=outlet_pressure,
         cfd_pressure_drop_pa=cfd_pressure_drop,
         analytical_pressure_drop_pa=analytical.pressure_drop_pa,
         relative_error_percent=relative_error,
