@@ -1,48 +1,53 @@
-# Solver convergence and conservation screening
+# PyFluent monitor-based convergence assessment
 
-## Scope
+## Purpose
 
-V0.25 adds a pure-Python assessment function for three independent numerical checks:
+V0.26 connects the pure-Python convergence checks to monitor histories already available in a Fluent solver session. It reads four monitor sets:
 
-1. The final continuity and momentum residuals are below a project-defined threshold.
-2. The pressure-drop monitor has reached a plateau over the final configured window.
-3. The inlet and outlet mass-flow magnitudes agree within a configured percentage.
+- `residual`: residual histories for continuity and momentum equations.
+- `pressure-drop`: a report monitor representing inlet pressure minus outlet pressure.
+- `mass-flow-inlet`: mass-flow report for the inlet boundary.
+- `mass-flow-outlet`: mass-flow report for the outlet boundary.
 
-The checks are intentionally independent. A small residual alone does not prove that the engineering quantity of interest has stabilized, and a stable pressure monitor does not prove mass conservation.
+The pressure and mass-flow report monitors must be created in the Fluent case before assessment. This module reads monitor data; it does not silently create or alter Fluent report definitions.
 
-## API
+## Example
 
 ```python
 from bearing_toolkit.simulation import (
+    FluentSession,
+    FluentSessionConfig,
     SolverConvergenceCriteria,
-    assess_solver_convergence,
+    assess_fluent_solver_convergence,
 )
 
-report = assess_solver_convergence(
-    residual_history={
-        "continuity": [1e-2, 1e-4, 1e-7],
-        "x-velocity": [1e-2, 1e-4, 2e-7],
-    },
-    pressure_drop_history_pa=[100.0, 100.1, 99.9, 100.0],
-    inlet_mass_flow_kg_s=0.0100,
-    outlet_mass_flow_kg_s=-0.01002,
-    criteria=SolverConvergenceCriteria(pressure_window=4),
-)
-print(report.accepted, report.messages)
+with FluentSession.launch(FluentSessionConfig(processor_count=2)) as session:
+    # Read/open a prepared Fluent case that already contains the report monitors.
+    # Run or resume the solver before assessing its monitor histories.
+    assessment = assess_fluent_solver_convergence(
+        session,
+        pressure_drop_monitor_set="pressure-drop",
+        inlet_mass_flow_monitor_set="mass-flow-inlet",
+        outlet_mass_flow_monitor_set="mass-flow-outlet",
+        criteria=SolverConvergenceCriteria(
+            residual_tolerance=1e-5,
+            pressure_stability_percent=0.5,
+            mass_imbalance_percent=1.0,
+            pressure_window=10,
+        ),
+    )
+    print(assessment.report.accepted)
+    print(assessment.report.messages)
 ```
 
-## Equations
+If a monitor set contains multiple report series, pass the corresponding `*_series` argument explicitly. Otherwise, the module requires an unambiguous single series. PyFluent may return NumPy arrays; these are converted to immutable tuples before validation.
 
-For the final pressure-monitor window, the reported variation is
+## Interpretation
 
-`(max(Δp) - min(Δp)) / abs(mean(Δp)) × 100%`.
+A passing result means only that the configured final residuals, pressure-drop plateau, and inlet/outlet mass-flow balance satisfy the selected numerical screening thresholds. It does not establish mesh independence, physical-model validity, correct boundary conditions, or agreement with experimental measurements.
 
-The mass imbalance is calculated from flow magnitudes:
+The pressure-drop monitor must be defined consistently as inlet minus outlet pressure. Mass flow is compared by magnitude because Fluent commonly uses opposite outward-normal signs at inlet and outlet surfaces.
 
-`abs(abs(m_in) - abs(m_out)) / max(abs(m_in), abs(m_out)) × 100%`.
+## Current boundary
 
-Using magnitudes allows for Fluent's outward-normal sign convention at inlet and outlet boundaries.
-
-## Limitations and next integration step
-
-The function consumes monitor histories and mass-flow values supplied by the caller. The current live Fluent runner has not yet been extended to extract pressure histories and mass-flow integrals automatically. No live solver result is claimed. Thresholds are project screening values, not universal CFD acceptance standards. A complete validation still requires mesh-quality checks, appropriate boundary conditions, discretization studies, and comparison with suitable experimental or analytical references.
+This release does not generate report definitions automatically and does not launch a live Fluent solver in CI. The next milestone will automate monitor/report-definition creation and verify the workflow against an installed Fluent release.
