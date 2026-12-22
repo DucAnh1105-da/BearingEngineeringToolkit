@@ -28,7 +28,7 @@ def solve(model: LubricantTemperatureModel, **overrides: float):
     args = {
         "lubricant_model": model,
         "inlet_temperature_k": 333.15,
-        "ambient_temperature_k": 293.15,
+        "ambient_temperature_k": 313.15,
         "volumetric_flow_rate_m3_s": 1.0e-6,
         "inner_diameter_m": 0.01,
         "length_m": 0.5,
