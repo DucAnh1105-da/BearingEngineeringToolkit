@@ -116,7 +116,9 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.22 — Post-solve residual and analytical-pressure acceptance assessment
 - [x] V0.23 — Three-grid Richardson extrapolation and GCI assessment
 - [x] V0.24 — Matched three-mesh Fluent study runner and JSON GCI report
-- [x] V0.25 — Solver convergence, pressure-monitor stability, and mass-balance screening utilities\n- [x] V0.26 — PyFluent report-monitor extraction and convergence assessment\n- [ ] V0.27 — Fluent report-monitor creation, live solver validation, and experimental mesh study
+- [x] V0.25 — Solver convergence, pressure-monitor stability, and mass-balance screening utilities
+- [x] V0.26 — PyFluent report-monitor extraction and convergence assessment
+- [ ] V0.27 — Fluent report-monitor creation, live solver validation, and experimental mesh study
 - [ ] V0.28 — Thermal and rotating-wall effects after baseline verification
 
 ## License
