@@ -1,7 +1,7 @@
 """Run the reference laminar oil-feed pipe case in Ansys Fluent.
 
 Usage:
-    python examples/cfd/run_laminar_pipe.py path/to/pipe.msh.h5
+    python examples/cfd/run_laminar_pipe.py path/to/pipe.neu or path/to/pipe.msh.h5
 
 The mesh must be a Fluent-native CFF mesh with zones named:
 fluid, inlet, outlet, and wall.
@@ -22,7 +22,7 @@ from bearing_toolkit.simulation.laminar_pipe import (
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mesh", help="Path to a Fluent-native .msh.h5 mesh")
+    parser.add_argument("mesh", help="Path to a Fluent CFF .msh.h5 or GAMBIT Neutral .neu mesh")
     parser.add_argument("--flow-rate", type=float, default=1.0e-6, help="m^3/s")
     parser.add_argument("--iterations", type=int, default=300)
     args = parser.parse_args()
