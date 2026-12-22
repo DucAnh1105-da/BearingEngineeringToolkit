@@ -3,5 +3,5 @@
 from bearing_toolkit.core.bearing import BearingGeometry
 from bearing_toolkit.core.material import Material
 
-__version__ = "0.18.0"
+__version__ = "0.19.0"
 __all__ = ["BearingGeometry", "Material", "__version__"]
