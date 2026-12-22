@@ -27,6 +27,10 @@ The generated .msh file uses the Gmsh mesh format (version 2.2). It is not a Flu
 - No rotating surfaces, oil-air interface, cavitation, or thermal coupling.
 - Mesh size is a global target, not a boundary-layer or y-plus-controlled mesh strategy.
 
+## Fluent interoperability
+
+Use `generate_circular_pipe_neutral_mesh(config, "pipe.neu")` to create the Fluent-compatible GAMBIT Neutral export. The file includes named fluid, inlet, outlet, and wall groups. `FluentSession.read_fluent_mesh` reads either this .neu file or a Fluent-native .msh.h5 file. A Gmsh .msh file remains deliberately unsupported by the Fluent reader.
+
 ## Verification status
 
-Unit tests mock the Gmsh API to verify geometry creation calls, physical-group assignment, output handling, and session cleanup. A live Gmsh meshing run remains an environment-level check and is not implied by passing the unit tests.
+Unit tests mock the Gmsh API for geometry creation and output routing. An optional integration test runs Gmsh and inspects the generated .neu file when the Gmsh dependency is installed. A live Fluent import still requires an installed and licensed Fluent environment.
