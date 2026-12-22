@@ -30,7 +30,7 @@ The validation fails before solver setup if the required fluid cell zone or any 
 
 ## Environment requirements
 
-This command must be run on a machine with an accessible Ansys Fluent installation and a valid license. The mesh must be a Fluent-native CFF file. The Gmsh mesh generator in this repository still writes Gmsh-format .msh files; it does not directly create the CFF file required by this runner.
+This command must be run on a machine with an accessible Ansys Fluent installation and a valid license. The mesh can be a Fluent-native CFF .msh.h5 file or a GAMBIT Neutral .neu file exported by this repository's Gmsh generator. Gmsh-format .msh is not accepted directly.
 
 ## Verification status
 
