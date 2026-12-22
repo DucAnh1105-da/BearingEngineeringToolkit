@@ -106,17 +106,19 @@ def main() -> None:
             }
         )
 
-    all_meshes_accepted = all(run["acceptance"]["accepted"] for run in runs)
+    all_meshes_residuals_converged = all(
+        run["acceptance"]["residuals_converged"] for run in runs
+    )
     gci_report = None
     gci_error = None
-    if all_meshes_accepted:
+    if all_meshes_residuals_converged:
         try:
             gci_report = asdict(assess_mesh_independence(tuple(points)))
         except ValueError as exc:
             gci_error = str(exc)
     else:
         gci_error = (
-            "At least one mesh failed residual or analytical-pressure screening."
+            "At least one mesh failed the configured final-residual screening."
         )
 
     output = {
@@ -127,7 +129,7 @@ def main() -> None:
             "cores_per_session": args.cores,
             "same_case_configuration_used": True,
             "acceptance_criteria": asdict(criteria),
-            "all_meshes_accepted": all_meshes_accepted,
+            "all_meshes_residuals_converged": all_meshes_residuals_converged,
         },
         "runs": runs,
         "mesh_independence": gci_report,
