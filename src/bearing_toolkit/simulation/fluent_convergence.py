@@ -1,6 +1,6 @@
 """Read Fluent report monitors and assess solver convergence."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from dataclasses import dataclass
 from math import isfinite
 from typing import Any
@@ -49,9 +49,13 @@ def _read_monitor_set(
     iterations, raw_series = manager.get_monitor_set_data(
         monitor_set_name=monitor_set_name
     )
+    try:
+        iteration_values = tuple(iterations)
+    except TypeError as exc:
+        raise RuntimeError("Fluent monitor iteration data is not iterable") from exc
     if not isinstance(raw_series, Mapping) or not raw_series:
         raise RuntimeError(f"Fluent monitor set {monitor_set_name!r} has no data")
-    if len(iterations) == 0:
+    if len(iteration_values) == 0:
         raise RuntimeError(
             f"Fluent monitor set {monitor_set_name!r} has no iteration data"
         )
@@ -60,16 +64,21 @@ def _read_monitor_set(
     for name, values in raw_series.items():
         if not isinstance(name, str) or not name:
             raise RuntimeError("Fluent monitor series names must be non-empty strings")
-        if not isinstance(values, Sequence) or isinstance(values, (str, bytes)):
-            raise RuntimeError(f"Fluent monitor series {name!r} is not a sequence")
-        numeric = tuple(float(value) for value in values)
+        if isinstance(values, (str, bytes)):
+            raise RuntimeError(f"Fluent monitor series {name!r} is not numeric data")
+        try:
+            numeric = tuple(float(value) for value in values)
+        except (TypeError, ValueError) as exc:
+            raise RuntimeError(
+                f"Fluent monitor series {name!r} is not numeric data"
+            ) from exc
         if not numeric or any(not isfinite(value) for value in numeric):
             raise RuntimeError(
                 f"Fluent monitor series {name!r} contains empty or non-finite data"
             )
         converted[name] = numeric
 
-    return tuple(int(value) for value in iterations), converted
+    return tuple(int(value) for value in iteration_values), converted
 
 
 def _select_series(
