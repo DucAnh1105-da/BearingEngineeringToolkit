@@ -14,7 +14,7 @@ from bearing_toolkit.simulation.ansys_fluent import (
     FluentSession,
     FluentSessionConfig,
 )
-from bearing_toolkit.simulation.laminar_pipe import (
+from bearing_toolkit.simulation.export import export_simulation_report\nfrom bearing_toolkit.simulation.laminar_pipe import (
     LaminarPipeCaseConfig,
     run_laminar_pipe_case,
 )
@@ -34,7 +34,7 @@ def main() -> None:
         type=Path,
         help="Optional JSON report path",
     )
-    args = parser.parse_args()
+    parser.add_argument(\n        "--csv-output",\n        type=Path,\n        help="Optional flat CSV export of the CFD result",\n    )\n    args = parser.parse_args()
 
     oil = LubricantProperties(
         name="Reference mineral oil",
@@ -83,7 +83,7 @@ def main() -> None:
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(serialized + "\n", encoding="utf-8")
-        print(f"Report written to: {args.output.resolve()}")
+        print(f"Report written to: {args.output.resolve()}")\n    if args.csv_output is not None:\n        export_simulation_report(result, args.csv_output)\n        print(f"CSV result written to: {args.csv_output.resolve()}")
 
 
 if __name__ == "__main__":
