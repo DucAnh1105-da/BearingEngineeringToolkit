@@ -6,7 +6,7 @@ The repository now includes a command-line runner that launches Ansys Fluent, lo
 
 ## Command
 
-    python examples/cfd/validate_fluent_pipe_mesh.py path/to/pipe.msh.h5
+    python examples/cfd/validate_fluent_pipe_mesh.py path/to/pipe.neu or path/to/pipe.msh.h5
 
 Optional settings:
 
