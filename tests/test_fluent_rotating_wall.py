@@ -24,7 +24,7 @@ def momentum_settings():
         wall_motion=SimpleNamespace(set_state=Mock()),
         relative=SimpleNamespace(set_state=Mock()),
         velocity_spec=SimpleNamespace(set_state=Mock()),
-        rotation_speed=SimpleNamespace(set_state=Mock()),
+        rotation_speed=SimpleNamespace(value=SimpleNamespace(set_state=Mock())),
         rotation_axis_origin=SimpleNamespace(set_state=Mock()),
         rotation_axis_direction=SimpleNamespace(set_state=Mock()),
     )
@@ -79,7 +79,7 @@ def test_configures_rotating_and_stationary_walls(preparation) -> None:
     rotor.momentum.wall_motion.set_state.assert_called_once_with("Moving Wall")
     rotor.momentum.relative.set_state.assert_called_once_with(False)
     rotor.momentum.velocity_spec.set_state.assert_called_once_with("Rotational")
-    rotor.momentum.rotation_speed.set_state.assert_called_once_with(100.0)
+    rotor.momentum.rotation_speed.value.set_state.assert_called_once_with(100.0)
     rotor.momentum.rotation_axis_origin.set_state.assert_called_once_with([0.0, 0.0, 0.0])
     rotor.momentum.rotation_axis_direction.set_state.assert_called_once_with([0.0, 0.0, 1.0])
     housing.momentum.wall_motion.set_state.assert_called_once_with("Stationary Wall")
