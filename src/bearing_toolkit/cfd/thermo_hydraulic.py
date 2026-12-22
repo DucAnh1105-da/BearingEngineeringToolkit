@@ -83,7 +83,11 @@ def calculate_thermo_hydraulic_pipe_state(
         raise ValueError(
             "wall_outer_diameter_m must exceed inner_diameter_m"
         )
-    if isinstance(max_iterations, bool) or not isinstance(max_iterations, int) or max_iterations < 1:
+    if (
+        isinstance(max_iterations, bool)
+        or not isinstance(max_iterations, int)
+        or max_iterations < 1
+    ):
         raise ValueError("max_iterations must be a positive integer")
 
     low_k = lubricant_model.low_temperature_c + 273.15
