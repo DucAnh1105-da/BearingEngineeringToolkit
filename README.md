@@ -4,7 +4,7 @@
 
 Bearing Engineering Toolkit is a modular engineering software project for investigating rolling-element bearings and bearing systems. It connects analytical calculations, geometry and meshing workflows, finite element analysis (FEA), vibration analysis, thermal investigation, and computational fluid dynamics (CFD).
 
-> **Development status:** V0.4 — foundational bearing data models, Hertzian sphere-on-flat contact, simplified radial load distribution, and basic rating-life calculations. This project is a research and learning toolkit, not a certified bearing-design tool.
+> **Development status:** V0.5 — foundational bearing data models, Hertzian sphere-on-flat contact, simplified radial load distribution, and basic rating-life calculations. This project is a research and learning toolkit, not a certified bearing-design tool.
 
 ## Current capabilities
 
@@ -13,6 +13,8 @@ Bearing Engineering Toolkit is a modular engineering software project for invest
 - Classical Hertzian sphere-on-flat contact: equivalent modulus, contact radius, area, maximum pressure, and elastic approach.
 - Simplified zero-clearance radial load distribution across equally spaced rolling elements.
 - Basic L10 rating-life calculations for ball and roller bearings.
+- Simplified concentric ring-and-ball assembly layout.
+- Optional Gmsh OpenCASCADE tetrahedral mesh generation for the simplified geometry.
 - Automated tests for validation, equilibrium, symmetry, and reference calculations.
 
 ## Planned capabilities
@@ -23,7 +25,7 @@ Bearing Engineering Toolkit is a modular engineering software project for invest
 | Hertz contact | Idealized sphere-on-flat contact | Implemented |
 | Load distribution | Simplified zero-clearance radial load sharing | Implemented |
 | Bearing life | Basic L10 rating life | Implemented |
-| CAD and meshing | Parametric geometry, Gmsh workflows | Planned |
+| CAD and meshing | Simplified assembly layout and Gmsh mesh generation | Implemented (prototype) |
 | FEA integration | Ansys Mechanical / PyMechanical adapters | Planned |
 | Dynamics and vibration | Characteristic frequencies, time signals, FFT | Planned |
 | Thermal analysis | Heat generation and thermal response | Planned |
@@ -48,7 +50,7 @@ External engineering applications are optional integrations. The analytical core
 py -3.14 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[dev,cad]"
 python -m pytest
 python -m bearing_toolkit
 ```
@@ -63,7 +65,7 @@ Verification and validation are treated separately. Agreement with a numerical s
 
 ## Model limitations
 
-The Hertz implementation is the classical frictionless elastic sphere-on-flat solution, not an elliptical ball-to-raceway solver. The radial load distribution assumes zero internal clearance, pure radial loading, equally spaced elements, zero nominal contact angle, and rigid rings. The basic L10 calculation does not apply modified-life factors. These models are preliminary analytical tools and require validation before engineering design use.
+The Hertz implementation is the classical frictionless elastic sphere-on-flat solution, not an elliptical ball-to-raceway solver. The radial load distribution assumes zero internal clearance, pure radial loading, equally spaced elements, zero nominal contact angle, and rigid rings. The basic L10 calculation does not apply modified-life factors. The initial CAD geometry is a simplified meshing prototype without raceway grooves, cage, seals, fillets, or validated contact surfaces. These models are preliminary analytical tools and require validation before engineering design use.
 
 ## Development roadmap
 
@@ -71,7 +73,7 @@ The Hertz implementation is the classical frictionless elastic sphere-on-flat so
 - [x] V0.2 — Bearing geometry and material data models with validation
 - [x] V0.3 — Hertz sphere-on-flat contact model and verification tests
 - [x] V0.4 — Simplified radial load distribution and basic L10 life
-- [ ] V0.5 — CAD and mesh-generation workflow
+- [x] V0.5 — Simplified bearing assembly geometry and optional Gmsh meshing workflow
 - [ ] V0.6 — FEA workflow and result import
 - [ ] V0.7 — Dynamics and vibration analysis
 - [ ] V0.8 — Thermal and CFD extensions
