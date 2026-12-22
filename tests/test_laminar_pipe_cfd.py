@@ -106,6 +106,7 @@ class FakeSession:
                     ),
                 ),
                 solution=SimpleNamespace(
+                    report_definitions=SimpleNamespace(surface={}),
                     initialization=SimpleNamespace(
                         hybrid_initialize=Mock()
                     ),
@@ -171,6 +172,13 @@ def test_pipe_case_configures_and_solves(
     assert session.inlet_velocity == pytest.approx(0.0127323954)
     assert session.outlet_pressure == 0.0
     assert session.iterations == 250
+    definitions = session.client.settings.solution.report_definitions.surface
+    assert set(definitions) == {
+        "pressure-inlet",
+        "pressure-outlet",
+        "mass-flow-inlet",
+        "mass-flow-outlet",
+    }
     assert len(session.zone_type_calls) == 3
     assert result.cfd_pressure_drop_pa == pytest.approx(100.0)
     assert result.analytical_pressure_drop_pa == pytest.approx(93.7, rel=1e-3)
