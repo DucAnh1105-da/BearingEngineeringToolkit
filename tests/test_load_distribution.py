@@ -1,5 +1,3 @@
-import math
-
 import pytest
 
 from bearing_toolkit.calculations.load_distribution import (
@@ -41,7 +39,7 @@ def test_load_distribution_rotates_with_load_direction(
     bearing: BearingGeometry,
 ) -> None:
     first = calculate_radial_load_distribution(bearing, 1000.0, 0.0)
-    rotated = calculate_radial_load_distribution(bearing, 1000.0, 45.0)
+    rotated = calculate_radial_load_distribution(bearing, 1000.0, 22.5)
     assert first.maximum_element_load_n != pytest.approx(
         rotated.maximum_element_load_n
     )
