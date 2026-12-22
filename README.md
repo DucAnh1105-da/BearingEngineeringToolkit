@@ -16,7 +16,7 @@ The project is organized around transparent engineering models with SI units, ex
 | Dynamics | Ball-bearing characteristic frequencies | FTF, BPFO, BPFI, and BSF under idealized kinematics |
 | Vibration | Time-series validation and FFT amplitude spectrum | Basic single-sided spectrum; no envelope analysis or classifier |
 | Thermal | Cylindrical-wall thermal resistance | One-dimensional steady conduction and convection |
-| CFD | PyFluent session adapter | Session lifecycle and TUI access; no bearing CFD solution yet |
+| CFD | PyFluent session adapter and Gmsh circular-pipe mesh generator | Session lifecycle, named inlet/outlet/wall/fluid groups, and a Gmsh-format baseline mesh; no Fluent solver setup yet |
 | Lubrication flow | Passage velocity, hydraulic diameter, Reynolds number, mass flow, and laminar oil-feed pressure loss | Preliminary steady internal-flow calculations and straight circular-tube Hagen–Poiseuille model |
 
 ## Installation
@@ -33,6 +33,7 @@ Optional capabilities can be installed separately:
     python -m pip install -e ".[cad]"
     python -m pip install -e ".[ansys]"
     python -m pip install -e ".[cfd]"
+    python -m pip install -e ".[cfd-mesh]"
 
 The Ansys extras require a separately installed and licensed Ansys product. Installing the Python package does not install Ansys Mechanical or Fluent.
 
@@ -86,8 +87,9 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.11 — PyFluent session adapter
 - [x] V0.12 — Lubricant properties and preliminary internal-flow calculations
 - [x] V0.13 — Circular oil-feed passage and laminar pressure-drop verification
-- [ ] V0.14 — Reproducible, low-cost Fluent baseline case
-- [ ] V0.15 — Thermal and rotating-wall effects after baseline verification
+- [x] V0.14 — Gmsh mesh preparation for a straight circular oil-feed passage
+- [ ] V0.15 — Reproducible Fluent baseline case with verified mesh import
+- [ ] V0.16 — Thermal and rotating-wall effects after baseline verification
 
 ## License
 
