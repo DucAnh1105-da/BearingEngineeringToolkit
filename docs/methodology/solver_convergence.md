@@ -5,11 +5,11 @@
 V0.26 connects the pure-Python convergence checks to monitor histories already available in a Fluent solver session. It reads four monitor sets:
 
 - `residual`: residual histories for continuity and momentum equations.
-- `pressure-drop`: a report monitor representing inlet pressure minus outlet pressure.
+- Either `pressure-drop`: a report monitor representing inlet pressure minus outlet pressure; or both `pressure-inlet-rplot` and `pressure-outlet-rplot`, from which the toolkit derives pressure drop as inlet minus outlet.
 - `mass-flow-inlet`: mass-flow report for the inlet boundary.
 - `mass-flow-outlet`: mass-flow report for the outlet boundary.
 
-The automated pipe workflow creates inlet/outlet static-pressure and mass-flow surface report definitions, with report files and plots, before initialization. Their report-plot names are `pressure-inlet-rplot`, `pressure-outlet-rplot`, `mass-flow-inlet-rplot`, and `mass-flow-outlet-rplot`. The convergence extractor still expects one `pressure-drop` history, so an expression report must be configured separately until expression-report creation and monitor extraction are verified against the installed Fluent release.
+The automated pipe workflow creates inlet/outlet static-pressure and mass-flow surface report definitions, with report files and plots, before initialization. Their report-plot names are `pressure-inlet-rplot`, `pressure-outlet-rplot`, `mass-flow-inlet-rplot`, and `mass-flow-outlet-rplot`. The convergence extractor supports both a precomputed pressure-drop history and the pair of inlet/outlet surface-pressure histories. For the latter, it verifies identical iteration axes before calculating the pressure difference in Python; no Fluent expression-report API is assumed.
 
 ## Example
 
@@ -26,7 +26,8 @@ with FluentSession.launch(FluentSessionConfig(processor_count=2)) as session:
     session.client.settings.solution.run_calculation.iterate(iter_count=500)
     assessment = assess_fluent_solver_convergence(
         session,
-        pressure_drop_monitor_set="pressure-drop",
+        pressure_inlet_monitor_set="pressure-inlet-rplot",
+        pressure_outlet_monitor_set="pressure-outlet-rplot",
         inlet_mass_flow_monitor_set="mass-flow-inlet",
         outlet_mass_flow_monitor_set="mass-flow-outlet",
         criteria=SolverConvergenceCriteria(
@@ -46,8 +47,8 @@ If a monitor set contains multiple report series, pass the corresponding `*_seri
 
 A passing result means only that the configured final residuals, pressure-drop plateau, and inlet/outlet mass-flow balance satisfy the selected numerical screening thresholds. It does not establish mesh independence, physical-model validity, correct boundary conditions, or agreement with experimental measurements.
 
-The pressure-drop monitor must be defined consistently as inlet minus outlet pressure. Mass flow is compared by magnitude because Fluent commonly uses opposite outward-normal signs at inlet and outlet surfaces.
+When using the two surface-pressure monitors, their iteration axes must match exactly; pressure drop is calculated as inlet minus outlet for each matched iteration. When using a single pressure-drop monitor, that report must already represent inlet minus outlet pressure. Mass flow is compared by magnitude because Fluent commonly uses opposite outward-normal signs at inlet and outlet surfaces.
 
 ## Current boundary
 
-The workflow creates four surface report definitions automatically, but it does not yet create the algebraic pressure-drop expression report. GitHub CI validates the settings-tree configuration with mocks; it does not launch a live Fluent solver. Verify generated report-plot names and history extraction on the installed Fluent release before relying on them for convergence decisions.
+The workflow creates four surface report definitions automatically. The pressure difference is derived in Python from the two surface-pressure histories, avoiding an unverified Fluent expression-report settings API. GitHub CI validates the settings-tree configuration and monitor processing with mocks; it does not launch a live Fluent solver. Verify generated report-plot names and history extraction on the installed Fluent release before relying on them for convergence decisions.
