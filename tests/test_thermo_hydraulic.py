@@ -87,7 +87,7 @@ def test_rejects_non_laminar_operating_point(
     oil_model: LubricantTemperatureModel,
 ) -> None:
     with pytest.raises(ValueError, match="outside the configured laminar range"):
-        solve(oil_model, volumetric_flow_rate_m3_s=1.0e-4)
+        solve(oil_model, volumetric_flow_rate_m3_s=1.0e-3)
 
 
 def test_rejects_invalid_wall_geometry(
