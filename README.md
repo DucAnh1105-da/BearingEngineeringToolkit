@@ -91,4 +91,4 @@ The current models are preliminary and intentionally bounded. They do not consti
 
 ## License
 
-See the repository license file for usage and redistribution terms.
+No license file has been added yet. Until one is added, the repository has no explicit open-source license.
