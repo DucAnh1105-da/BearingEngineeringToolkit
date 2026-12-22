@@ -5,6 +5,7 @@ from bearing_toolkit.cfd import (
     LubricantTemperatureModel,
     RotatingWallCaseConfig,
     prepare_rotating_wall_case,
+    run_rotating_wall_sensitivity_study,
 )
 
 
@@ -135,3 +136,94 @@ def test_preparation_serializes_to_json_compatible_dict(
     assert payload["stationary_wall_zone_name"] == "housing-wall"
     assert "estimated_viscous_torque_nm" in payload
     assert "fluent_setup_requirements" in payload
+
+
+def test_sensitivity_study_returns_full_cartesian_product(
+    oil_model: LubricantTemperatureModel,
+) -> None:
+    points = run_rotating_wall_sensitivity_study(
+        make_config(oil_model),
+        radial_gaps_m=(0.0005, 0.001),
+        angular_velocities_rad_s=(50.0, 100.0, 150.0),
+        lubricant_temperatures_k=(323.15, 333.15),
+    )
+    assert len(points) == 12
+    assert points[0].lubricant_temperature_k == 323.15
+    assert points[0].radial_gap_m == 0.0005
+    assert points[0].angular_velocity_rad_s == 50.0
+    assert points[-1].lubricant_temperature_k == 333.15
+    assert points[-1].radial_gap_m == 0.001
+    assert points[-1].angular_velocity_rad_s == 150.0
+
+
+def test_torque_scales_linearly_with_speed_and_inverse_gap(
+    oil_model: LubricantTemperatureModel,
+) -> None:
+    points = run_rotating_wall_sensitivity_study(
+        make_config(oil_model),
+        radial_gaps_m=(0.0005, 0.001),
+        angular_velocities_rad_s=(50.0, 100.0),
+    )
+    by_case = {
+        (point.radial_gap_m, point.angular_velocity_rad_s): point
+        for point in points
+    }
+    baseline = by_case[(0.001, 50.0)].estimated_viscous_torque_nm
+    assert by_case[(0.001, 100.0)].estimated_viscous_torque_nm == pytest.approx(
+        2.0 * baseline
+    )
+    assert by_case[(0.0005, 50.0)].estimated_viscous_torque_nm == pytest.approx(
+        2.0 * baseline
+    )
+    assert by_case[(0.0005, 100.0)].estimated_viscous_torque_nm == pytest.approx(
+        4.0 * baseline
+    )
+
+
+def test_sensitivity_study_uses_temperature_dependent_viscosity(
+    oil_model: LubricantTemperatureModel,
+) -> None:
+    points = run_rotating_wall_sensitivity_study(
+        make_config(oil_model),
+        radial_gaps_m=(0.001,),
+        angular_velocities_rad_s=(100.0,),
+        lubricant_temperatures_k=(323.15, 373.15),
+    )
+    assert points[0].dynamic_viscosity_pa_s > points[1].dynamic_viscosity_pa_s
+    assert points[0].estimated_viscous_torque_nm > points[1].estimated_viscous_torque_nm
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"radial_gaps_m": ()},
+        {"radial_gaps_m": (0.0,)},
+        {"radial_gaps_m": (float("nan"),)},
+        {"angular_velocities_rad_s": ()},
+        {"angular_velocities_rad_s": (float("inf"),)},
+        {"lubricant_temperatures_k": ()},
+        {"lubricant_temperatures_k": (293.15,)},
+    ],
+)
+def test_sensitivity_study_rejects_invalid_sweep_values(
+    oil_model: LubricantTemperatureModel,
+    kwargs: dict,
+) -> None:
+    with pytest.raises(ValueError):
+        run_rotating_wall_sensitivity_study(
+            make_config(oil_model),
+            radial_gaps_m=kwargs.get("radial_gaps_m", (0.001,)),
+            angular_velocities_rad_s=kwargs.get(
+                "angular_velocities_rad_s", (100.0,)
+            ),
+            lubricant_temperatures_k=kwargs.get("lubricant_temperatures_k"),
+        )
+
+
+def test_sensitivity_study_rejects_wrong_base_type() -> None:
+    with pytest.raises(TypeError):
+        run_rotating_wall_sensitivity_study(
+            object(),
+            radial_gaps_m=(0.001,),
+            angular_velocities_rad_s=(100.0,),
+        )
