@@ -39,3 +39,8 @@ Omit executable_path when PyMechanical can locate the installed Mechanical versi
 V0.6 provides session launch and script-execution plumbing plus a helper that creates an empty Static Structural analysis object. It does **not** yet build a bearing model, assign contacts/materials, generate a solver mesh, apply loads/supports, solve, or extract result fields.
 
 The integration must be tested on the target Ansys installation because the open-source CI environment does not contain Mechanical or its license.
+
+
+## Session lifecycle
+
+Use the adapter as a context manager so the remote Mechanical process is closed when the workflow exits. The adapter exposes the documented PyMechanical `launch_mechanical`, `run_python_script`, `run_python_script_from_file`, and `exit` operations. The CI tests use a fake client; they do not launch Ansys.
