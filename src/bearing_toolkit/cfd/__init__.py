@@ -17,10 +17,14 @@ from bearing_toolkit.cfd.mesh import (
     generate_circular_pipe_mesh,
     generate_circular_pipe_neutral_mesh,
 )
-from bearing_toolkit.cfd.viscosity_temperature import (\n    LubricantTemperatureModel,\n    TemperatureDependentLubricantState,\n)\nfrom bearing_toolkit.cfd.pressure_drop import (
+from bearing_toolkit.cfd.pressure_drop import (
     CircularOilFeedPassage,
     LaminarPressureDropResult,
     calculate_laminar_pressure_drop,
+)
+from bearing_toolkit.cfd.viscosity_temperature import (
+    LubricantTemperatureModel,
+    TemperatureDependentLubricantState,
 )
 
 __all__ = [
@@ -32,7 +36,9 @@ __all__ = [
     "LaminarPipeBenchmark",
     "LaminarPipeBenchmarkPoint",
     "LaminarPressureDropResult",
-    "LubricantProperties",\n    "LubricantTemperatureModel",\n    "TemperatureDependentLubricantState",
+    "LubricantProperties",
+    "LubricantTemperatureModel",
+    "TemperatureDependentLubricantState",
     "calculate_internal_flow",
     "calculate_laminar_pressure_drop",
     "generate_circular_pipe_mesh",
