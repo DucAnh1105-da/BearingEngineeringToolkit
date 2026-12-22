@@ -28,7 +28,7 @@ class CircularPipeMeshConfig:
 
 @dataclass(frozen=True, slots=True)
 class CircularPipeMeshResult:
-    """Summary of a generated Gmsh volume mesh and its physical boundaries."""
+    """Summary of a generated 3D pipe mesh and its named boundaries."""
 
     output_path: str
     node_count: int
@@ -38,22 +38,20 @@ class CircularPipeMeshResult:
     wall_surface_count: int
 
 
-def generate_circular_pipe_mesh(
+def _generate_circular_pipe_mesh(
     config: CircularPipeMeshConfig,
     output_path: str | Path,
+    *,
+    expected_suffix: str,
 ) -> CircularPipeMeshResult:
-    """Generate a tetrahedral Gmsh mesh with inlet, outlet, wall, and fluid groups.
-
-    The exported file is a Gmsh mesh, not a Fluent-native mesh. A separate,
-    explicitly verified conversion/import step is required before Fluent use.
-    """
+    """Generate a tetrahedral pipe mesh with named physical groups."""
     if not isinstance(config, CircularPipeMeshConfig):
         raise TypeError("config must be a CircularPipeMeshConfig instance")
     if not isinstance(output_path, (str, Path)) or not str(output_path).strip():
         raise ValueError("output_path must be a non-empty path")
     destination = Path(output_path).expanduser().resolve()
-    if destination.suffix.lower() != ".msh":
-        raise ValueError("output_path must use the .msh extension")
+    if destination.suffix.lower() != expected_suffix:
+        raise ValueError(f"output_path must use the {expected_suffix} extension")
 
     try:
         import gmsh
@@ -148,3 +146,34 @@ def generate_circular_pipe_mesh(
     finally:
         if owns_session:
             gmsh.finalize()
+
+
+
+def generate_circular_pipe_mesh(
+    config: CircularPipeMeshConfig,
+    output_path: str | Path,
+) -> CircularPipeMeshResult:
+    """Generate a Gmsh-format .msh volume mesh with named physical groups."""
+    return _generate_circular_pipe_mesh(
+        config,
+        output_path,
+        expected_suffix=".msh",
+    )
+
+
+def generate_circular_pipe_neutral_mesh(
+    config: CircularPipeMeshConfig,
+    output_path: str | Path,
+) -> CircularPipeMeshResult:
+    """Generate a GAMBIT Neutral .neu mesh that Fluent can import.
+
+    Gmsh writes the 3D physical volume group as an element group and the
+    physical boundary surfaces as named GAMBIT boundary-condition sets.
+    The exported file is not Fluent CFF; Fluent reads it through its
+    GAMBIT-neutral mesh import path.
+    """
+    return _generate_circular_pipe_mesh(
+        config,
+        output_path,
+        expected_suffix=".neu",
+    )
