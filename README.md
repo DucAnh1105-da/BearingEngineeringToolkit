@@ -1,1 +1,94 @@
-"""Bearing-system dynamics and vibration analysis."""
+# Bearing Engineering Toolkit
+
+A modular Python toolkit for preliminary rolling-bearing calculations, mechanical analysis preparation, vibration processing, thermal estimates, and CFD workflow development.
+
+The project is organized around transparent engineering models with SI units, explicit assumptions, and automated tests. Optional integrations are kept separate so analytical modules can be used without an Ansys installation.
+
+## Current capabilities
+
+| Area | Capability | Current scope |
+|---|---|---|
+| Core | Bearing and material data models | Validated SI-oriented inputs |
+| Contact mechanics | Hertz contact | Sphere-on-flat analytical approximation |
+| Bearing calculations | Radial load distribution and basic rating life | Simplified radial loading; basic ISO 281 L10 relation |
+| Geometry and meshing | Simplified bearing assembly and Gmsh adapter | Preliminary geometry; raceway details are omitted |
+| Mechanical simulation | PyMechanical adapter and Static Structural preprocessing | STEP import, material assignment, mesh generation, analysis creation; no boundary conditions or solve automation yet |
+| Dynamics | Ball-bearing characteristic frequencies | FTF, BPFO, BPFI, and BSF under idealized kinematics |
+| Vibration | Time-series validation and FFT amplitude spectrum | Basic single-sided spectrum; no envelope analysis or classifier |
+| Thermal | Cylindrical-wall thermal resistance | One-dimensional steady conduction and convection |
+| CFD | PyFluent session adapter | Session lifecycle and TUI access; no bearing CFD solution yet |
+| Lubrication flow | Passage velocity, hydraulic diameter, Reynolds number, and mass flow | Preliminary steady internal-flow calculations with constant lubricant properties |
+
+## Installation
+
+Python 3.14 or newer is required.
+
+Install the development dependencies:
+
+    python -m pip install -e ".[dev]"
+
+Optional capabilities can be installed separately:
+
+    python -m pip install -e ".[numerical]"
+    python -m pip install -e ".[cad]"
+    python -m pip install -e ".[ansys]"
+    python -m pip install -e ".[cfd]"
+
+The Ansys extras require a separately installed and licensed Ansys product. Installing the Python package does not install Ansys Mechanical or Fluent.
+
+## Quick start: preliminary lubrication flow
+
+    from bearing_toolkit.cfd import (
+        FlowPassage,
+        LubricantProperties,
+        calculate_internal_flow,
+    )
+
+    oil = LubricantProperties(
+        name="Reference oil",
+        density_kg_m3=860.0,
+        dynamic_viscosity_pa_s=0.046,
+        specific_heat_j_kgk=1900.0,
+        thermal_conductivity_w_mk=0.13,
+    )
+
+    passage = FlowPassage(
+        cross_section_area_m2=7.854e-5,
+        wetted_perimeter_m=3.142e-2,
+    )
+
+    result = calculate_internal_flow(
+        lubricant=oil,
+        passage=passage,
+        volumetric_flow_rate_m3_s=1.0e-5,
+    )
+
+    print(f"Mean velocity: {result.mean_velocity_m_s:.4f} m/s")
+    print(f"Hydraulic diameter: {result.hydraulic_diameter_m:.4f} m")
+    print(f"Reynolds number: {result.reynolds_number:.1f}")
+    print(f"Mass flow rate: {result.mass_flow_rate_kg_s:.6f} kg/s")
+
+The values above are illustrative inputs, not a lubricant specification or bearing design recommendation.
+
+## Development and tests
+
+    python -m pytest
+    ruff check src tests
+
+The test suite uses analytical identities, limiting cases, and input-validation checks. External Ansys and Gmsh operations require separate environment-level verification; passing unit tests does not imply that a live solver run has been completed.
+
+## Engineering limitations
+
+The current models are preliminary and intentionally bounded. They do not constitute a complete bearing design, elastohydrodynamic lubrication (EHL) solver, multiphase oil-air model, or validated rotating-bearing CFD workflow. Refer to the theory and methodology notes for each model's assumptions and exclusions.
+
+## Roadmap
+
+- [x] V0.11 — PyFluent session adapter
+- [x] V0.12 — Lubricant properties and preliminary internal-flow calculations
+- [ ] V0.13 — Simplified oil-feed passage geometry and pressure-drop verification
+- [ ] V0.14 — Reproducible, low-cost Fluent baseline case
+- [ ] V0.15 — Thermal and rotating-wall effects after baseline verification
+
+## License
+
+See the repository license file for usage and redistribution terms.
