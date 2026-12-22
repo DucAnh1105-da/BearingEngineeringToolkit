@@ -33,10 +33,16 @@ def test_accepts_result_within_both_limits(result: LaminarPipeCFDResult) -> None
 
 def test_rejects_residuals_above_limit(result: LaminarPipeCFDResult) -> None:
     poor = LaminarPipeCFDResult(
-        **{
-            **result.__dict__,
-            "final_residuals": (("continuity", 1.0e-2),),
-        }
+        inlet_absolute_pressure_pa=result.inlet_absolute_pressure_pa,
+        outlet_absolute_pressure_pa=result.outlet_absolute_pressure_pa,
+        cfd_pressure_drop_pa=result.cfd_pressure_drop_pa,
+        analytical_pressure_drop_pa=result.analytical_pressure_drop_pa,
+        relative_error_percent=result.relative_error_percent,
+        mean_velocity_m_s=result.mean_velocity_m_s,
+        reynolds_number=result.reynolds_number,
+        iterations=result.iterations,
+        residual_iterations=result.residual_iterations,
+        final_residuals=(("continuity", 1.0e-2),),
     )
     report = assess_laminar_pipe_result(poor)
     assert not report.accepted
