@@ -1,0 +1,206 @@
+"""A reproducible laminar circular-pipe CFD workflow for PyFluent."""
+
+from dataclasses import dataclass
+from math import isfinite, pi
+from pathlib import Path
+from typing import Any
+
+from bearing_toolkit.cfd.lubrication import LubricantProperties
+from bearing_toolkit.cfd.pressure_drop import (
+    CircularOilFeedPassage,
+    calculate_laminar_pressure_drop,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class LaminarPipeCaseConfig:
+    """Physical inputs and Fluent zone names for a circular oil-feed case."""
+
+    passage: CircularOilFeedPassage
+    lubricant: LubricantProperties
+    volumetric_flow_rate_m3_s: float
+    iterations: int = 300
+    fluid_zone_name: str = "fluid"
+    inlet_zone_name: str = "inlet"
+    outlet_zone_name: str = "outlet"
+    wall_zone_name: str = "wall"
+    material_name: str = "bearing-oil"
+    outlet_gauge_pressure_pa: float = 0.0
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.passage, CircularOilFeedPassage):
+            raise TypeError("passage must be a CircularOilFeedPassage instance")
+        if not isinstance(self.lubricant, LubricantProperties):
+            raise TypeError("lubricant must be a LubricantProperties instance")
+        if (
+            isinstance(self.volumetric_flow_rate_m3_s, bool)
+            or not isinstance(self.volumetric_flow_rate_m3_s, (int, float))
+            or not isfinite(self.volumetric_flow_rate_m3_s)
+            or self.volumetric_flow_rate_m3_s <= 0.0
+        ):
+            raise ValueError("volumetric_flow_rate_m3_s must be finite and positive")
+        if isinstance(self.iterations, bool) or not isinstance(self.iterations, int):
+            raise TypeError("iterations must be an integer")
+        if self.iterations < 1:
+            raise ValueError("iterations must be at least 1")
+        for name in (
+            "fluid_zone_name",
+            "inlet_zone_name",
+            "outlet_zone_name",
+            "wall_zone_name",
+            "material_name",
+        ):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} must not be empty")
+        if (
+            isinstance(self.outlet_gauge_pressure_pa, bool)
+            or not isinstance(self.outlet_gauge_pressure_pa, (int, float))
+            or not isfinite(self.outlet_gauge_pressure_pa)
+        ):
+            raise ValueError("outlet_gauge_pressure_pa must be finite")
+
+
+@dataclass(frozen=True, slots=True)
+class LaminarPipeCFDResult:
+    """CFD pressure result and analytical comparison for a pipe-flow case."""
+
+    inlet_static_pressure_pa: float
+    outlet_static_pressure_pa: float
+    cfd_pressure_drop_pa: float
+    analytical_pressure_drop_pa: float
+    relative_error_percent: float
+    mean_velocity_m_s: float
+    reynolds_number: float
+    iterations: int
+
+
+def _set_laminar_model(models: Any) -> None:
+    """Select the laminar model across supported PyFluent settings layouts."""
+    children = models.child_names
+    model_group_name = "turbulence" if "turbulence" in children else "viscous"
+    getattr(models, model_group_name).model.set_state("laminar")
+
+
+def run_laminar_pipe_case(
+    session: Any,
+    mesh_path: str | Path,
+    config: LaminarPipeCaseConfig,
+) -> LaminarPipeCFDResult:
+    """Load a Fluent-native mesh, configure, solve, and compare pipe flow.
+
+    The supplied mesh must already be a Fluent-native .msh.h5 file and contain
+    the configured fluid, inlet, outlet, and wall zone names. The inlet is a
+    uniform velocity boundary; the outlet is a pressure outlet. The workflow
+    uses a constant-property Newtonian oil, a laminar viscous model, and a
+    stationary no-slip wall. It does not enable energy, cavitation, or
+    multiphase physics.
+
+    Pressure comparison uses area-averaged static pressure at the inlet and
+    outlet boundaries. The analytical reference is fully developed
+    Hagen-Poiseuille flow; inlet development and end effects can therefore
+    contribute to the CFD discrepancy.
+    """
+    if not isinstance(config, LaminarPipeCaseConfig):
+        raise TypeError("config must be a LaminarPipeCaseConfig instance")
+    if not isinstance(mesh_path, (str, Path)) or not str(mesh_path).strip():
+        raise ValueError("mesh_path must be a non-empty path")
+
+    analytical = calculate_laminar_pressure_drop(
+        config.lubricant,
+        config.passage,
+        config.volumetric_flow_rate_m3_s,
+    )
+    session.read_fluent_mesh(mesh_path)
+    client = session.client
+    client.settings.mesh.check()
+
+    setup = client.settings.setup
+    cell_zones = setup.cell_zone_conditions.fluid.get_object_names()
+    if config.fluid_zone_name not in cell_zones:
+        raise ValueError(
+            f"Fluid cell zone {config.fluid_zone_name!r} was not found; "
+            f"available fluid zones: {cell_zones}"
+        )
+
+    boundaries = setup.boundary_conditions
+    boundaries.set_zone_type(
+        zone_list=[config.inlet_zone_name],
+        new_type="velocity-inlet",
+    )
+    boundaries.set_zone_type(
+        zone_list=[config.outlet_zone_name],
+        new_type="pressure-outlet",
+    )
+    boundaries.set_zone_type(
+        zone_list=[config.wall_zone_name],
+        new_type="wall",
+    )
+
+    setup.materials.fluid[config.material_name] = {
+        "density": {
+            "option": "constant",
+            "value": config.lubricant.density_kg_m3,
+        },
+        "viscosity": {
+            "option": "constant",
+            "value": config.lubricant.dynamic_viscosity_pa_s,
+        },
+        "specific_heat": {
+            "option": "constant",
+            "value": config.lubricant.specific_heat_j_kgk,
+        },
+        "thermal_conductivity": {
+            "option": "constant",
+            "value": config.lubricant.thermal_conductivity_w_mk,
+        },
+    }
+    setup.cell_zone_conditions.fluid[
+        config.fluid_zone_name
+    ].general.material.set_state(config.material_name)
+
+    _set_laminar_model(setup.models)
+    area = pi * config.passage.diameter_m**2 / 4.0
+    velocity = config.volumetric_flow_rate_m3_s / area
+    inlet = boundaries.velocity_inlet[config.inlet_zone_name]
+    inlet.momentum.velocity_magnitude.value.set_state(velocity)
+    outlet = boundaries.pressure_outlet[config.outlet_zone_name]
+    outlet.momentum.gauge_pressure.value.set_state(
+        config.outlet_gauge_pressure_pa
+    )
+
+    client.settings.solution.initialization.hybrid_initialize()
+    client.settings.solution.run_calculation.iterate(
+        iter_count=config.iterations
+    )
+
+    reduction = client.fields.reduction
+    inlet_pressure = float(
+        reduction.area_average(
+            expression="StaticPressure",
+            locations=[config.inlet_zone_name],
+        )
+    )
+    outlet_pressure = float(
+        reduction.area_average(
+            expression="StaticPressure",
+            locations=[config.outlet_zone_name],
+        )
+    )
+    cfd_pressure_drop = inlet_pressure - outlet_pressure
+    relative_error = (
+        abs(cfd_pressure_drop - analytical.pressure_drop_pa)
+        / analytical.pressure_drop_pa
+        * 100.0
+    )
+
+    return LaminarPipeCFDResult(
+        inlet_static_pressure_pa=inlet_pressure,
+        outlet_static_pressure_pa=outlet_pressure,
+        cfd_pressure_drop_pa=cfd_pressure_drop,
+        analytical_pressure_drop_pa=analytical.pressure_drop_pa,
+        relative_error_percent=relative_error,
+        mean_velocity_m_s=analytical.mean_velocity_m_s,
+        reynolds_number=analytical.reynolds_number,
+        iterations=config.iterations,
+    )
