@@ -38,6 +38,7 @@ def main() -> None:
     print(f"Rotor surface speed: {result.rotor_surface_speed_m_s:.3f} m/s")
     print(f"Gap Reynolds number: {result.gap_reynolds_number:.1f}")
     print(f"Nominal wall shear: {result.nominal_wall_shear_stress_pa:.2f} Pa")
+    print(f"Estimated rotor torque: {result.estimated_viscous_torque_nm:.5f} N m")
     print(
         "Estimated Couette dissipation: "
         f"{result.estimated_viscous_dissipation_w:.4f} W"
