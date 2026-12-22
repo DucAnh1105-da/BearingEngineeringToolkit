@@ -1,6 +1,7 @@
 """Mesh-zone inspection and preflight validation for Fluent solver cases."""
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 
@@ -111,3 +112,43 @@ def validate_pipe_mesh_zones(
             "Fluent mesh contains empty required zones: "
             + ", ".join(repr(name) for name in empty_required)
         )
+
+
+
+@dataclass(frozen=True, slots=True)
+class FluentPipeMeshValidationResult:
+    """Result of loading and validating a Fluent-native pipe mesh."""
+
+    product_version: str
+    mesh_report: FluentMeshReport
+    mesh_check_completed: bool
+
+
+def validate_fluent_pipe_mesh(
+    session: Any,
+    mesh_path: str | Path,
+    *,
+    fluid_zone_name: str = "fluid",
+    inlet_zone_name: str = "inlet",
+    outlet_zone_name: str = "outlet",
+    wall_zone_name: str = "wall",
+) -> FluentPipeMeshValidationResult:
+    """Load a Fluent-native mesh, run Fluent's mesh check, and validate zones."""
+    if not isinstance(mesh_path, (str, Path)) or not str(mesh_path).strip():
+        raise ValueError("mesh_path must be a non-empty path")
+    session.read_fluent_mesh(mesh_path)
+    client = session.client
+    client.settings.mesh.check()
+    report = inspect_fluent_mesh(session)
+    validate_pipe_mesh_zones(
+        report,
+        fluid_zone_name=fluid_zone_name,
+        inlet_zone_name=inlet_zone_name,
+        outlet_zone_name=outlet_zone_name,
+        wall_zone_name=wall_zone_name,
+    )
+    return FluentPipeMeshValidationResult(
+        product_version=str(getattr(session, "product_version", "unknown")),
+        mesh_report=report,
+        mesh_check_completed=True,
+    )
