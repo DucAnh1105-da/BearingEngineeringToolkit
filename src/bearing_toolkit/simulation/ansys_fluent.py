@@ -1,6 +1,7 @@
 """Optional PyFluent session adapter for Ansys Fluent."""
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 
@@ -58,6 +59,22 @@ class FluentSession:
         """Check whether the Fluent gRPC server is healthy."""
         self._ensure_open()
         return bool(self._client.is_server_healthy())
+
+    def read_fluent_mesh(self, mesh_path: str | Path) -> Any:
+        """Read a Fluent-native CFF mesh file into the active solver session.
+
+        This method deliberately accepts only the unambiguous .msh.h5
+        extension. Gmsh .msh files are not Fluent-native mesh files.
+        """
+        self._ensure_open()
+        if not isinstance(mesh_path, (str, Path)) or not str(mesh_path).strip():
+            raise ValueError("mesh_path must be a non-empty path")
+        path = Path(mesh_path).expanduser().resolve()
+        if path.suffixes[-2:] != [".msh", ".h5"]:
+            raise ValueError("mesh_path must be a Fluent CFF .msh.h5 file")
+        if not path.is_file():
+            raise FileNotFoundError(f"Fluent mesh file does not exist: {path}")
+        return self._client.settings.file.read_mesh(file_name=str(path))
 
     def execute_tui(self, command: str) -> Any:
         """Execute a Fluent text user interface command."""
