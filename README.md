@@ -4,7 +4,7 @@
 
 Bearing Engineering Toolkit is a modular engineering software project for investigating rolling-element bearings and bearing systems. It connects analytical calculations, geometry and meshing workflows, finite element analysis (FEA), vibration analysis, thermal investigation, and computational fluid dynamics (CFD).
 
-> **Development status:** V0.6 — foundational bearing data models, Hertzian sphere-on-flat contact, simplified radial load distribution, and basic rating-life calculations. This project is a research and learning toolkit, not a certified bearing-design tool.
+> **Development status:** V0.7 — foundational bearing data models, Hertzian sphere-on-flat contact, simplified radial load distribution, and basic rating-life calculations. This project is a research and learning toolkit, not a certified bearing-design tool.
 
 ## Current capabilities
 
@@ -16,6 +16,7 @@ Bearing Engineering Toolkit is a modular engineering software project for invest
 - Simplified concentric ring-and-ball assembly layout.
 - Optional Gmsh OpenCASCADE tetrahedral mesh generation for the simplified geometry.
 - Optional PyMechanical remote-session adapter with script execution and lifecycle management.
+- Static Structural preprocessing from STEP: geometry import, material assignment, global meshing, and analysis creation.
 - Automated tests for validation, equilibrium, symmetry, and reference calculations.
 
 ## Planned capabilities
@@ -27,7 +28,7 @@ Bearing Engineering Toolkit is a modular engineering software project for invest
 | Load distribution | Simplified zero-clearance radial load sharing | Implemented |
 | Bearing life | Basic L10 rating life | Implemented |
 | CAD and meshing | Simplified assembly layout and Gmsh mesh generation | Implemented (prototype) |
-| FEA integration | PyMechanical session adapter and script execution | Adapter scaffold implemented; FEA workflow planned |
+| FEA integration | PyMechanical session and Static Structural preprocessing | Preprocessing prototype implemented; boundary conditions and solving planned |
 | Dynamics and vibration | Characteristic frequencies, time signals, FFT | Planned |
 | Thermal analysis | Heat generation and thermal response | Planned |
 | CFD | Lubricant-flow investigations with Ansys Fluent | Planned |
@@ -76,9 +77,10 @@ The Hertz implementation is the classical frictionless elastic sphere-on-flat so
 - [x] V0.4 — Simplified radial load distribution and basic L10 life
 - [x] V0.5 — Simplified bearing assembly geometry and optional Gmsh meshing workflow
 - [x] V0.6 — PyMechanical remote-session adapter scaffold
-- [ ] V0.7 — Bearing FEA model setup, solving, and result import
-- [ ] V0.8 — Dynamics and vibration analysis
-- [ ] V0.9 — Thermal and CFD extensions
+- [x] V0.7 — STEP import, material assignment, mesh generation, and Static Structural setup
+- [ ] V0.8 — Bearing-specific contacts, boundary conditions, solving, and result import
+- [ ] V0.9 — Dynamics and vibration analysis
+- [ ] V0.10 — Thermal and CFD extensions
 - [ ] V1.0 — Integrated desktop application and reporting
 
 ## Engineering data policy
