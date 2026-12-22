@@ -115,7 +115,8 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.21 — Fluent residual-monitor extraction and reporting
 - [x] V0.22 — Post-solve residual and analytical-pressure acceptance assessment
 - [x] V0.23 — Three-grid Richardson extrapolation and GCI assessment
-- [x] V0.24 — Matched three-mesh Fluent study runner and JSON GCI report\n- [ ] V0.25 — Live Fluent solver validation, residual acceptance, and mesh study
+- [x] V0.24 — Matched three-mesh Fluent study runner and JSON GCI report
+- [ ] V0.25 — Live Fluent solver validation, residual acceptance, and mesh study
 - [ ] V0.26 — Thermal and rotating-wall effects after baseline verification
 
 ## License
