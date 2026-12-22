@@ -112,7 +112,7 @@ def assess_fluent_solver_convergence(
     pressure_drop_series: str | None = None,
     inlet_mass_flow_series: str | None = None,
     outlet_mass_flow_series: str | None = None,
-    criteria: SolverConvergenceCriteria = SolverConvergenceCriteria(),
+    criteria: SolverConvergenceCriteria | None = None,
 ) -> FluentSolverConvergenceAssessment:
     """Assess a solved Fluent session using pre-configured report monitor sets.
 
@@ -122,6 +122,9 @@ def assess_fluent_solver_convergence(
     surfaces. Fluent's outward-normal convention commonly gives opposite signs
     for inlet and outlet; the assessment compares magnitudes.
     """
+    selected_criteria = criteria or SolverConvergenceCriteria()
+    if not isinstance(selected_criteria, SolverConvergenceCriteria):
+        raise TypeError("criteria must be a SolverConvergenceCriteria instance")
     required_names = (
         residual_monitor_set,
         pressure_drop_monitor_set,
@@ -158,7 +161,7 @@ def assess_fluent_solver_convergence(
         pressure_drop_history_pa=pressure_history,
         inlet_mass_flow_kg_s=inlet_history[-1],
         outlet_mass_flow_kg_s=outlet_history[-1],
-        criteria=criteria,
+        criteria=selected_criteria,
     )
     return FluentSolverConvergenceAssessment(
         iteration_count=residual_iterations[-1],
