@@ -12,6 +12,7 @@ class FakeMechanicalClient:
     def __init__(self) -> None:
         self.scripts: list[str] = []
         self.script_files: list[str] = []
+        self.exit_called = False
 
     def __str__(self) -> str:
         return "Fake Ansys Mechanical Session"
@@ -23,6 +24,9 @@ class FakeMechanicalClient:
     def run_python_script_from_file(self, script_path: str) -> str:
         self.script_files.append(script_path)
         return "file executed"
+
+    def exit(self) -> None:
+        self.exit_called = True
 
 
 def test_session_reports_product_information() -> None:
@@ -70,3 +74,19 @@ def test_session_config_rejects_invalid_timeout() -> None:
         MechanicalSessionConfig(start_timeout_s=0)
     with pytest.raises(TypeError):
         MechanicalSessionConfig(start_timeout_s=True)
+
+
+def test_close_exits_mechanical_client() -> None:
+    client = FakeMechanicalClient()
+    session = MechanicalSession(client)
+    session.close()
+    assert client.exit_called
+    with pytest.raises(RuntimeError, match="closed"):
+        session.run_python_script("1 + 1")
+
+
+def test_context_manager_closes_session() -> None:
+    client = FakeMechanicalClient()
+    with MechanicalSession(client):
+        pass
+    assert client.exit_called
