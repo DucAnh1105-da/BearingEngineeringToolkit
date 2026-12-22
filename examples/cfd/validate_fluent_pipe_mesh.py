@@ -1,7 +1,7 @@
-"""Load and preflight-check a Fluent-native circular pipe mesh.
+"""Load and preflight-check a Fluent-compatible circular pipe mesh.
 
 Usage:
-    python examples/cfd/validate_fluent_pipe_mesh.py path/to/pipe.msh.h5
+    python examples/cfd/validate_fluent_pipe_mesh.py path/to/pipe.neu or path/to/pipe.msh.h5
 """
 
 import argparse
@@ -18,7 +18,7 @@ from bearing_toolkit.simulation.mesh_diagnostics import validate_fluent_pipe_mes
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mesh", help="Path to a Fluent-native .msh.h5 mesh")
+    parser.add_argument("mesh", help="Path to a Fluent CFF .msh.h5 or GAMBIT Neutral .neu mesh")
     parser.add_argument("--cores", type=int, default=2)
     parser.add_argument("--fluid-zone", default="fluid")
     parser.add_argument("--inlet-zone", default="inlet")
