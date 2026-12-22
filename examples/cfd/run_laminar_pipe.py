@@ -22,7 +22,10 @@ from bearing_toolkit.simulation.laminar_pipe import (
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mesh", help="Path to a Fluent CFF .msh.h5 or GAMBIT Neutral .neu mesh")
+    parser.add_argument(
+        "mesh",
+        help="Path to a Fluent CFF .msh.h5 or GAMBIT Neutral .neu mesh",
+    )
     parser.add_argument("--flow-rate", type=float, default=1.0e-6, help="m^3/s")
     parser.add_argument("--iterations", type=int, default=300)
     args = parser.parse_args()
