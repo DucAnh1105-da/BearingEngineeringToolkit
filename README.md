@@ -16,7 +16,7 @@ The project is organized around transparent engineering models with SI units, ex
 | Dynamics | Ball-bearing characteristic frequencies | FTF, BPFO, BPFI, and BSF under idealized kinematics |
 | Vibration | Time-series validation and FFT amplitude spectrum | Basic single-sided spectrum; no envelope analysis or classifier |
 | Thermal | Cylindrical-wall thermal resistance | One-dimensional steady conduction and convection |
-| CFD | PyFluent session adapter, Fluent CFF mesh reader, and Gmsh circular-pipe mesh generator | Session lifecycle, native CFF mesh import, named Gmsh boundary groups; no solver setup or live mesh import verified yet |
+| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh pipe mesh generator, and laminar pipe case workflow | Constant-property oil, laminar model, velocity inlet, pressure outlet, stationary wall, steady solve, and analytical pressure comparison; live Fluent run remains unverified |
 | Lubrication flow | Passage velocity, hydraulic diameter, Reynolds number, mass flow, and laminar oil-feed pressure loss | Preliminary steady internal-flow calculations and straight circular-tube Hagen–Poiseuille model |
 
 ## Installation
@@ -71,6 +71,14 @@ The Ansys extras require a separately installed and licensed Ansys product. Inst
 
 The values above are illustrative inputs, not a lubricant specification or bearing design recommendation.
 
+## Run the laminar Fluent pipe case
+
+The solver requires an installed and licensed Ansys Fluent environment and a Fluent-native mesh with zones named `fluid`, `inlet`, `outlet`, and `wall`:
+
+    python examples/cfd/run_laminar_pipe.py path/to/pipe.msh.h5
+
+The example uses an illustrative reference oil and pipe operating point. See `docs/methodology/laminar_pipe_cfd.md` before adapting the inputs.
+
 ## Development and tests
 
     python -m pytest
@@ -89,8 +97,9 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.13 — Circular oil-feed passage and laminar pressure-drop verification
 - [x] V0.14 — Gmsh mesh preparation for a straight circular oil-feed passage
 - [x] V0.15 — PyFluent reader for native CFF mesh files
-- [ ] V0.16 — Reproducible Fluent baseline case with live mesh import verification
-- [ ] V0.17 — Thermal and rotating-wall effects after baseline verification
+- [x] V0.16 — Automated laminar circular-pipe Fluent setup and analytical comparison workflow
+- [ ] V0.17 — Live Fluent validation and mesh interoperability verification
+- [ ] V0.18 — Thermal and rotating-wall effects after baseline verification
 
 ## License
 
