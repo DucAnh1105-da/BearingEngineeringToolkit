@@ -50,7 +50,10 @@ from bearing_toolkit.simulation.mesh_independence import (
 )
 from bearing_toolkit.simulation.rotating_wall import (
     RotatingWallConfigurationResult,
+    RotatingWallValidationCheck,
+    RotatingWallValidationReport,
     configure_rotating_wall_boundaries,
+    validate_rotating_wall_configuration,
 )
 from bearing_toolkit.simulation.solver_convergence import (
     SolverConvergenceCriteria,
@@ -89,6 +92,9 @@ __all__ = [
     "run_laminar_pipe_case",
     "RotatingWallConfigurationResult",
     "configure_rotating_wall_boundaries",
+    "RotatingWallValidationCheck",
+    "RotatingWallValidationReport",
+    "validate_rotating_wall_configuration",
     "inspect_fluent_mesh",
     "validate_fluent_pipe_mesh",
     "validate_pipe_mesh_zones",
