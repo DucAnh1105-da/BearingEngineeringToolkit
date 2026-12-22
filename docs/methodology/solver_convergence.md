@@ -22,8 +22,8 @@ from bearing_toolkit.simulation import (
 )
 
 with FluentSession.launch(FluentSessionConfig(processor_count=2)) as session:
-    # Read/open a prepared Fluent case that already contains the report monitors.
-    # Run or resume the solver before assessing its monitor histories.
+    session.client.settings.file.read_case_data(file_name="prepared_pipe.cas.h5")
+    session.client.settings.solution.run_calculation.iterate(iter_count=500)
     assessment = assess_fluent_solver_convergence(
         session,
         pressure_drop_monitor_set="pressure-drop",
