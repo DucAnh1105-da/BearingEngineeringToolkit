@@ -11,7 +11,11 @@ from bearing_toolkit.simulation.ansys_mechanical import (
 from bearing_toolkit.simulation.ansys_workflows import (
     prepare_static_structural_model,
 )
-from bearing_toolkit.simulation.fluent_convergence import (\n    FluentSolverConvergenceAssessment,\n    assess_fluent_solver_convergence,\n)\nfrom bearing_toolkit.simulation.laminar_pipe import (
+from bearing_toolkit.simulation.fluent_convergence import (
+    FluentSolverConvergenceAssessment,
+    assess_fluent_solver_convergence,
+)
+from bearing_toolkit.simulation.laminar_pipe import (
     LaminarPipeCaseConfig,
     LaminarPipeCFDResult,
     run_laminar_pipe_case,
@@ -41,8 +45,10 @@ from bearing_toolkit.simulation.solver_convergence import (
 )
 
 __all__ = [
-    "FluentSession",\n    "FluentSolverConvergenceAssessment",\n    "assess_fluent_solver_convergence",
+    "FluentSession",
     "FluentSessionConfig",
+    "FluentSolverConvergenceAssessment",
+    "assess_fluent_solver_convergence",
     "FluentMeshReport",
     "FluentPipeMeshValidationResult",
     "FluentZoneSummary",
