@@ -2,6 +2,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from bearing_toolkit.simulation.solver_convergence import SolverConvergenceCriteria
+
 from bearing_toolkit.simulation.fluent_convergence import (
     assess_fluent_solver_convergence,
 )
@@ -44,10 +46,7 @@ def assess(session):
         pressure_drop_monitor_set="pressure-drop",
         inlet_mass_flow_monitor_set="mass-flow-inlet",
         outlet_mass_flow_monitor_set="mass-flow-outlet",
-        criteria=__import__(
-            "bearing_toolkit.simulation.solver_convergence",
-            fromlist=["SolverConvergenceCriteria"],
-        ).SolverConvergenceCriteria(pressure_window=4),
+        criteria=SolverConvergenceCriteria(pressure_window=4),
     )
 
 
