@@ -1,7 +1,8 @@
 """Run and report the reference laminar oil-feed pipe case in Ansys Fluent.
 
 Usage:
-    python examples/cfd/run_laminar_pipe.py path/to/pipe.neu --output reports/pipe.json
+    python examples/cfd/run_laminar_pipe.py path/to/pipe.neu
+        --output reports/pipe.json --csv-output reports/pipe.csv
 """
 
 import argparse
@@ -14,7 +15,8 @@ from bearing_toolkit.simulation.ansys_fluent import (
     FluentSession,
     FluentSessionConfig,
 )
-from bearing_toolkit.simulation.export import export_simulation_report\nfrom bearing_toolkit.simulation.laminar_pipe import (
+from bearing_toolkit.simulation.export import export_simulation_report
+from bearing_toolkit.simulation.laminar_pipe import (
     LaminarPipeCaseConfig,
     run_laminar_pipe_case,
 )
@@ -29,12 +31,13 @@ def main() -> None:
     parser.add_argument("--flow-rate", type=float, default=1.0e-6, help="m^3/s")
     parser.add_argument("--iterations", type=int, default=300)
     parser.add_argument("--cores", type=int, default=2)
+    parser.add_argument("--output", type=Path, help="Optional JSON report path")
     parser.add_argument(
-        "--output",
+        "--csv-output",
         type=Path,
-        help="Optional JSON report path",
+        help="Optional flat CSV export of the CFD result",
     )
-    parser.add_argument(\n        "--csv-output",\n        type=Path,\n        help="Optional flat CSV export of the CFD result",\n    )\n    args = parser.parse_args()
+    args = parser.parse_args()
 
     oil = LubricantProperties(
         name="Reference mineral oil",
@@ -83,7 +86,10 @@ def main() -> None:
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(serialized + "\n", encoding="utf-8")
-        print(f"Report written to: {args.output.resolve()}")\n    if args.csv_output is not None:\n        export_simulation_report(result, args.csv_output)\n        print(f"CSV result written to: {args.csv_output.resolve()}")
+        print(f"Report written to: {args.output.resolve()}")
+    if args.csv_output is not None:
+        export_simulation_report(result, args.csv_output)
+        print(f"CSV result written to: {args.csv_output.resolve()}")
 
 
 if __name__ == "__main__":
