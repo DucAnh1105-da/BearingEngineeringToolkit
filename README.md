@@ -103,6 +103,14 @@ Run the Ansys-independent lumped-capacitance thermal model:
 
 The model advances the oil energy balance with an analytical time-step update and evaluates ASTM D341 viscosity and density at every time point. Oil data and heat-transfer inputs are illustrative; see `docs/methodology/transient_lubricant_thermal.md`. This is a lumped thermal estimate, not a spatial bearing or CFD model.
 
+## Prepare a rotating-wall oil-gap CFD case
+
+Create a rotating-wall case specification and first-order Couette estimates without launching Ansys:
+
+    python examples/cfd/prepare_rotating_wall_case.py
+
+The preparation output includes rotor surface speed, gap Reynolds number, nominal shear stress, estimated viscous dissipation, axis information, and a Fluent setup checklist. It does not automatically configure Fluent; see `docs/methodology/rotating_wall_case_preparation.md` for scope and assumptions.
+
 ## Generate and import a Fluent-compatible pipe mesh
 
 Generate a GAMBIT Neutral mesh with Gmsh physical groups:
