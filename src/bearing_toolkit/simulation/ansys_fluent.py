@@ -67,17 +67,22 @@ class FluentSession:
         return bool(self._client.is_server_healthy())
 
     def read_fluent_mesh(self, mesh_path: str | Path) -> Any:
-        """Read a Fluent-native CFF mesh file into the active solver session.
+        """Read a Fluent CFF mesh or a GAMBIT Neutral volume mesh.
 
-        This method deliberately accepts only the unambiguous .msh.h5
-        extension. Gmsh .msh files are not Fluent-native mesh files.
+        Accepted inputs are Fluent CFF .msh.h5 and GAMBIT Neutral .neu.
+        Gmsh-format .msh files are deliberately rejected because their
+        extension and internal structure are not Fluent mesh files.
         """
         self._ensure_open()
         if not isinstance(mesh_path, (str, Path)) or not str(mesh_path).strip():
             raise ValueError("mesh_path must be a non-empty path")
         path = Path(mesh_path).expanduser().resolve()
-        if path.suffixes[-2:] != [".msh", ".h5"]:
-            raise ValueError("mesh_path must be a Fluent CFF .msh.h5 file")
+        is_fluent_cff = path.suffixes[-2:] == [".msh", ".h5"]
+        is_gambit_neutral = path.suffix.lower() == ".neu"
+        if not (is_fluent_cff or is_gambit_neutral):
+            raise ValueError(
+                "mesh_path must be a Fluent CFF .msh.h5 or GAMBIT Neutral .neu file"
+            )
         if not path.is_file():
             raise FileNotFoundError(f"Fluent mesh file does not exist: {path}")
         return self._client.settings.file.read_mesh(file_name=str(path))
