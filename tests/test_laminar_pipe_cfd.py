@@ -11,6 +11,25 @@ from bearing_toolkit.simulation.laminar_pipe import (
 )
 
 
+class FakeZoneInventory(dict):
+    def __init__(self) -> None:
+        super().__init__(
+            fluid=SimpleNamespace(
+                thread_type="Cell", zone_type="fluid", zone_id=1, count=1200
+            ),
+            inlet=SimpleNamespace(
+                thread_type="Face", zone_type="wall", zone_id=2, count=32
+            ),
+            outlet=SimpleNamespace(
+                thread_type="Face", zone_type="wall", zone_id=3, count=32
+            ),
+            wall=SimpleNamespace(
+                thread_type="Face", zone_type="wall", zone_id=4, count=800
+            ),
+        )
+        self.zone_names = tuple(self.keys())
+
+
 class FakeSession:
     def __init__(self, inlet_pressure: float = 100.0, outlet_pressure: float = 0.0):
         self.mesh_path: str | Path | None = None
@@ -74,6 +93,7 @@ class FakeSession:
             def set_zone_type(inner_self, **kwargs) -> None:
                 self.zone_type_calls.append(kwargs)
 
+        self.zone_inventory = FakeZoneInventory()
         self.client = SimpleNamespace(
             settings=SimpleNamespace(
                 mesh=SimpleNamespace(check=Mock()),
@@ -97,6 +117,9 @@ class FakeSession:
                 ),
             ),
             fields=SimpleNamespace(
+                solution_variable_info=SimpleNamespace(
+                    get_zones_info=lambda: self.zone_inventory
+                ),
                 reduction=SimpleNamespace(
                     area_average=Mock(
                         side_effect=[inlet_pressure, outlet_pressure]
@@ -160,11 +183,9 @@ def test_missing_fluid_zone_is_reported(
     case_config: LaminarPipeCaseConfig, tmp_path: Path
 ) -> None:
     session = FakeSession()
-    session.client.settings.setup.cell_zone_conditions.fluid.clear()
-    session.client.settings.setup.cell_zone_conditions.fluid["other-fluid"] = (
-        SimpleNamespace()
-    )
-    with pytest.raises(ValueError, match="Fluid cell zone"):
+    session.zone_inventory.pop("fluid")
+    session.zone_inventory.zone_names = tuple(session.zone_inventory.keys())
+    with pytest.raises(ValueError, match="fluid cell zone"):
         run_laminar_pipe_case(session, tmp_path / "pipe.msh.h5", case_config)
 
 
