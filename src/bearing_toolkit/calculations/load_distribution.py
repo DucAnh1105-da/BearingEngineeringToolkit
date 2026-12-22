@@ -79,7 +79,7 @@ def calculate_radial_load_distribution(
             angular_position_rad=position,
             normal_load_n=maximum_load * cosine**1.5,
         )
-        for index, (position, cosine) in enumerate(zip(angular_positions, cosines))
+        for index, (position, cosine) in enumerate(zip(angular_positions, cosines, strict=True))
     )
     reconstructed_load = sum(
         element.normal_load_n
