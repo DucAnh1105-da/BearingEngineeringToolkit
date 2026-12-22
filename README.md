@@ -16,7 +16,7 @@ The project is organized around transparent engineering models with SI units, ex
 | Dynamics | Ball-bearing characteristic frequencies | FTF, BPFO, BPFI, and BSF under idealized kinematics |
 | Vibration | Time-series validation and FFT amplitude spectrum | Basic single-sided spectrum; no envelope analysis or classifier |
 | Thermal | Cylindrical-wall thermal resistance | One-dimensional steady conduction and convection |
-| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh .msh/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, and mesh preflight diagnostics | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
+| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh .msh/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, mesh preflight diagnostics, and post-solve acceptance assessment | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
 | Lubrication flow | Passage velocity, hydraulic diameter, Reynolds number, mass flow, and laminar oil-feed pressure loss | Preliminary steady internal-flow calculations and straight circular-tube Hagen–Poiseuille model |
 
 ## Installation
@@ -112,7 +112,7 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.18 — Fluent-native mesh preflight runner with JSON diagnostics
 - [x] V0.19 — Gmsh-to-Fluent GAMBIT Neutral mesh export and import path
 - [x] V0.20 — CFD pressure-result sanity checks and JSON reporting
-- [x] V0.21 — Fluent residual-monitor extraction and reporting
+- [x] V0.21 — Fluent residual-monitor extraction and reporting\n- [x] V0.22 — Post-solve residual and analytical-pressure acceptance assessment
 - [ ] V0.22 — Live Fluent solver validation and convergence assessment
 - [ ] V0.23 — Thermal and rotating-wall effects after baseline verification
 
