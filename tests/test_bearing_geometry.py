@@ -38,3 +38,12 @@ def test_invalid_contact_angle_is_rejected(valid_bearing: BearingGeometry) -> No
     values["contact_angle_deg"] = 90.0
     with pytest.raises(ValueError):
         BearingGeometry(**values)
+
+def test_boolean_dimension_is_rejected() -> None:
+    with pytest.raises(ValueError):
+        BearingGeometry("INVALID", "deep_groove_ball", True, 0.052, 0.015, 0.038, 0.007, 9)
+
+
+def test_boolean_contact_angle_is_rejected() -> None:
+    with pytest.raises(ValueError):
+        BearingGeometry("INVALID", "deep_groove_ball", 0.025, 0.052, 0.015, 0.038, 0.007, 9, True)
