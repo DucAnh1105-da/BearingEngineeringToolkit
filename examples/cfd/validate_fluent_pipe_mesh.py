@@ -18,7 +18,10 @@ from bearing_toolkit.simulation.mesh_diagnostics import validate_fluent_pipe_mes
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mesh", help="Path to a Fluent CFF .msh.h5 or GAMBIT Neutral .neu mesh")
+    parser.add_argument(
+        "mesh",
+        help="Path to a Fluent CFF .msh.h5 or GAMBIT Neutral .neu mesh",
+    )
     parser.add_argument("--cores", type=int, default=2)
     parser.add_argument("--fluid-zone", default="fluid")
     parser.add_argument("--inlet-zone", default="inlet")
