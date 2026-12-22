@@ -160,3 +160,37 @@ def test_requires_both_pressure_surface_monitors() -> None:
             outlet_mass_flow_monitor_set="mass-flow-outlet",
             pressure_inlet_monitor_set="pressure-inlet-rplot",
         )
+
+
+
+def test_rejects_mass_flow_monitor_with_mismatched_iteration_axis() -> None:
+    monitors = FakeMonitors()
+    monitors.data["mass-flow-outlet"] = (
+        [1, 2, 3, 5],
+        {"outlet-flow": [-0.01002] * 4},
+    )
+    with pytest.raises(RuntimeError, match="iteration axes do not match"):
+        assess(make_session(monitors))
+
+
+def test_rejects_residual_and_pressure_iteration_axis_mismatch() -> None:
+    monitors = FakeMonitors()
+    monitors.data["residual"] = (
+        [2, 3, 4, 5],
+        {
+            "continuity": [1.0e-2, 1.0e-4, 1.0e-6, 1.0e-7],
+            "x-velocity": [1.0e-2, 1.0e-4, 1.0e-6, 2.0e-7],
+        },
+    )
+    with pytest.raises(RuntimeError, match="iteration axes do not match"):
+        assess(make_session(monitors))
+
+
+def test_rejects_monitor_series_length_mismatch() -> None:
+    monitors = FakeMonitors()
+    monitors.data["mass-flow-inlet"] = (
+        [1, 2, 3, 4],
+        {"inlet-flow": [0.01] * 3},
+    )
+    with pytest.raises(RuntimeError, match="different number of values"):
+        assess(make_session(monitors))
