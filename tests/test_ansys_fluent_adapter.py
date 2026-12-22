@@ -71,11 +71,23 @@ def test_fluent_cff_mesh_is_read(tmp_path: Path) -> None:
     )
 
 
+def test_gambit_neutral_mesh_is_read(tmp_path: Path) -> None:
+    mesh_path = tmp_path / "pipe.neu"
+    mesh_path.touch()
+    client = FakeFluentClient()
+    session = FluentSession(client)
+
+    assert session.read_fluent_mesh(mesh_path) == "mesh-loaded"
+    client.settings.file.read_mesh.assert_called_once_with(
+        file_name=str(mesh_path.resolve())
+    )
+
+
 @pytest.mark.parametrize("suffix", ["pipe.msh", "pipe.msh.gz", "pipe.cgns"])
-def test_non_cff_mesh_formats_are_rejected(suffix: str, tmp_path: Path) -> None:
+def test_unsupported_mesh_formats_are_rejected(suffix: str, tmp_path: Path) -> None:
     mesh_path = tmp_path / suffix
     mesh_path.touch()
-    with pytest.raises(ValueError, match="CFF"):
+    with pytest.raises(ValueError, match="GAMBIT Neutral"):
         FluentSession(FakeFluentClient()).read_fluent_mesh(mesh_path)
 
 
