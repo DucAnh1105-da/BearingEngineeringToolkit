@@ -3,7 +3,6 @@
 from dataclasses import dataclass
 from math import isfinite
 from pathlib import Path
-from typing import Any
 
 from bearing_toolkit.cfd.pressure_drop import CircularOilFeedPassage
 
