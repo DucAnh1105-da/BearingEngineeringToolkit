@@ -6,7 +6,7 @@ Run a low-cost, single-phase, steady laminar oil-flow case in Ansys Fluent and c
 
 ## Required mesh
 
-The solver workflow accepts a Fluent-native CFF mesh file with the .msh.h5 extension. The mesh must contain these named zones:
+The solver workflow accepts a Fluent-native CFF mesh file (.msh.h5) or a GAMBIT Neutral volume mesh (.neu) exported by the toolkit's Gmsh mesher. The mesh must contain these named zones:
 
 | Zone | Type assigned by workflow | Purpose |
 |---|---|---|
@@ -15,7 +15,7 @@ The solver workflow accepts a Fluent-native CFF mesh file with the .msh.h5 exten
 | outlet | Pressure outlet | Gauge pressure, 0 Pa by default |
 | wall | Stationary wall | No-slip pipe wall |
 
-The current Gmsh generator creates a Gmsh-format .msh file, not this Fluent-native input. Generate or export a Fluent-native mesh using Ansys Meshing or Fluent Meshing, preserving these names. Do not rename a Gmsh file to .msh.h5.
+The Gmsh generator can create a GAMBIT Neutral .neu file with the same physical group names, which Fluent can import. A Gmsh-format .msh file itself is not a Fluent mesh and must not be renamed to .msh.h5. A Fluent-native CFF .msh.h5 file from Ansys Meshing or Fluent Meshing is also accepted.
 
 ## Reference operating point
 
