@@ -16,7 +16,7 @@ The project is organized around transparent engineering models with SI units, ex
 | Dynamics | Ball-bearing characteristic frequencies | FTF, BPFO, BPFI, and BSF under idealized kinematics |
 | Vibration | Time-series validation and FFT amplitude spectrum | Basic single-sided spectrum; no envelope analysis or classifier |
 | Thermal | Cylindrical-wall thermal resistance | One-dimensional steady conduction and convection |
-| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh .msh/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, mesh preflight diagnostics, post-solve acceptance assessment, three-grid mesh-independence/GCI analysis, matched three-mesh Fluent study runner, independent residual/pressure/mass-balance convergence assessment with PyFluent monitor extraction and pressure-drop derivation from matched inlet/outlet pressure histories, live Fluent environment preflight diagnostics, and atomic JSON/CSV report export | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
+| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh .msh/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, mesh preflight diagnostics, post-solve acceptance assessment, three-grid mesh-independence/GCI analysis, matched three-mesh Fluent study runner, independent residual/pressure/mass-balance convergence assessment with PyFluent monitor extraction, pressure-drop derivation from matched inlet/outlet pressure histories, strict iteration-axis alignment across residual/pressure/mass-flow monitors, live Fluent environment preflight diagnostics, and atomic JSON/CSV report export | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
 | Lubrication flow | Passage velocity, hydraulic diameter, Reynolds number, mass flow, and laminar oil-feed pressure loss | Preliminary steady internal-flow calculations and straight circular-tube Hagen–Poiseuille model |
 
 ## Installation
@@ -126,8 +126,9 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.28 — Automated Fluent pipe pressure and mass-flow report monitors
 - [x] V0.29 — Pressure-drop derivation from matched Fluent inlet/outlet surface-pressure monitors
 - [x] V0.30 — Live Fluent environment preflight diagnostics and JSON report
-- [ ] V0.31 — End-to-end solver validation on an installed Fluent release
-- [ ] V0.32 — Thermal and rotating-wall effects after baseline verification
+- [x] V0.31 — Strict cross-monitor iteration alignment and data-length validation for Fluent convergence assessment
+- [ ] V0.32 — End-to-end live solver validation on an installed Fluent release
+- [ ] V0.33 — Thermal and rotating-wall effects after baseline verification
 
 ## License
 
