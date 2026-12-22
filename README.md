@@ -16,7 +16,7 @@ The project is organized around transparent engineering models with SI units, ex
 | Dynamics | Ball-bearing characteristic frequencies | FTF, BPFO, BPFI, and BSF under idealized kinematics |
 | Vibration | Time-series validation and FFT amplitude spectrum | Basic single-sided spectrum; no envelope analysis or classifier |
 | Thermal | Cylindrical-wall thermal resistance | One-dimensional steady conduction and convection |
-| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh .msh/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, mesh preflight diagnostics, post-solve acceptance assessment, three-grid mesh-independence/GCI analysis, matched three-mesh Fluent study runner, and independent residual/pressure/mass-balance convergence assessment with PyFluent monitor extraction | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
+| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh .msh/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, mesh preflight diagnostics, post-solve acceptance assessment, three-grid mesh-independence/GCI analysis, matched three-mesh Fluent study runner, independent residual/pressure/mass-balance convergence assessment with PyFluent monitor extraction, and atomic JSON/CSV report export | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
 | Lubrication flow | Passage velocity, hydraulic diameter, Reynolds number, mass flow, and laminar oil-feed pressure loss | Preliminary steady internal-flow calculations and straight circular-tube Hagen–Poiseuille model |
 
 ## Installation
@@ -118,8 +118,8 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.24 — Matched three-mesh Fluent study runner and JSON GCI report
 - [x] V0.25 — Solver convergence, pressure-monitor stability, and mass-balance screening utilities
 - [x] V0.26 — PyFluent report-monitor extraction and convergence assessment
-- [ ] V0.27 — Fluent report-monitor creation, live solver validation, and experimental mesh study
-- [ ] V0.28 — Thermal and rotating-wall effects after baseline verification
+- [x] V0.27 — Atomic JSON/CSV export for CFD results and convergence assessments\n- [ ] V0.28 — Fluent report-monitor creation and live solver validation
+- [ ] V0.29 — Thermal and rotating-wall effects after baseline verification
 
 ## License
 
