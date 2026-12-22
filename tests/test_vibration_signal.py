@@ -25,7 +25,7 @@ def test_hann_spectrum_recovers_sinusoid_frequency_and_amplitude() -> None:
 
 
 def test_rectangular_window_recovers_bin_centered_tone() -> None:
-    time_s, acceleration = make_signal(window if False else 50.0)
+    time_s, acceleration = make_signal()
     result = analyze_acceleration_signal(time_s, acceleration, window="rectangular")
     assert result.dominant_frequency_hz == pytest.approx(50.0)
     assert result.dominant_amplitude_m_s2 == pytest.approx(2.5, rel=1e-10)
