@@ -92,3 +92,143 @@ def configure_rotating_wall_boundaries(
         relative_to_adjacent_cell_zone=False,
         velocity_specification="Rotational",
     )
+
+
+@dataclass(frozen=True, slots=True)
+class RotatingWallValidationCheck:
+    """One read-back comparison against the intended boundary state."""
+
+    name: str
+    expected: str
+    actual: str
+    passed: bool
+
+
+@dataclass(frozen=True, slots=True)
+class RotatingWallValidationReport:
+    """Read-back validation of the rotating and stationary wall settings."""
+
+    checks: tuple[RotatingWallValidationCheck, ...]
+
+    @property
+    def passed(self) -> bool:
+        """Return true only when every boundary setting matches."""
+        return bool(self.checks) and all(check.passed for check in self.checks)
+
+
+def _read_setting(setting: Any) -> Any:
+    """Read one PyFluent setting value."""
+    getter = getattr(setting, "get_state", None)
+    if not callable(getter):
+        raise TypeError("PyFluent setting does not expose get_state()")
+    return getter()
+
+
+def _matches(actual: Any, expected: Any, tolerance: float) -> bool:
+    """Compare scalar or vector setting values with numeric tolerance."""
+    if isinstance(expected, bool) or isinstance(expected, str):
+        return actual == expected
+    if isinstance(expected, (tuple, list)):
+        if not isinstance(actual, (tuple, list)) or len(actual) != len(expected):
+            return False
+        return all(
+            isinstance(value, (int, float))
+            and abs(float(value) - float(target)) <= tolerance
+            for value, target in zip(actual, expected, strict=True)
+        )
+    if isinstance(actual, bool) or not isinstance(actual, (int, float)):
+        return False
+    return abs(float(actual) - float(expected)) <= tolerance
+
+
+def validate_rotating_wall_configuration(
+    session: Any,
+    preparation: RotatingWallPreparation,
+    *,
+    tolerance: float = 1.0e-9,
+) -> RotatingWallValidationReport:
+    """Read back and compare rotating/stationary wall settings.
+
+    The function does not modify the solver. Missing settings and API read
+    failures are returned as failed checks so callers receive a complete
+    diagnostic report rather than a false success.
+    """
+    if not isinstance(preparation, RotatingWallPreparation):
+        raise TypeError("preparation must be a RotatingWallPreparation instance")
+    if (
+        isinstance(tolerance, bool)
+        or not isinstance(tolerance, (int, float))
+        or tolerance < 0.0
+    ):
+        raise ValueError("tolerance must be finite and non-negative")
+    from math import isfinite
+
+    if not isfinite(tolerance):
+        raise ValueError("tolerance must be finite and non-negative")
+
+    client = session.client
+    walls = client.settings.setup.boundary_conditions.wall
+    available = _zone_names(walls)
+    required = {
+        preparation.rotating_wall_zone_name,
+        preparation.stationary_wall_zone_name,
+    }
+    missing = sorted(required - available)
+    if missing:
+        return RotatingWallValidationReport(
+            checks=(
+                RotatingWallValidationCheck(
+                    name="wall_zone_inventory",
+                    expected=", ".join(sorted(required)),
+                    actual="Missing: " + ", ".join(missing),
+                    passed=False,
+                ),
+            )
+        )
+
+    rotor = walls[preparation.rotating_wall_zone_name].momentum
+    housing = walls[preparation.stationary_wall_zone_name].momentum
+    expected_settings = (
+        ("rotor.wall_motion", rotor.wall_motion, "Moving Wall"),
+        ("rotor.relative", rotor.relative, False),
+        ("rotor.velocity_spec", rotor.velocity_spec, "Rotational"),
+        (
+            "rotor.rotation_speed_rad_s",
+            rotor.rotation_speed.value,
+            preparation.angular_velocity_rad_s,
+        ),
+        (
+            "rotor.rotation_axis_origin_m",
+            rotor.rotation_axis_origin,
+            preparation.rotation_axis_origin_m,
+        ),
+        (
+            "rotor.rotation_axis_direction",
+            rotor.rotation_axis_direction,
+            preparation.rotation_axis_unit_vector,
+        ),
+        ("housing.wall_motion", housing.wall_motion, "Stationary Wall"),
+    )
+    checks: list[RotatingWallValidationCheck] = []
+    for name, setting, expected in expected_settings:
+        try:
+            actual = _read_setting(setting)
+            passed = _matches(actual, expected, float(tolerance))
+            checks.append(
+                RotatingWallValidationCheck(
+                    name=name,
+                    expected=repr(expected),
+                    actual=repr(actual),
+                    passed=passed,
+                )
+            )
+        except Exception as exc:
+            checks.append(
+                RotatingWallValidationCheck(
+                    name=name,
+                    expected=repr(expected),
+                    actual=f"{type(exc).__name__}: {exc}",
+                    passed=False,
+                )
+            )
+    return RotatingWallValidationReport(checks=tuple(checks))
