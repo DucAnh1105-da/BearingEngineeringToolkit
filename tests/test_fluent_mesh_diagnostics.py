@@ -118,7 +118,7 @@ def test_pipe_mesh_zone_validation_rejects_duplicate_boundary_names() -> None:
         )
 
 
-def test_pipe_mesh_zone_validation_rejects_empty_zone() -> None:
+def test_pipe_mesh_zone_validation_rejects_empty_required_zone() -> None:
     report = FluentMeshReport(
         cell_zones=(
             FluentZoneSummary("fluid", 1, "Cell", "fluid", 1200),
@@ -130,7 +130,7 @@ def test_pipe_mesh_zone_validation_rejects_empty_zone() -> None:
         ),
     )
 
-    with pytest.raises(ValueError, match="empty zones"):
+    with pytest.raises(ValueError, match="empty required zones"):
         validate_pipe_mesh_zones(
             report,
             fluid_zone_name="fluid",
