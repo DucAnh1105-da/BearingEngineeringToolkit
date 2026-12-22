@@ -16,7 +16,7 @@ The project is organized around transparent engineering models with SI units, ex
 | Dynamics | Ball-bearing characteristic frequencies | FTF, BPFO, BPFI, and BSF under idealized kinematics |
 | Vibration | Time-series validation and FFT amplitude spectrum | Basic single-sided spectrum; no envelope analysis or classifier |
 | Thermal | Cylindrical-wall thermal resistance | One-dimensional steady conduction and convection |
-| CFD | PyFluent session adapter and Gmsh circular-pipe mesh generator | Session lifecycle, named inlet/outlet/wall/fluid groups, and a Gmsh-format baseline mesh; no Fluent solver setup yet |
+| CFD | PyFluent session adapter, Fluent CFF mesh reader, and Gmsh circular-pipe mesh generator | Session lifecycle, native CFF mesh import, named Gmsh boundary groups; no solver setup or live mesh import verified yet |
 | Lubrication flow | Passage velocity, hydraulic diameter, Reynolds number, mass flow, and laminar oil-feed pressure loss | Preliminary steady internal-flow calculations and straight circular-tube Hagen–Poiseuille model |
 
 ## Installation
@@ -88,8 +88,9 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.12 — Lubricant properties and preliminary internal-flow calculations
 - [x] V0.13 — Circular oil-feed passage and laminar pressure-drop verification
 - [x] V0.14 — Gmsh mesh preparation for a straight circular oil-feed passage
-- [ ] V0.15 — Reproducible Fluent baseline case with verified mesh import
-- [ ] V0.16 — Thermal and rotating-wall effects after baseline verification
+- [x] V0.15 — PyFluent reader for native CFF mesh files
+- [ ] V0.16 — Reproducible Fluent baseline case with live mesh import verification
+- [ ] V0.17 — Thermal and rotating-wall effects after baseline verification
 
 ## License
 
