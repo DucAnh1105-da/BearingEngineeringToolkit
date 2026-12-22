@@ -9,10 +9,9 @@ from pathlib import Path
 from typing import Any
 
 from bearing_toolkit.simulation.fluent_convergence import FluentSolverConvergenceAssessment
+from bearing_toolkit.simulation.laminar_pipe_validation import LaminarPipeAcceptanceReport
 from bearing_toolkit.simulation.laminar_pipe import LaminarPipeCFDResult
-from bearing_toolkit.simulation.laminar_pipe_validation import (
-    LaminarPipeAcceptanceReport,
-)
+
 
 
 _SUPPORTED_REPORTS = (
