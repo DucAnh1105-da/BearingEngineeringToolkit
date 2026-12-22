@@ -38,7 +38,7 @@ def analyze_acceleration_signal(
 
     if not isinstance(detrend, bool):
         raise TypeError("detrend must be a boolean")
-    if window not in {"hann", "rectangular"}:
+    if not isinstance(window, str) or window not in {"hann", "rectangular"}:
         raise ValueError("window must be 'hann' or 'rectangular'")
 
     try:
