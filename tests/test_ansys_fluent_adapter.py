@@ -1,3 +1,7 @@
+from pathlib import Path
+from unittest.mock import Mock
+from types import SimpleNamespace
+
 import pytest
 
 from bearing_toolkit.simulation.ansys_fluent import (
@@ -10,6 +14,9 @@ class FakeFluentClient:
     def __init__(self) -> None:
         self.commands: list[str] = []
         self.exit_called = False
+        self.settings = SimpleNamespace(
+            file=SimpleNamespace(read_mesh=Mock(return_value="mesh-loaded"))
+        )
 
     def get_fluent_version(self) -> str:
         return "2026 R1"
@@ -41,6 +48,42 @@ def test_tui_command_is_forwarded() -> None:
 def test_empty_tui_command_is_rejected() -> None:
     with pytest.raises(ValueError):
         FluentSession(FakeFluentClient()).execute_tui(" ")
+
+
+def test_fluent_cff_mesh_is_read(tmp_path: Path) -> None:
+    mesh_path = tmp_path / "pipe.msh.h5"
+    mesh_path.touch()
+    client = FakeFluentClient()
+    session = FluentSession(client)
+
+    assert session.read_fluent_mesh(mesh_path) == "mesh-loaded"
+    client.settings.file.read_mesh.assert_called_once_with(
+        file_name=str(mesh_path.resolve())
+    )
+
+
+@pytest.mark.parametrize("suffix", ["pipe.msh", "pipe.msh.gz", "pipe.cgns"])
+def test_non_cff_mesh_formats_are_rejected(suffix: str, tmp_path: Path) -> None:
+    mesh_path = tmp_path / suffix
+    mesh_path.touch()
+    with pytest.raises(ValueError, match="CFF"):
+        FluentSession(FakeFluentClient()).read_fluent_mesh(mesh_path)
+
+
+def test_missing_fluent_mesh_is_rejected(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError, match="does not exist"):
+        FluentSession(FakeFluentClient()).read_fluent_mesh(
+            tmp_path / "missing.msh.h5"
+        )
+
+
+def test_reading_mesh_after_close_is_rejected(tmp_path: Path) -> None:
+    mesh_path = tmp_path / "pipe.msh.h5"
+    mesh_path.touch()
+    session = FluentSession(FakeFluentClient())
+    session.close()
+    with pytest.raises(RuntimeError, match="closed"):
+        session.read_fluent_mesh(mesh_path)
 
 
 def test_session_closes_client() -> None:
