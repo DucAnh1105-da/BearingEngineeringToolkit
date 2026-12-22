@@ -22,6 +22,11 @@ from bearing_toolkit.cfd.pressure_drop import (
     LaminarPressureDropResult,
     calculate_laminar_pressure_drop,
 )
+from bearing_toolkit.cfd.rotating_wall import (
+    RotatingWallCaseConfig,
+    RotatingWallPreparation,
+    prepare_rotating_wall_case,
+)
 from bearing_toolkit.cfd.thermo_hydraulic import (
     ThermoHydraulicPipeResult,
     calculate_thermo_hydraulic_pipe_state,
@@ -49,6 +54,8 @@ __all__ = [
     "LubricantTemperatureModel",
     "LubricantThermalTimePoint",
     "LubricantTransientThermalResult",
+    "RotatingWallCaseConfig",
+    "RotatingWallPreparation",
     "TemperatureDependentLubricantState",
     "ThermoHydraulicPipeResult",
     "calculate_internal_flow",
@@ -56,6 +63,7 @@ __all__ = [
     "calculate_thermo_hydraulic_pipe_state",
     "generate_circular_pipe_mesh",
     "generate_circular_pipe_neutral_mesh",
+    "prepare_rotating_wall_case",
     "run_laminar_pipe_parametric_study",
     "simulate_lubricant_transient_temperature",
 ]
