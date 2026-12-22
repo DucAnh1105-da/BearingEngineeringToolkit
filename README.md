@@ -177,9 +177,12 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.31 — Strict cross-monitor iteration alignment and data-length validation for Fluent convergence assessment
 - [x] V0.32 — Ansys-independent analytical laminar pipe benchmark and parametric scaling tests
 - [x] V0.33 — ASTM D341 lubricant viscosity-temperature interpolation and flow sensitivity integration
-- [ ] V0.34 — Temperature-dependent lubricant sensitivity and thermal model coupling
-- [ ] V0.35 — Rotating-wall CFD case preparation
-- [ ] V0.36 — End-to-end live solver validation on an installed Fluent release
+- [x] V0.34 — Steady thermo-hydraulic pipe coupling with temperature-dependent oil viscosity
+- [x] V0.35 — Lumped transient lubricant thermal response with temperature-dependent properties
+- [x] V0.36 — Rotating-wall Couette case preparation and viscous dissipation estimates
+- [x] V0.37 — PyFluent rotating/stationary wall boundary-condition automation (mock-tested)
+- [x] V0.38 — Rotating-wall setting read-back validation and diagnostic report (mock-tested)
+- [ ] V0.39 — Live rotating-wall Fluent validation on an installed Ansys release
 
 ## License
 
