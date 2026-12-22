@@ -80,7 +80,7 @@ def calculate_thermo_hydraulic_pipe_state(
     ):
         _positive(name, value)
     if wall_outer_diameter_m <= inner_diameter_m:
-        raise ValueError("wall_outer_diameter_m must exceed inner_diameter_m")
+        raise ValueError(\n            "wall_outer_diameter_m must exceed inner_diameter_m"\n        )
     if isinstance(max_iterations, bool) or not isinstance(max_iterations, int) or max_iterations < 1:
         raise ValueError("max_iterations must be a positive integer")
 
