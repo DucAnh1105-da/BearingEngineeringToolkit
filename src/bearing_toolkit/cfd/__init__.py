@@ -22,7 +22,7 @@ from bearing_toolkit.cfd.pressure_drop import (
     LaminarPressureDropResult,
     calculate_laminar_pressure_drop,
 )
-from bearing_toolkit.cfd.thermo_hydraulic import (
+from bearing_toolkit.cfd.transient_thermal import (\n    LubricantThermalTimePoint,\n    LubricantTransientThermalResult,\n    simulate_lubricant_transient_temperature,\n)\nfrom bearing_toolkit.cfd.thermo_hydraulic import (
     ThermoHydraulicPipeResult,
     calculate_thermo_hydraulic_pipe_state,
 )
@@ -41,12 +41,12 @@ __all__ = [
     "LaminarPipeBenchmarkPoint",
     "LaminarPressureDropResult",
     "LubricantProperties",
-    "LubricantTemperatureModel",
+    "LubricantTemperatureModel",\n    "LubricantThermalTimePoint",\n    "LubricantTransientThermalResult",
     "TemperatureDependentLubricantState",
     "ThermoHydraulicPipeResult",
     "calculate_internal_flow",
     "calculate_laminar_pressure_drop",
-    "calculate_thermo_hydraulic_pipe_state",
+    "calculate_thermo_hydraulic_pipe_state",\n    "simulate_lubricant_transient_temperature",
     "generate_circular_pipe_mesh",
     "generate_circular_pipe_neutral_mesh",
     "run_laminar_pipe_parametric_study",
