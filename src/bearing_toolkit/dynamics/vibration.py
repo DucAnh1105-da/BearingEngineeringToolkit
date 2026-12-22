@@ -1,7 +1,6 @@
 """Time-domain validation and single-sided FFT spectrum for vibration signals."""
 
 from dataclasses import dataclass
-from math import isfinite
 from typing import Sequence
 
 
