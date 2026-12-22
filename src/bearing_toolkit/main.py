@@ -4,8 +4,8 @@
 def main() -> None:
     """Run the initial command-line entry point."""
     print("Bearing Engineering Toolkit")
-    print("Version 0.5.0")
-    print("Analytical calculations and geometry prototypes are available.")
+    print("Version 0.10.0")
+    print("Analytical calculations, geometry, and vibration analysis modules are available.")
 
 
 if __name__ == "__main__":
