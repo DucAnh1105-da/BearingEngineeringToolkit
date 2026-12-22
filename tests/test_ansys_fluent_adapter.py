@@ -17,6 +17,13 @@ class FakeFluentClient:
         self.settings = SimpleNamespace(
             file=SimpleNamespace(read_mesh=Mock(return_value="mesh-loaded"))
         )
+        self.tui = SimpleNamespace(
+            file=SimpleNamespace(
+                import_=SimpleNamespace(
+                    gambit=Mock(return_value="gambit-mesh-loaded")
+                )
+            )
+        )
 
     def get_fluent_version(self) -> str:
         return "2026 R1"
@@ -77,10 +84,11 @@ def test_gambit_neutral_mesh_is_read(tmp_path: Path) -> None:
     client = FakeFluentClient()
     session = FluentSession(client)
 
-    assert session.read_fluent_mesh(mesh_path) == "mesh-loaded"
-    client.settings.file.read_mesh.assert_called_once_with(
+    assert session.read_fluent_mesh(mesh_path) == "gambit-mesh-loaded"
+    client.tui.file.import_.gambit.assert_called_once_with(
         file_name=str(mesh_path.resolve())
     )
+    client.settings.file.read_mesh.assert_not_called()
 
 
 @pytest.mark.parametrize("suffix", ["pipe.msh", "pipe.msh.gz", "pipe.cgns"])
