@@ -1,7 +1,7 @@
 """Simplified bearing assembly layout for CAD and meshing prototypes."""
 
 from dataclasses import dataclass
-from math import cos, isfinite, pi, sin
+from math import cos, pi, sin
 
 from bearing_toolkit.core.bearing import BearingGeometry
 
