@@ -85,6 +85,8 @@ class FluentSession:
             )
         if not path.is_file():
             raise FileNotFoundError(f"Fluent mesh file does not exist: {path}")
+        if is_gambit_neutral:
+            return self._client.tui.file.import_.gambit(file_name=str(path))
         return self._client.settings.file.read_mesh(file_name=str(path))
 
     def execute_tui(self, command: str) -> Any:
