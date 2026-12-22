@@ -2,7 +2,7 @@
 
 ## Objective
 
-Run a low-cost, single-phase, steady laminar oil-flow case in Ansys Fluent and compare the boundary-to-boundary static-pressure difference with the fully developed Hagen–Poiseuille reference.
+Run a low-cost, single-phase, steady laminar oil-flow case in Ansys Fluent and compare the boundary-to-boundary absolute-pressure difference with the fully developed Hagen–Poiseuille reference.
 
 ## Required mesh
 
@@ -47,7 +47,7 @@ These are a reproducible software verification point, not a real lubricant datas
 4. Select the laminar viscous model.
 5. Set velocity inlet, zero-gauge-pressure outlet, and stationary wall zone types.
 6. Initialize with hybrid initialization and iterate the steady solver.
-7. Extract area-averaged static pressure at inlet and outlet.
+7. Extract area-averaged absolute pressure at inlet and outlet.
 8. Compare the CFD pressure difference with the analytical result.
 
 ## Interpretation and limitations
