@@ -50,6 +50,8 @@ def _report_payload(report: Any) -> dict[str, Any]:
         supported = ", ".join(item.__name__ for item in _SUPPORTED_REPORTS)
         raise TypeError(f"report must be one of: {supported}")
     payload = asdict(report)
+    if isinstance(report, EvidenceFileVerification):
+        payload["passed"] = report.passed
     return {
         "schema_version": "1.0",
         "report_type": type(report).__name__,
