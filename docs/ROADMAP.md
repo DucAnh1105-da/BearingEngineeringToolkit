@@ -25,7 +25,7 @@ licensed environment.
 | M4 | Lubrication and thermal analytical models | Complete (initial scope) |
 | M5 | CFD workflow infrastructure and verification utilities | Complete (initial scope) |
 | M6 | Rotating-wall torque analytical validation pipeline | Complete (initial scope) |
-| M7 | Live Fluent validation and evidence integrity | In progress (M7.1 complete; M7.2–M7.4 pending live environment) |
+| M7 | Live Fluent validation and evidence integrity | In progress (M7.1–M7.2 software complete; M7.3–M7.4 require live Fluent evidence) |
 | M8 | Mesh/time-step independence and numerical verification | Planned |
 | M9 | Bearing-specific CFD physics and geometry | Planned |
 | M10 | Coupled bearing thermal, lubrication, and structural workflows | Planned |
