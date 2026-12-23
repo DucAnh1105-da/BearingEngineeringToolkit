@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Hertzian point-contact model for a sphere contacting a flat surface.
 
 This is an idealized sphere-on-flat model. It is not an elliptical ball-raceway

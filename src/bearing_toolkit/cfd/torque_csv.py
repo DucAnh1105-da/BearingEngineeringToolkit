@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """CSV import utilities for rotating-wall torque monitor histories."""
 
 import csv

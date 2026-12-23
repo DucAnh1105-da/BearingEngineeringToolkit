@@ -1,3 +1,10 @@
+# Portions of the generated Mechanical script adapt the body-selection,
+# material-assignment, meshing, and static-analysis sequence in the official
+# PyMechanical valve example at the immutable upstream revision below.
+# Source: https://github.com/ansys/pymechanical/blob/6df1ccb091e1b41b717f1a3e12527e72d7a92fc3/examples/01_basic/valve.py
+# Upstream commit: 6df1ccb091e1b41b717f1a3e12527e72d7a92fc3
+# Copyright (C) 2022 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+# MIT license notice: see THIRD_PARTY_NOTICES.md.
 """Reusable Mechanical preprocessing workflow for a STEP bearing model."""
 
 import json

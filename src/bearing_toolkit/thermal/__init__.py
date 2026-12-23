@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Thermal analysis utilities."""
 
 from bearing_toolkit.thermal.steady_state import (

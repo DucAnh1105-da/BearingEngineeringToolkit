@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Validated, solver-independent mesh preparation plans for bearing CFD layouts."""
 
 import os

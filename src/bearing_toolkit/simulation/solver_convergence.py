@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Independent solver-convergence and mass-balance screening utilities."""
 
 from collections.abc import Mapping, Sequence

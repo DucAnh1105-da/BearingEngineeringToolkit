@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Optional Gmsh OpenCASCADE mesh generator for a simplified bearing assembly.
 
 Gmsh is imported lazily so the analytical package remains usable without it.

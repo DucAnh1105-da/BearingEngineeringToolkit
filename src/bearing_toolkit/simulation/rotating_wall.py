@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """PyFluent automation for rotating and stationary wall boundaries."""
 
 from dataclasses import dataclass

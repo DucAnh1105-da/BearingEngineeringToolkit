@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Structured evidence metadata for a rotating-wall Fluent validation run."""
 
 from dataclasses import asdict, dataclass

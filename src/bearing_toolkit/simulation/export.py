@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Portable JSON and CSV export for simulation assessment results."""
 
 import csv

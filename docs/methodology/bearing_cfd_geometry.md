@@ -39,8 +39,11 @@ after it is reopened and its physical groups, topology, volume-element count, an
 positive finite `minSICN` quality are checked. Local integration tests on
 Windows/Python 3.14.10 have generated and reopened
 meshes with Gmsh 4.13.0, 4.13.1, and 5.0.0, checking physical-group membership and
-topology. The N0 CI matrix is configured for 4.13.0 and 5.0.0 but has not yet run for
-the local changes. No Fluent import or solver validation has been executed.
+topology. Published N0 GitHub Actions run
+[51315509512](https://github.com/DucAnh1105-da/BearingEngineeringToolkit/actions/runs/51315509512)
+passed on Gmsh 4.13.0 and 5.0.0, with 484 passed, 0 failed, and 0 skipped in each
+job. This verifies the configured mesh tests in CI; Fluent import and solver
+validation remain pending.
 
 ### N0 failure analysis
 

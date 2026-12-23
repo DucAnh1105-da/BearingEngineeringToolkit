@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Isotropic material-property data model using SI units.
 
 The properties are nominal constants. Temperature dependence, anisotropy,

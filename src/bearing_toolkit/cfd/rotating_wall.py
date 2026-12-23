@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Preparation and narrow-gap estimates for rotating-wall oil-film CFD cases."""
 
 from dataclasses import asdict, dataclass

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """SHA-256 fingerprints and verification for simulation evidence files."""
 
 from dataclasses import dataclass

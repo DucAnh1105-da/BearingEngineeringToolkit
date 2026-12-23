@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Simplified bearing assembly layout for CAD and meshing prototypes."""
 
 from dataclasses import dataclass

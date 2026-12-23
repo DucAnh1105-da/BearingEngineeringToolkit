@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """A reproducible laminar circular-pipe CFD workflow for PyFluent."""
 
 from collections.abc import Mapping

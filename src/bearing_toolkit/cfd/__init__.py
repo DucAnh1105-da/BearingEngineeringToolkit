@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Computational fluid dynamics workflows and preliminary flow models."""
 
 from bearing_toolkit.cfd.benchmark import (

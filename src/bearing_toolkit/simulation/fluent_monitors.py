@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Automated Fluent report definitions and monitor plots for pipe CFD."""
 
 from dataclasses import dataclass

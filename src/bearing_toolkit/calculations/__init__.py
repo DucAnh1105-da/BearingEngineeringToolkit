@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Analytical engineering calculations."""
 
 from bearing_toolkit.calculations.bearing_life import (

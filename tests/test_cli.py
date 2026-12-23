@@ -1,7 +1,24 @@
 import json
+from importlib.resources import files
+from pathlib import Path
 
 from bearing_toolkit import __version__
 from bearing_toolkit.main import main
+
+
+def test_packaged_workflow_example_matches_repository_example() -> None:
+    repository_example = (
+        Path(__file__).resolve().parents[1]
+        / "examples"
+        / "workflows"
+        / "bearing_workflow.json"
+    )
+    packaged_example = files("bearing_toolkit").joinpath(
+        "examples", "workflows", "bearing_workflow.json"
+    )
+
+    assert packaged_example.is_file()
+    assert packaged_example.read_bytes() == repository_example.read_bytes()
 
 
 def test_cli_version_option(capsys) -> None:

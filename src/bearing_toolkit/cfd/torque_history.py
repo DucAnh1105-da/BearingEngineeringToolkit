@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Steady-window assessment for rotating-wall torque monitor histories."""
 
 from dataclasses import asdict, dataclass

@@ -1,26 +1,23 @@
 # Release Checklist
 
-- [ ] Confirm `pyproject.toml` and `bearing_toolkit.__version__` match.
-- [ ] Run Ruff and the complete test suite on Python 3.14.
-- [ ] Build a wheel and install it into a clean environment.
-- [ ] Run CLI help, version, preflight, and example workflow commands.
-- [ ] Confirm Gmsh and Ansys integrations remain optional at import time.
-- [ ] Run Gmsh-enabled CI jobs on the declared minimum (4.13.0) and current supported
-  version (5.0.0); the tests must execute rather than skip.
-- [ ] Test Gmsh-dependent examples on an environment with the Gmsh native runtime.
-- [ ] Reopen generated bearing meshes and verify non-empty physical groups, 3D
-  topology, and positive finite element-quality values.
-- [ ] Verify that the Boolean overlap fraction, per-element overlap, and fluid
-  volume are recorded and the overlap is not presented as physical contact,
-  deformation, or lubricant-film thickness.
-- [ ] Validate Gmsh mesh import and zone types in a compatible Fluent installation
-  before making a solver-compatibility claim.
-- [ ] Record operating-system and optional-solver compatibility evidence.
-- [ ] Keep live Fluent validation pending until actual case, mesh, monitor, and
-  solver-log evidence is reviewed.
-- [ ] Select and add a project license before publishing a licensed release.
-- [ ] Tag the reviewed release commit and publish notes from `CHANGELOG.md`.
+Status describes evidence available for the current local tree. Remote checks for
+unpublished changes remain pending even when a similar check passed in an earlier run.
 
-N0 local evidence: Gmsh 4.13.0, 4.13.1 and 5.0.0 native SDK integration runs passed
-on Windows 11/Python 3.14.10. These checks do not complete the CI, Fluent-import,
-real-solver, or project-license items above.
+| Requirement | Acceptance criterion and reproducible check | Status / evidence |
+|---|---|---|
+| Version and license metadata | Inspect installed wheel version, import path, both License-File contents, absent project-wide License-Expression, and compare module/console CLI version output to wheel metadata. | PASS locally: wheel 0.49.0 installed in a disposable Python 3.14.10 venv; import resolves inside that venv; Apache LICENSE and MIT THIRD_PARTY_NOTICES contents, no project-wide License-Expression, and matching module/console versions verified. Remote CI is PENDING. See [N5.4R report](reports/n5.4r-build-environment-recovery.md). |
+| Core quality | Run `ruff check src tests examples` and `python -m pytest` on Python 3.14. | Current local tree: Ruff passed; full suite passed with Gmsh 4.13.0 and 5.0.0 (488 passed, 0 failed, 0 skipped each). These are local results, not CI for the uncommitted tree. |
+| Wheel contents and install | Build sdist/wheel, inspect archive contents and metadata, then install the wheel with no dependencies in a clean environment and prove imports come from that environment. | PASS locally: configured setuptools backend built both artifacts online and again with `uv build --offline`; wheel archive has 64 non-RECORD entries, expected package modules, resource, license files and entry point, with no reports or project-wide License-Expression. Direct wheel installed with `--no-deps` into a fresh temporary venv. Direct and sdist-rebuilt wheel payloads match. Remote CI is PENDING. |
+| Installed CLI | From outside the checkout, run `python -m bearing_toolkit --help`, `--version`, and the `bearing-toolkit` console script equivalents. | PASS locally from the disposable installed wheel outside the checkout: module and console-script help/version all exited 0; both version strings equal installed distribution metadata. Remote CI is PENDING. |
+| Bundled workflow | Resolve `examples/workflows/bearing_workflow.json` through `importlib.resources` in the installed wheel and run the installed console script against it; require a non-empty output report. | PASS locally from the installed wheel: resource loaded and parsed; console script executed the synthetic workflow and wrote a non-empty report. This is analytical workflow execution, not Fluent or solver validation. Remote CI is PENDING. |
+| Optional integrations | Import the core package and run `python -m bearing_toolkit preflight`; Gmsh/Ansys integrations must remain optional at import time. | Core import and CLI help/version pass locally. Preflight reports PyFluent, Fluent executable, and configured license environment are absent; live validation is blocked. |
+| Gmsh compatibility | Run the complete Gmsh-enabled suite with exact versions 4.13.0 and 5.0.0; require all tests to execute with zero skips. | N0 published run [51315509512](https://github.com/DucAnh1105-da/BearingEngineeringToolkit/actions/runs/51315509512): 484 passed, 0 failed, 0 skipped per matrix job. Current local N5 CI edits have not run remotely. |
+| Mesh correctness | Generate, save, reopen, and inspect real Gmsh meshes; verify physical groups, 3D topology, and positive finite quality. | N0 local and remote test evidence recorded above; no Fluent import or solver claim follows from it. |
+| Fluent compatibility | Import the generated mesh into a compatible Fluent build and inspect zone types and names. | Pending licensed Fluent installation and recorded import evidence. |
+| Solver validation | Run a controlled case and retain the case, mesh, monitor data, and solver logs for review. | Pending licensed environment and external engineering review. |
+| Compatibility claims | Record tested Python, OS, optional solver, and Gmsh versions in `docs/COMPATIBILITY.md`. | Python 3.14 and the listed local/CI platforms are documented; no live solver compatibility is claimed. |
+| License | Confirm source rights, dependency terms, and excluded-document/sample-data provenance using LICENSE_DECISION.md and the N5.3 report. | Apache-2.0 remains limited to eligible marked modules. PyMechanical-derived code stays unmarked and has a separate MIT notice. Source rights, excluded-material, dependency-component review and remote wheel verification remain pending. |
+| Release authorization | Review the release diff, tag the approved commit, and publish notes from `CHANGELOG.md`. | Pending explicit release approval. |
+
+N0's published Gmsh test results do not complete the separate Fluent-import, solver,
+license, or release-authorization requirements.

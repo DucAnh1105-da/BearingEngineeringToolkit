@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Bearing-specific geometry descriptors and CFD boundary-zone validation."""
 
 from dataclasses import dataclass

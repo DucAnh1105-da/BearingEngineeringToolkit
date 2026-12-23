@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Basic rating-life calculation following the ISO 281 L10 relationship.
 
 This module calculates the basic rating life only. It does not apply modified

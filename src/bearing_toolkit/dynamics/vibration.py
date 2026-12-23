@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Time-domain validation and single-sided FFT spectrum for vibration signals."""
 
 from collections.abc import Sequence

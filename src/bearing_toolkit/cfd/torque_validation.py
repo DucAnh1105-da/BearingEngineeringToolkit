@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Comparison utilities for analytical and Fluent rotating-wall torque results."""
 from dataclasses import asdict, dataclass
 from math import isfinite

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Laminar pressure-drop model for a straight circular oil-feed passage."""
 
 from dataclasses import dataclass

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Three-grid Richardson extrapolation and Grid Convergence Index assessment."""
 
 from dataclasses import dataclass

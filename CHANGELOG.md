@@ -1,6 +1,19 @@
 # Changelog
 
-## Unreleased — N0 Gmsh reliability
+## Unreleased — N5 offline packaging
+
+- Added the synthetic workflow JSON to wheel package data and a regression test that
+  checks the packaged resource stays byte-identical to the repository example.
+- Added an isolated clean-install CI smoke check for installed metadata, both CLI
+  entry points, and execution of the example workflow from the installed package.
+  The check is pending a remote run for these local changes.
+- Added the canonical Apache-2.0 license for marked package source modules only;
+  56 of 57 package Python modules are marked. One module is withheld for provenance
+  review, and documentation and example data remain excluded pending separate review.
+- Configured PEP 639 license-file inclusion without a distribution-wide SPDX
+  expression; the built-wheel check is pending remote CI.
+
+## N0 — Gmsh reliability (published in 0.49.0)
 
 - Replaced padded OCC bounding-box classification with explicit parametric surface
   evaluation and a documented geometry tolerance. Ambiguous and unsupported faces
@@ -14,7 +27,8 @@
   membership, element dimensions, quality, session ownership, Boolean failures and
   output failures. Local native-SDK runs passed on Gmsh 4.13.0, 4.13.1 and 5.0.0.
 - Configured CI to run the Gmsh-enabled suite against 4.13.0 and 5.0.0. This change
-  has not yet been pushed, so no post-change GitHub Actions result is available.
+  passed locally and in published GitHub Actions run
+  [51315509512](https://github.com/DucAnh1105-da/BearingEngineeringToolkit/actions/runs/51315509512): Gmsh 4.13.0 and 5.0.0 each reported 484 passed, 0 failed, and 0 skipped.
 
 ## 0.49.0
 

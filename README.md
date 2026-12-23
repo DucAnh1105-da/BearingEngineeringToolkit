@@ -11,7 +11,7 @@ The project is organized around transparent engineering models with SI units, ex
 | Core | Bearing and material data models | Validated SI-oriented inputs |
 | Contact mechanics | Hertz contact | Sphere-on-flat analytical approximation |
 | Bearing calculations | Radial load distribution and basic rating life | Simplified radial loading; basic ISO 281 L10 relation |
-| Geometry and meshing | Simplified bearing assembly, bearing-specific CFD ring/rolling-element/cage descriptors, lubricant envelope, named boundary-zone registry, and Gmsh OCC oil-envelope mesh generator | Real mesh generation and reopen/topology/quality checks were run locally on Gmsh 4.13.0, 4.13.1, and 5.0.0. The CI workflow now covers 4.13.0 and 5.0.0 but has not yet run for these N0 changes. The generator uses a documented 1% rolling-element Boolean overlap regularization; it is not a physical contact or oil-film model. No cage solids, raceway details, feed/leakage paths, transient motion, Fluent-import validation, or real solver validation. See [bearing CFD geometry](docs/methodology/bearing_cfd_geometry.md). |
+| Geometry and meshing | Simplified bearing assembly, bearing-specific CFD ring/rolling-element/cage descriptors, lubricant envelope, named boundary-zone registry, and Gmsh OCC oil-envelope mesh generator | Real mesh generation and reopen/topology/quality checks passed locally on Gmsh 4.13.0, 4.13.1, and 5.0.0. Published N0 GitHub Actions run [51315509512](https://github.com/DucAnh1105-da/BearingEngineeringToolkit/actions/runs/51315509512) passed on Gmsh 4.13.0 and 5.0.0 (484 passed, 0 failed, 0 skipped per job). The generator uses a documented 1% rolling-element Boolean overlap regularization; it is not a physical contact or oil-film model. No cage solids, raceway details, feed/leakage paths, transient motion, Fluent-import validation, or real solver validation. See [bearing CFD geometry](docs/methodology/bearing_cfd_geometry.md). |
 | Mechanical simulation | PyMechanical adapter and Static Structural preprocessing | STEP import, material assignment, mesh generation, analysis creation; no boundary conditions or solve automation yet |
 | Dynamics | Ball-bearing characteristic frequencies | FTF, BPFO, BPFI, and BSF under idealized kinematics |
 | Vibration | Time-series validation and FFT amplitude spectrum | Basic single-sided spectrum; no envelope analysis or classifier |
@@ -36,6 +36,18 @@ Optional capabilities can be installed separately:
     python -m pip install -e ".[cfd-mesh]"
 
 The Ansys extras require a separately installed and licensed Ansys product. Installing the Python package does not install Ansys Mechanical or Fluent.
+
+## Licensing scope
+
+Apache License 2.0 applies only to project-owned Python source modules under
+`src/bearing_toolkit/` that carry the Apache SPDX identifier, subject to confirmation
+that the project has rights to each contribution. It does not apply to documentation,
+the synthetic workflow sample, generated reports, or
+`simulation/ansys_workflows.py`. The latter has separate PyMechanical MIT attribution
+in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). See
+[`docs/LICENSE_DECISION.md`](docs/LICENSE_DECISION.md) for scope and unresolved
+provenance decisions. Including license texts in a distribution does not assign one
+license to every file in that distribution.
 
 ## Command-line interface
 
@@ -251,4 +263,11 @@ The project is organized into deliverable-based milestones from analytical found
 
 ## License
 
-No license file has been added yet. Until one is added, the repository has no explicit open-source license.
+The [Apache License 2.0](LICENSE) applies only to Python source modules under
+`src/bearing_toolkit/` that carry an
+`SPDX-License-Identifier: Apache-2.0` identifier, subject to confirmation that the
+project has the right to license each contribution. Documentation, workflow sample
+data, generated reports, and external assets are excluded pending separate provenance
+and licensing review. This license does not grant rights to those excluded materials;
+their existing rights and any applicable third-party terms continue to apply. The PyMechanical-derived portion of simulation/ansys_workflows.py is separately attributed under MIT terms in THIRD_PARTY_NOTICES.md; that module remains outside the Apache-2.0 grant. See
+[the licensing scope and audit](docs/LICENSE_DECISION.md).

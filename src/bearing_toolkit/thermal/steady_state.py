@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """One-dimensional steady radial thermal resistance model for a cylindrical wall."""
 
 from dataclasses import dataclass

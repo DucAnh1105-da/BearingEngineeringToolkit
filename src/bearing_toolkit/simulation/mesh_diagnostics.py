@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Mesh-zone inspection and preflight validation for Fluent solver cases."""
 
 from dataclasses import dataclass

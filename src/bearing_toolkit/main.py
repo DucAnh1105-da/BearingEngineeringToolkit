@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Unified command-line interface for analysis and environment diagnostics."""
 
 import argparse

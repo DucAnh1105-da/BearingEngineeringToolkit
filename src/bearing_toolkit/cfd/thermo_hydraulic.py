@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Steady thermo-hydraulic coupling for a laminar oil passage."""
 
 from dataclasses import dataclass

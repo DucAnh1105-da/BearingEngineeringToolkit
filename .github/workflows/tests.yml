@@ -36,5 +36,44 @@ jobs:
           python -m bearing_toolkit --version
           python -m bearing_toolkit workflow examples/workflows/bearing_workflow.json --output "${RUNNER_TEMP}/bearing-workflow.json"
           python -m pip wheel --no-deps --wheel-dir "${RUNNER_TEMP}/bearing-toolkit-wheel" .
+      - name: Install and smoke-test wheel in a clean environment
+        run: |
+          wheel_env="${RUNNER_TEMP}/bearing-toolkit-wheel-venv"
+          python -m venv "$wheel_env"
+          "$wheel_env/bin/python" -m pip install --no-deps "${RUNNER_TEMP}"/bearing-toolkit-wheel/*.whl
+          cd "$RUNNER_TEMP"
+          "$wheel_env/bin/python" - <<'PY'
+          from importlib.metadata import distribution, version
+          from pathlib import Path
+          import sys
+          import bearing_toolkit
+
+          dist = distribution("bearing-engineering-toolkit")
+          assert version("bearing-engineering-toolkit") == bearing_toolkit.__version__
+          module_path = Path(bearing_toolkit.__file__).resolve()
+          assert Path(sys.prefix).resolve() in module_path.parents, module_path
+          assert "License-Expression" not in dist.metadata
+          license_files = {
+              path.name: dist.locate_file(path).read_text(encoding="utf-8")
+              for path in dist.files or []
+              if ".dist-info/licenses/" in str(path)
+          }
+          assert license_files["LICENSE"].startswith("Apache License")
+          assert "MIT License" in license_files["THIRD_PARTY_NOTICES.md"]
+          assert "Copyright (C) 2022 - 2026 Synopsys, Inc. and ANSYS, Inc." in license_files["THIRD_PARTY_NOTICES.md"]
+          print(bearing_toolkit.__file__, bearing_toolkit.__version__, sorted(license_files))
+          PY
+          example_config="$("$wheel_env/bin/python" -c 'from importlib.resources import files; print(files("bearing_toolkit").joinpath("examples", "workflows", "bearing_workflow.json"))')"
+          test -s "$example_config"
+          "$wheel_env/bin/python" -m bearing_toolkit --help
+          expected_version="$("$wheel_env/bin/python" -c 'from importlib.metadata import version; print(version("bearing-engineering-toolkit"))')"
+          module_version="$("$wheel_env/bin/python" -m bearing_toolkit --version)"
+          script_version="$("$wheel_env/bin/bearing-toolkit" --version)"
+          test "$module_version" = "bearing-toolkit $expected_version"
+          test "$script_version" = "$module_version"
+          "$wheel_env/bin/bearing-toolkit" --help
+          "$wheel_env/bin/bearing-toolkit" --version
+          "$wheel_env/bin/bearing-toolkit" workflow "$example_config" --output "$RUNNER_TEMP/wheel-workflow.json"
+          test -s "$RUNNER_TEMP/wheel-workflow.json"
       - name: Run tests
         run: python -m pytest

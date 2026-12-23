@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Bearing-system dynamics and vibration analysis."""
 
 from bearing_toolkit.dynamics.frequencies import (

@@ -27,9 +27,9 @@ licensed environment.
 | M6 | Rotating-wall torque analytical validation pipeline | Complete (initial scope) |
 | M7 | Live Fluent validation and evidence integrity | In progress (M7.1–M7.2 software complete; M7.3–M7.4 require live Fluent evidence) |
 | M8 | Mesh/time-step independence and numerical verification | In progress (quality summaries implemented; rotating-wall mesh-family evidence remains outstanding) |
-| M9 | Bearing-specific CFD physics and geometry | In progress (N0 mesh generation, reopen, topology, physical-group, and positive-quality checks passed locally on Gmsh 4.13.0/4.13.1/5.0.0; CI matrix is configured but not yet run for these changes; Fluent import, bearing mesh-independence, and solver validation remain outstanding) |
+| M9 | Bearing-specific CFD physics and geometry | In progress (N0 mesh generation, reopen, topology, physical-group, and positive-quality checks passed locally on Gmsh 4.13.0/4.13.1/5.0.0 and in published CI run 51315509512 on 4.13.0/5.0.0 with 484 passed and zero skipped in each job; Fluent import, bearing mesh-independence, and solver validation remain outstanding) |
 | M10 | Coupled bearing thermal, lubrication, and structural workflows | In progress (analytical orchestration and balance checks implemented; structural feedback and live CFD coupling remain outstanding) |
-| M11 | Product-quality interface, examples, packaging, and release | In progress (CLI, configuration, compatibility notes, changelog, and checklist implemented; release validation remains outstanding) |
+| M11 | Product-quality interface, examples, packaging, and release | In progress (N5.4R locally built and inspected wheel/sdist, installed and exercised the wheel, and matched the rebuilt wheel payload; byte-for-byte archive reproducibility is not established; source and sample-data rights remain unresolved; corrected CI is pending a remote run) |
 
 “Complete (initial scope)” means the currently documented subset exists; it does not
 mean the engineering domain is fully solved or experimentally validated.
@@ -244,6 +244,8 @@ Acceptance criteria:
 - Clean install and documented quick-start on supported environments.
 - Examples run or clearly identify required external software/data.
 - CI and release checks pass; no unsupported compatibility claims.
+
+Current M11 packaging evidence: local sdist and wheel builds pass with the configured setuptools backend, including an explicit offline build from the existing uv cache. The wheel was inspected, installed into a clean disposable environment, and its module/console CLI and synthetic packaged workflow were exercised. Direct and sdist-rebuilt wheel payloads match. The CI wheel smoke test has not run remotely; remote CI remains pending. See the historical [N5.4 audit](reports/n5.4-wheel-build-installation-audit.md) and superseding [N5.4R recovery report](reports/n5.4r-build-environment-recovery.md).
 
 ## Execution rules
 

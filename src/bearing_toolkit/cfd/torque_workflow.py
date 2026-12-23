@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Integrated stability and analytical comparison for imported torque histories."""
 
 from dataclasses import asdict, dataclass

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Core engineering data models."""
 
 from bearing_toolkit.core.bearing import BearingGeometry

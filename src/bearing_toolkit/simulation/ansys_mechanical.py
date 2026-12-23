@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Optional PyMechanical remote-session adapter for Ansys Mechanical.
 
 PyMechanical is imported only when a session is launched, keeping the core

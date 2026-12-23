@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Gmsh mesh generation for a straight circular CFD oil-feed passage."""
 
 from dataclasses import dataclass

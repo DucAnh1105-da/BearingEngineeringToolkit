@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Kinematic characteristic-frequency estimates for rolling ball bearings."""
 
 from dataclasses import dataclass

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Preliminary internal-flow calculations for bearing lubrication passages."""
 
 from dataclasses import dataclass

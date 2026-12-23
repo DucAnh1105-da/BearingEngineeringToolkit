@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """External simulation application adapters and workflows."""
 
 from bearing_toolkit.simulation.ansys_fluent import (

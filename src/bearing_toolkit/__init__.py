@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Bearing Engineering Toolkit package."""
 
 from bearing_toolkit.core.bearing import BearingGeometry

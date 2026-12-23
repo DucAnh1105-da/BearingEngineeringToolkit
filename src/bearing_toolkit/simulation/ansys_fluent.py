@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Optional PyFluent session adapter for Ansys Fluent."""
 
 from dataclasses import dataclass

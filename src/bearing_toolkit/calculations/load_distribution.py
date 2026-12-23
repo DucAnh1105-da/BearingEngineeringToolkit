@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Simplified radial load distribution across rolling elements.
 
 Assumptions: equally spaced elements, pure radial load, zero internal radial

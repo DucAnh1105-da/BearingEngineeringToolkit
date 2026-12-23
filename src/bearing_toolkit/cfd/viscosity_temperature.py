@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Temperature-dependent lubricant properties using ASTM D341 viscosity interpolation."""
 
 from dataclasses import dataclass

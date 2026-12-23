@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Lumped transient thermal response of a lubricant inventory."""
 
 from dataclasses import dataclass

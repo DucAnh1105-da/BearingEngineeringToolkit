@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Geometric data model for a rolling-element bearing.
 
 All dimensions are stored in metres and angles in degrees. The model validates

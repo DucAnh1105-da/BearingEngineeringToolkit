@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Mesh generation and mesh-quality utilities."""
 
 from bearing_toolkit.meshing.bearing_cfd import (

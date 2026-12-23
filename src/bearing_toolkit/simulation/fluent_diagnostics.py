@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Preflight diagnostics for a live Ansys Fluent solver session."""
 
 from dataclasses import asdict, dataclass

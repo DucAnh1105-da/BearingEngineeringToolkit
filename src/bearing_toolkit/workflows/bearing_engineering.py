@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Couple supported bearing estimates into one traceable workflow report."""
 
 from dataclasses import dataclass

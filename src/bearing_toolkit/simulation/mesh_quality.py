@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Ansys-independent summaries of per-cell CFD mesh quality metrics."""
 
 from collections.abc import Sequence

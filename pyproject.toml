@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -9,6 +9,7 @@ description = "A modular Python toolkit for rolling bearing analysis and simulat
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = []
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.9", "numpy>=2.0"]
@@ -24,6 +25,9 @@ bearing-toolkit = "bearing_toolkit.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+bearing_toolkit = ["examples/workflows/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

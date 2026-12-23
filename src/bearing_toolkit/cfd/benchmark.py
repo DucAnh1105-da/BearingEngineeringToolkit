@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Parameter sweeps for the analytical laminar circular-pipe benchmark."""
 
 from collections.abc import Sequence

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Post-solve convergence and analytical-verification assessment for pipe CFD."""
 
 from dataclasses import dataclass

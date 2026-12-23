@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Read Fluent report monitors and assess solver convergence."""
 
 from collections.abc import Mapping
