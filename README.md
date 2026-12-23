@@ -182,6 +182,8 @@ The current models are preliminary and intentionally bounded. They do not consti
 
 ## Roadmap
 
+The project is organized into deliverable-based milestones from analytical foundations through live Fluent validation and coupled bearing workflows. See [`docs/ROADMAP.md`](docs/ROADMAP.md) for objectives, sub-milestones, acceptance criteria, and execution rules. The version checklist below is the implementation history and near-term release sequence.
+
 - [x] V0.11 — PyFluent session adapter
 - [x] V0.12 — Lubricant properties and preliminary internal-flow calculations
 - [x] V0.13 — Circular oil-feed passage and laminar pressure-drop verification
