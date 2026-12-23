@@ -11,7 +11,7 @@ The project is organized around transparent engineering models with SI units, ex
 | Core | Bearing and material data models | Validated SI-oriented inputs |
 | Contact mechanics | Hertz contact | Sphere-on-flat analytical approximation |
 | Bearing calculations | Radial load distribution and basic rating life | Simplified radial loading; basic ISO 281 L10 relation |
-| Geometry and meshing | Simplified bearing assembly and Gmsh adapter | Preliminary geometry; raceway details are omitted |
+| Geometry and meshing | Simplified bearing assembly, bearing-specific CFD ring/rolling-element/cage descriptors, lubricant envelope, and named boundary-zone registry; Gmsh adapter | Descriptors and clearance checks only; no Boolean lubricant volume, raceway details, or transient cage/rolling-element motion. See [bearing CFD geometry](docs/methodology/bearing_cfd_geometry.md). |
 | Mechanical simulation | PyMechanical adapter and Static Structural preprocessing | STEP import, material assignment, mesh generation, analysis creation; no boundary conditions or solve automation yet |
 | Dynamics | Ball-bearing characteristic frequencies | FTF, BPFO, BPFI, and BSF under idealized kinematics |
 | Vibration | Time-series validation and FFT amplitude spectrum | Basic single-sided spectrum; no envelope analysis or classifier |
@@ -36,6 +36,23 @@ Optional capabilities can be installed separately:
     python -m pip install -e ".[cfd-mesh]"
 
 The Ansys extras require a separately installed and licensed Ansys product. Installing the Python package does not install Ansys Mechanical or Fluent.
+
+## Command-line interface
+
+Check the installed version and inspect Fluent prerequisites without starting a solver:
+
+    bearing-toolkit --version
+    bearing-toolkit preflight --output reports/fluent-preflight.json
+
+Run the integrated analytical workflow from a JSON configuration:
+
+    bearing-toolkit workflow examples/workflows/bearing_workflow.json --output reports/bearing-workflow.json
+
+The example uses synthetic geometry and illustrative lubricant values. The report
+includes analytical estimates and mesh-preparation metadata; it always records that
+no live Fluent solve was run. The same commands are available with
+`python -m bearing_toolkit`. Configuration sections and exit codes are documented in
+[`docs/cli.md`](docs/cli.md).
 
 ## Quick start: preliminary lubrication flow
 
@@ -172,13 +189,23 @@ Combine the monitor stability check with an analytical torque comparison:
 
 Overall acceptance requires both checks to pass. Configure the monitor window and comparison tolerances explicitly when needed. Add `--output reports/torque-validation.json` to save a versioned JSON report, or use a `.csv` extension for a flattened CSV report. This remains an analytical screening workflow, not live Fluent validation. See `docs/methodology/rotating_wall_torque_validation_workflow.md`.
 
-## Check the Fluent installation without launching a solver\n\nRun a non-invasive prerequisite check and save a JSON report:\n\n    python examples/cfd/preflight_fluent_environment.py --output reports/fluent-preflight.json\n\nThe check reports Python and PyFluent versions, the Fluent executable, and the presence of common license environment-variable names. It never prints license values, launches Fluent, or acquires a license. A positive result is not proof that a license server or solver is operational. See `docs/methodology/fluent_environment_preflight.md`.\n\n## Record Fluent validation evidence
+## Check the Fluent installation without launching a solver
+
+Run a non-invasive prerequisite check and save a JSON report:
+
+    python examples/cfd/preflight_fluent_environment.py --output reports/fluent-preflight.json
+
+The check reports Python and PyFluent versions, the Fluent executable, and the presence of common license environment-variable names. It never prints license values, launches Fluent, or acquires a license. A positive result is not proof that a license server or solver is operational. See `docs/methodology/fluent_environment_preflight.md`.
+
+## Record Fluent validation evidence
 
 Create and export a structured metadata manifest for a rotating-wall Fluent run using `RotatingWallFluentEvidenceManifest` and `export_simulation_report()`. A metadata-only manifest defaults to `live_solver_run_completed=False`. The manifest records declarations; it does not verify file contents or prove a live Fluent run. See `docs/methodology/rotating_wall_fluent_evidence.md`.
 
 ## Engineering limitations
 
 The current models are preliminary and intentionally bounded. They do not constitute a complete bearing design, elastohydrodynamic lubrication (EHL) solver, multiphase oil-air model, or validated rotating-bearing CFD workflow. Refer to the theory and methodology notes for each model's assumptions and exclusions.
+
+See [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) for the supported Python target and optional-tool evidence, and [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) for release validation steps.
 
 ## Roadmap
 

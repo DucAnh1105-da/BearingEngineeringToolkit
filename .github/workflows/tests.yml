@@ -22,5 +22,11 @@ jobs:
           python -m pip install -e ".[dev,cfd-mesh]"
       - name: Run Ruff
         run: ruff check src tests examples
+      - name: Check CLI and build wheel
+        run: |
+          python -m bearing_toolkit --help
+          python -m bearing_toolkit --version
+          python -m bearing_toolkit workflow examples/workflows/bearing_workflow.json --output "${RUNNER_TEMP}/bearing-workflow.json"
+          python -m pip wheel --no-deps --wheel-dir "${RUNNER_TEMP}/bearing-toolkit-wheel" .
       - name: Run tests
         run: python -m pytest

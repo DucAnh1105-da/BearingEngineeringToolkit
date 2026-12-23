@@ -13,16 +13,19 @@ from bearing_toolkit.cfd.evidence_integrity import (
     EvidenceFileVerification,
 )
 from bearing_toolkit.cfd.fluent_evidence import RotatingWallFluentEvidenceManifest
+from bearing_toolkit.cfd.fluent_preflight import FluentEnvironmentPreflight
 from bearing_toolkit.cfd.torque_workflow import RotatingWallTorqueCsvValidationReport
 from bearing_toolkit.simulation.fluent_convergence import FluentSolverConvergenceAssessment
 from bearing_toolkit.simulation.laminar_pipe import LaminarPipeCFDResult
 from bearing_toolkit.simulation.laminar_pipe_validation import LaminarPipeAcceptanceReport
 from bearing_toolkit.simulation.mesh_independence import MeshIndependenceReport
 from bearing_toolkit.simulation.mesh_quality import MeshQualityReport
+from bearing_toolkit.workflows.bearing_engineering import BearingEngineeringWorkflowReport
 
 _SUPPORTED_REPORTS = (
     EvidenceFileFingerprint,
     EvidenceFileVerification,
+    FluentEnvironmentPreflight,
     RotatingWallFluentEvidenceManifest,
     RotatingWallTorqueCsvValidationReport,
     LaminarPipeCFDResult,
@@ -30,6 +33,7 @@ _SUPPORTED_REPORTS = (
     FluentSolverConvergenceAssessment,
     MeshIndependenceReport,
     MeshQualityReport,
+    BearingEngineeringWorkflowReport,
 )
 
 
@@ -53,14 +57,27 @@ def _report_payload(report: Any) -> dict[str, Any]:
     if not isinstance(report, _SUPPORTED_REPORTS):
         supported = ", ".join(item.__name__ for item in _SUPPORTED_REPORTS)
         raise TypeError(f"report must be one of: {supported}")
-    payload = asdict(report)
+    payload = _json_compatible(asdict(report))
     if isinstance(report, EvidenceFileVerification):
         payload["passed"] = report.passed
+    if isinstance(report, BearingEngineeringWorkflowReport):
+        payload["accepted"] = report.accepted
     return {
         "schema_version": "1.0",
         "report_type": type(report).__name__,
         "data": payload,
     }
+
+
+def _json_compatible(value: Any) -> Any:
+    """Convert filesystem paths and nested containers to JSON-native values."""
+    if isinstance(value, Path):
+        return str(value)
+    if isinstance(value, dict):
+        return {key: _json_compatible(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_compatible(item) for item in value]
+    return value
 
 
 def export_simulation_report(report: Any, output_path: str | Path) -> Path:
