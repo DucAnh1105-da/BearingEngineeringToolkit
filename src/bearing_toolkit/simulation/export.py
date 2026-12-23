@@ -8,13 +8,18 @@ from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from typing import Any
 
-from bearing_toolkit.cfd.evidence_integrity import EvidenceFileFingerprint, EvidenceFileVerification\nfrom bearing_toolkit.cfd.fluent_evidence import RotatingWallFluentEvidenceManifest\nfrom bearing_toolkit.cfd.torque_workflow import RotatingWallTorqueCsvValidationReport
+from bearing_toolkit.cfd.evidence_integrity import EvidenceFileFingerprint, EvidenceFileVerification
+from bearing_toolkit.cfd.fluent_evidence import RotatingWallFluentEvidenceManifest
+from bearing_toolkit.cfd.torque_workflow import RotatingWallTorqueCsvValidationReport
 from bearing_toolkit.simulation.fluent_convergence import FluentSolverConvergenceAssessment
 from bearing_toolkit.simulation.laminar_pipe import LaminarPipeCFDResult
 from bearing_toolkit.simulation.laminar_pipe_validation import LaminarPipeAcceptanceReport
 
 _SUPPORTED_REPORTS = (
-    EvidenceFileFingerprint,\n    EvidenceFileVerification,\n    RotatingWallFluentEvidenceManifest,\n    RotatingWallTorqueCsvValidationReport,
+    EvidenceFileFingerprint,
+    EvidenceFileVerification,
+    RotatingWallFluentEvidenceManifest,
+    RotatingWallTorqueCsvValidationReport,
     LaminarPipeCFDResult,
     LaminarPipeAcceptanceReport,
     FluentSolverConvergenceAssessment,
