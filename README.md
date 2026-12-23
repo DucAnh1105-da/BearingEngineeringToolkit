@@ -16,7 +16,7 @@ The project is organized around transparent engineering models with SI units, ex
 | Dynamics | Ball-bearing characteristic frequencies | FTF, BPFO, BPFI, and BSF under idealized kinematics |
 | Vibration | Time-series validation and FFT amplitude spectrum | Basic single-sided spectrum; no envelope analysis or classifier |
 | Thermal | Cylindrical-wall thermal resistance | One-dimensional steady conduction and convection |
-| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh .msh/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, mesh preflight diagnostics, post-solve acceptance assessment, three-grid mesh-independence/GCI analysis, matched three-mesh Fluent study runner, independent residual/pressure/mass-balance convergence assessment with PyFluent monitor extraction, pressure-drop derivation from matched inlet/outlet pressure histories, strict iteration-axis alignment across residual/pressure/mass-flow monitors, live Fluent environment preflight diagnostics, atomic JSON/CSV report export, Ansys-independent analytical laminar pipe parametric benchmarks, ASTM D341 temperature-dependent lubricant viscosity, steady and transient thermal models, rotating-wall Couette preparation with viscous torque/power estimates and temperature/gap/speed sensitivity sweeps, PyFluent rotating-wall boundary automation with read-back validation, and analytical-versus-Fluent torque comparison with configurable absolute/relative tolerances, and final-window rotating-wall torque monitor stability assessment | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
+| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh .msh/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, mesh preflight diagnostics, post-solve acceptance assessment, three-grid mesh-independence/GCI analysis, matched three-mesh Fluent study runner, independent residual/pressure/mass-balance convergence assessment with PyFluent monitor extraction, pressure-drop derivation from matched inlet/outlet pressure histories, strict iteration-axis alignment across residual/pressure/mass-flow monitors, live Fluent environment preflight diagnostics, atomic JSON/CSV report export, Ansys-independent analytical laminar pipe parametric benchmarks, ASTM D341 temperature-dependent lubricant viscosity, steady and transient thermal models, rotating-wall Couette preparation with viscous torque/power estimates and temperature/gap/speed sensitivity sweeps, PyFluent rotating-wall boundary automation with read-back validation, and analytical-versus-Fluent torque comparison with configurable absolute/relative tolerances, final-window rotating-wall torque monitor stability assessment, and a structured Fluent live-validation evidence manifest | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
 | Lubrication flow | Passage velocity, hydraulic diameter, Reynolds number, mass flow, and laminar oil-feed pressure loss | Preliminary steady internal-flow calculations and straight circular-tube Hagen–Poiseuille model |
 
 ## Installation
@@ -119,7 +119,15 @@ For an existing Fluent-compatible mesh containing `rotor-wall` and `housing-wall
 
 This launches Fluent, applies the rotating-wall and stationary-wall settings, and reads them back for validation. It does not initialize or solve the case. See `docs/methodology/fluent_rotating_wall_automation.md` and verify settings against the installed Fluent release before solving.
 
-## Assess rotating-wall torque monitor stability\n\nAfter exporting a rotor-wall torque history from Fluent, assess the final monitor window without launching Ansys:\n\n    python examples/cfd/assess_rotating_wall_torque_history.py\n\nReplace the illustrative samples in the example with the signed torque history from the rotor wall, using one consistent torque axis and origin. The assessment checks final-window peak-to-peak variation and sign consistency; it does not prove physical correctness or mesh independence. See `docs/methodology/rotating_wall_torque_history.md`.\n\n## Generate and import a Fluent-compatible pipe mesh
+## Assess rotating-wall torque monitor stability
+
+After exporting a rotor-wall torque history from Fluent, assess the final monitor window without launching Ansys:
+
+    python examples/cfd/assess_rotating_wall_torque_history.py
+
+Replace the illustrative samples in the example with the signed torque history from the rotor wall, using one consistent torque axis and origin. The assessment checks final-window peak-to-peak variation and sign consistency; it does not prove physical correctness or mesh independence. See `docs/methodology/rotating_wall_torque_history.md`.
+
+## Generate and import a Fluent-compatible pipe mesh
 
 Generate a GAMBIT Neutral mesh with Gmsh physical groups:
 
@@ -164,6 +172,10 @@ Combine the monitor stability check with an analytical torque comparison:
 
 Overall acceptance requires both checks to pass. Configure the monitor window and comparison tolerances explicitly when needed. Add `--output reports/torque-validation.json` to save a versioned JSON report, or use a `.csv` extension for a flattened CSV report. This remains an analytical screening workflow, not live Fluent validation. See `docs/methodology/rotating_wall_torque_validation_workflow.md`.
 
+## Record Fluent validation evidence
+
+Create and export a structured metadata manifest for a rotating-wall Fluent run using `RotatingWallFluentEvidenceManifest` and `export_simulation_report()`. A metadata-only manifest defaults to `live_solver_run_completed=False`. The manifest records declarations; it does not verify file contents or prove a live Fluent run. See `docs/methodology/rotating_wall_fluent_evidence.md`.
+
 ## Engineering limitations
 
 The current models are preliminary and intentionally bounded. They do not constitute a complete bearing design, elastohydrodynamic lubrication (EHL) solver, multiphase oil-air model, or validated rotating-bearing CFD workflow. Refer to the theory and methodology notes for each model's assumptions and exclusions.
@@ -205,7 +217,8 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.43 — CSV import and validation for Fluent rotating-wall torque monitor histories
 - [x] V0.44 — Integrated CSV torque-monitor stability and analytical Couette comparison workflow
 - [x] V0.45 — Versioned JSON/CSV export for integrated rotating-wall torque validation reports
-- [ ] V0.46 — Live rotating-wall Fluent validation on an installed Ansys release
+- [x] V0.46 — Structured rotating-wall Fluent validation evidence manifest and JSON/CSV export
+- [ ] V0.47 — Live rotating-wall Fluent validation on an installed Ansys release
 
 ## License
 
