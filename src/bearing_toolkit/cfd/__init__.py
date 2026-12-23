@@ -33,7 +33,11 @@ from bearing_toolkit.cfd.thermo_hydraulic import (
     ThermoHydraulicPipeResult,
     calculate_thermo_hydraulic_pipe_state,
 )
-from bearing_toolkit.cfd.torque_history import (\n    RotatingWallTorqueHistoryAssessment,\n    assess_rotating_wall_torque_history,\n)\nfrom bearing_toolkit.cfd.torque_validation import (
+from bearing_toolkit.cfd.torque_history import (
+    RotatingWallTorqueHistoryAssessment,
+    assess_rotating_wall_torque_history,
+)
+from bearing_toolkit.cfd.torque_validation import (
     RotatingWallTorqueComparison,
     compare_rotating_wall_torque,
 )
@@ -63,13 +67,15 @@ __all__ = [
     "RotatingWallCaseConfig",
     "RotatingWallPreparation",
     "RotatingWallSensitivityPoint",
-    "RotatingWallTorqueComparison",\n    "RotatingWallTorqueHistoryAssessment",
+    "RotatingWallTorqueComparison",
+    "RotatingWallTorqueHistoryAssessment",
     "TemperatureDependentLubricantState",
     "ThermoHydraulicPipeResult",
     "calculate_internal_flow",
     "calculate_laminar_pressure_drop",
     "calculate_thermo_hydraulic_pipe_state",
-    "assess_rotating_wall_torque_history",\n    "compare_rotating_wall_torque",
+    "assess_rotating_wall_torque_history",
+    "compare_rotating_wall_torque",
     "generate_circular_pipe_mesh",
     "generate_circular_pipe_neutral_mesh",
     "prepare_rotating_wall_case",
