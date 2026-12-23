@@ -382,15 +382,20 @@ def test_replace_failure_leaves_no_partial_output_or_temporary_mesh(
     assert not gmsh.isInitialized()
 
 
-@pytest.mark.skipif(os.name != "nt", reason="Windows file-sharing semantics")
-def test_locked_existing_output_is_preserved_on_windows(
+def test_output_replacement_respects_platform_file_locking(
     tmp_path, bearing: BearingGeometry
 ) -> None:
-    from ctypes import WinDLL, get_last_error, wintypes
-
     gmsh = pytest.importorskip("gmsh")
     output = tmp_path / "locked-existing.msh"
     output.write_bytes(b"locked existing mesh")
+    if os.name != "nt":
+        result = _generate(gmsh, bearing, output)
+        assert result.generated and output.is_file()
+        assert not gmsh.isInitialized()
+        return
+
+    from ctypes import WinDLL, get_last_error, wintypes
+
     kernel32 = WinDLL("kernel32", use_last_error=True)
     kernel32.CreateFileW.restype = wintypes.HANDLE
     locked_file = kernel32.CreateFileW(
