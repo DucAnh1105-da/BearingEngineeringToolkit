@@ -36,6 +36,16 @@ report = validate_rotating_wall_torque_csv(
 print(report.to_dict())
 ```
 
+## JSON and CSV report export
+
+The command-line example can persist the combined report atomically:
+
+```powershell
+python examples/cfd/validate_rotating_wall_torque_csv.py reports/rotor_torque.csv --analytical-torque-nm 0.121 --output reports/torque-validation.json
+```
+
+Use a `.csv` extension for a flattened one-row CSV report. Both formats include a schema version and report type.
+
 ## Interpretation and limitations
 
 The comparison uses the mean magnitude from the selected final monitor window. The analytical reference is the simplified concentric-cylinder, narrow-gap, Newtonian Couette estimate documented in the rotating-wall methodology. The tolerance values are user-configurable screening criteria, not universal acceptance standards.
