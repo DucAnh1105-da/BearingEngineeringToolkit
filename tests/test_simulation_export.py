@@ -3,6 +3,7 @@ import json
 
 import pytest
 
+from bearing_toolkit.cfd import load_rotating_wall_torque_csv, validate_rotating_wall_torque_csv
 from bearing_toolkit.simulation.export import export_simulation_report
 from bearing_toolkit.simulation.laminar_pipe import LaminarPipeCFDResult
 
@@ -78,3 +79,36 @@ def test_replaces_existing_report_atomically(tmp_path, pipe_result) -> None:
     assert json.loads(destination.read_text(encoding="utf-8"))["data"][
         "cfd_pressure_drop_pa"
     ] == 100.0
+
+
+def test_exports_rotating_wall_torque_validation_to_json(tmp_path) -> None:
+    monitor = tmp_path / "rotor.csv"
+    monitor.write_text(
+        "iteration,torque_nm\n1,-0.100\n2,-0.101\n3,-0.1005\n",
+        encoding="utf-8",
+    )
+    history = load_rotating_wall_torque_csv(monitor)
+    report = validate_rotating_wall_torque_csv(history, 0.1005, window_size=3)
+    destination = tmp_path / "torque-validation.json"
+    export_simulation_report(report, destination)
+    payload = json.loads(destination.read_text(encoding="utf-8"))
+    assert payload["report_type"] == "RotatingWallTorqueCsvValidationReport"
+    assert payload["data"]["passed"] is True
+    assert payload["data"]["history_assessment"]["sample_count"] == 3
+
+
+def test_exports_rotating_wall_torque_validation_to_csv(tmp_path) -> None:
+    monitor = tmp_path / "rotor.csv"
+    monitor.write_text(
+        "iteration,torque_nm\n1,-0.100\n2,-0.101\n3,-0.1005\n",
+        encoding="utf-8",
+    )
+    history = load_rotating_wall_torque_csv(monitor)
+    report = validate_rotating_wall_torque_csv(history, 0.1005, window_size=3)
+    destination = tmp_path / "torque-validation.csv"
+    export_simulation_report(report, destination)
+    with destination.open(encoding="utf-8", newline="") as stream:
+        row = next(csv.DictReader(stream))
+    assert row["report_type"] == "RotatingWallTorqueCsvValidationReport"
+    assert row["data.passed"] == "True"
+    assert json.loads(row["data.history_assessment.mean_torque_nm"]) == 0.1005
