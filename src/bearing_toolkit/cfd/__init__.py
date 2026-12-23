@@ -41,6 +41,10 @@ from bearing_toolkit.cfd.torque_history import (
     RotatingWallTorqueHistoryAssessment,
     assess_rotating_wall_torque_history,
 )
+from bearing_toolkit.cfd.torque_workflow import (
+    RotatingWallTorqueCsvValidationReport,
+    validate_rotating_wall_torque_csv,
+)
 from bearing_toolkit.cfd.torque_validation import (
     RotatingWallTorqueComparison,
     compare_rotating_wall_torque,
@@ -73,6 +77,7 @@ __all__ = [
     "RotatingWallSensitivityPoint",
     "RotatingWallTorqueComparison",
     "RotatingWallTorqueCsvData",
+    "RotatingWallTorqueCsvValidationReport",
     "RotatingWallTorqueHistoryAssessment",
     "TemperatureDependentLubricantState",
     "ThermoHydraulicPipeResult",
@@ -82,6 +87,7 @@ __all__ = [
     "assess_rotating_wall_torque_history",
     "compare_rotating_wall_torque",
     "load_rotating_wall_torque_csv",
+    "validate_rotating_wall_torque_csv",
     "generate_circular_pipe_mesh",
     "generate_circular_pipe_neutral_mesh",
     "prepare_rotating_wall_case",
