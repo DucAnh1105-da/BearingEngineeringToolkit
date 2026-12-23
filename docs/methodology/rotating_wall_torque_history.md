@@ -17,7 +17,7 @@ R_{pp}=\max(|T_i|)-\min(|T_i|),\qquad
 R_{rel}=100\frac{R_{pp}}{T_{mean}}
 ]
 
-The history is considered stable when the relative peak-to-peak range is at or below the user-supplied limit and the signed values do not reverse sign within the final window. The default range limit is 2%; it is a software default, not a universal CFD convergence criterion.
+The history is considered stable when the relative peak-to-peak range is at or below the user-supplied limit and the signed values do not reverse sign within the final window. The default window uses the last 10 samples, or all available samples when fewer than 10 are supplied. The default range limit is 2%; it is a software default, not a universal CFD convergence criterion.
 
 If the mean magnitude is zero, relative range is undefined. A constant zero-torque window passes; any non-zero spread does not.
 
