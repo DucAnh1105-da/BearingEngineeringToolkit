@@ -33,7 +33,7 @@ def assess_rotating_wall_torque_history(
     iterations: tuple[int, ...],
     torque_values_nm: tuple[float, ...],
     *,
-    window_size: int = 10,
+    window_size: int | None = None,
     max_relative_range_percent: float = 2.0,
 ) -> RotatingWallTorqueHistoryAssessment:
     """Assess the final torque-monitor window for a steady plateau.
@@ -50,10 +50,11 @@ def assess_rotating_wall_torque_history(
         raise ValueError("iterations and torque_values_nm must have equal lengths")
     if len(iterations) < 2:
         raise ValueError("at least two torque monitor samples are required")
+    selected_window_size = min(10, len(iterations)) if window_size is None else window_size
     if (
-        isinstance(window_size, bool)
-        or not isinstance(window_size, int)
-        or not 2 <= window_size <= len(iterations)
+        isinstance(selected_window_size, bool)
+        or not isinstance(selected_window_size, int)
+        or not 2 <= selected_window_size <= len(iterations)
     ):
         raise ValueError("window_size must be an integer between 2 and sample count")
     if (
@@ -80,7 +81,7 @@ def assess_rotating_wall_torque_history(
         ):
             raise ValueError("torque_values_nm must contain finite numbers")
 
-    window = torque_values_nm[-window_size:]
+    window = torque_values_nm[-selected_window_size:]
     magnitudes = tuple(abs(float(value)) for value in window)
     nonzero_signs = {1 if value > 0.0 else -1 for value in window if value != 0.0}
     sign_consistent = len(nonzero_signs) <= 1
@@ -109,7 +110,7 @@ def assess_rotating_wall_torque_history(
 
     return RotatingWallTorqueHistoryAssessment(
         sample_count=len(iterations),
-        window_size=window_size,
+        window_size=selected_window_size,
         first_iteration=iterations[-window_size],
         last_iteration=iterations[-1],
         mean_torque_nm=mean_torque,
