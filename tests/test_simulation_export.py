@@ -3,7 +3,11 @@ import json
 
 import pytest
 
-from bearing_toolkit.cfd import load_rotating_wall_torque_csv, validate_rotating_wall_torque_csv
+from bearing_toolkit.cfd import (
+    RotatingWallFluentEvidenceManifest,
+    load_rotating_wall_torque_csv,
+    validate_rotating_wall_torque_csv,
+)
 from bearing_toolkit.simulation.export import export_simulation_report
 from bearing_toolkit.simulation.laminar_pipe import LaminarPipeCFDResult
 
@@ -112,3 +116,28 @@ def test_exports_rotating_wall_torque_validation_to_csv(tmp_path) -> None:
     assert row["report_type"] == "RotatingWallTorqueCsvValidationReport"
     assert row["data.passed"] == "True"
     assert json.loads(row["data.history_assessment.mean_torque_nm"]) == pytest.approx(0.1005)
+
+
+
+def test_exports_fluent_evidence_manifest_to_json(tmp_path) -> None:
+    manifest = RotatingWallFluentEvidenceManifest(
+        fluent_version="2026 R1",
+        pyfluent_version="0.45.1",
+        case_file="case/rotor.cas.h5",
+        mesh_file="mesh/rotor.msh.h5",
+        rotor_wall_zone="rotor-wall",
+        housing_wall_zone="housing-wall",
+        torque_monitor_csv="reports/torque.csv",
+        angular_velocity_rad_s=120.0,
+        rotation_axis_origin_m=(0.0, 0.0, 0.0),
+        rotation_axis_direction=(0.0, 0.0, 1.0),
+        analytical_torque_nm=0.12,
+    )
+    destination = tmp_path / "fluent-evidence.json"
+
+    export_simulation_report(manifest, destination)
+    payload = json.loads(destination.read_text(encoding="utf-8"))
+
+    assert payload["report_type"] == "RotatingWallFluentEvidenceManifest"
+    assert payload["data"]["live_solver_run_completed"] is False
+    assert payload["data"]["fluent_version"] == "2026 R1"
