@@ -1,5 +1,6 @@
 """Computational fluid dynamics workflows and preliminary flow models."""
 
+from bearing_toolkit.cfd.fluent_evidence import RotatingWallFluentEvidenceManifest
 from bearing_toolkit.cfd.benchmark import (
     LaminarPipeBenchmark,
     LaminarPipeBenchmarkPoint,
@@ -72,6 +73,7 @@ __all__ = [
     "LubricantTemperatureModel",
     "LubricantThermalTimePoint",
     "LubricantTransientThermalResult",
+    "RotatingWallFluentEvidenceManifest",
     "RotatingWallCaseConfig",
     "RotatingWallPreparation",
     "RotatingWallSensitivityPoint",
