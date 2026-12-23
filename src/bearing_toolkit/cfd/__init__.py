@@ -11,7 +11,7 @@ from bearing_toolkit.cfd.evidence_integrity import (
     fingerprint_evidence_file,
     verify_evidence_file,
 )
-from bearing_toolkit.cfd.fluent_evidence import RotatingWallFluentEvidenceManifest
+from bearing_toolkit.cfd.fluent_evidence import RotatingWallFluentEvidenceManifest\nfrom bearing_toolkit.cfd.fluent_preflight import (\n    FluentEnvironmentPreflight,\n    diagnose_fluent_environment,\n)
 from bearing_toolkit.cfd.lubrication import (
     FlowPassage,
     InternalFlowResult,
@@ -72,7 +72,7 @@ __all__ = [
     "CircularPipeMeshResult",
     "EvidenceFileFingerprint",
     "EvidenceFileVerification",
-    "FlowPassage",
+    "FluentEnvironmentPreflight",\n    "FlowPassage",
     "InternalFlowResult",
     "LaminarPipeBenchmark",
     "LaminarPipeBenchmarkPoint",
@@ -96,7 +96,7 @@ __all__ = [
     "calculate_laminar_pressure_drop",
     "calculate_thermo_hydraulic_pipe_state",
     "compare_rotating_wall_torque",
-    "fingerprint_evidence_file",
+    "diagnose_fluent_environment",\n    "fingerprint_evidence_file",
     "generate_circular_pipe_mesh",
     "generate_circular_pipe_neutral_mesh",
     "load_rotating_wall_torque_csv",
