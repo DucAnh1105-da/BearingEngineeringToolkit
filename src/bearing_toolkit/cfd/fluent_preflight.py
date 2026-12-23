@@ -1,12 +1,12 @@
 """Ansys-independent diagnostics for an installed Fluent environment."""
 
+import platform
+import shutil
+import sys
 from dataclasses import asdict, dataclass
 from importlib.metadata import PackageNotFoundError, version
 from os import environ
 from pathlib import Path
-import platform
-import shutil
-import sys
 
 
 @dataclass(frozen=True, slots=True)
