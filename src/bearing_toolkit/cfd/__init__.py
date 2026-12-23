@@ -41,13 +41,13 @@ from bearing_toolkit.cfd.torque_history import (
     RotatingWallTorqueHistoryAssessment,
     assess_rotating_wall_torque_history,
 )
-from bearing_toolkit.cfd.torque_workflow import (
-    RotatingWallTorqueCsvValidationReport,
-    validate_rotating_wall_torque_csv,
-)
 from bearing_toolkit.cfd.torque_validation import (
     RotatingWallTorqueComparison,
     compare_rotating_wall_torque,
+)
+from bearing_toolkit.cfd.torque_workflow import (
+    RotatingWallTorqueCsvValidationReport,
+    validate_rotating_wall_torque_csv,
 )
 from bearing_toolkit.cfd.transient_thermal import (
     LubricantThermalTimePoint,
