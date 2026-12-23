@@ -61,6 +61,8 @@ def load_rotating_wall_torque_csv(
             headers = reader.fieldnames
             if not headers:
                 raise ValueError("CSV file must contain a header row")
+            if len(headers) != len(set(headers)):
+                raise ValueError("CSV header names must be unique")
             if iteration_column not in headers or torque_column not in headers:
                 raise ValueError(
                     f"CSV must contain columns {iteration_column!r} and {torque_column!r}"
@@ -69,8 +71,13 @@ def load_rotating_wall_torque_csv(
             iterations: list[int] = []
             torques: list[float] = []
             for row_number, row in enumerate(reader, start=2):
-                if row is None or all(value is None or not value.strip() for value in row.values()):
+                if row is None or all(
+                    value is None or (isinstance(value, str) and not value.strip())
+                    for value in row.values()
+                ):
                     continue
+                if None in row:
+                    raise ValueError(f"unexpected extra fields on CSV row {row_number}")
                 iteration_text = row.get(iteration_column)
                 torque_text = row.get(torque_column)
                 if iteration_text is None or torque_text is None:
