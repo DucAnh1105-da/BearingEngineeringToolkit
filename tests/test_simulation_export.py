@@ -111,4 +111,4 @@ def test_exports_rotating_wall_torque_validation_to_csv(tmp_path) -> None:
         row = next(csv.DictReader(stream))
     assert row["report_type"] == "RotatingWallTorqueCsvValidationReport"
     assert row["data.passed"] == "True"
-    assert json.loads(row["data.history_assessment.mean_torque_nm"]) == 0.1005
+    assert json.loads(row["data.history_assessment.mean_torque_nm"]) == pytest.approx(0.1005)
