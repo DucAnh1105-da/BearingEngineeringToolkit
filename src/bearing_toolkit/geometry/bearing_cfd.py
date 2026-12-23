@@ -176,6 +176,12 @@ class BoundaryZoneRegistry:
             raise ValueError("missing required zone roles: " + ", ".join(sorted(missing)))
         if sum(zone.role == "fluid_volume" for zone in self.zones) != 1:
             raise ValueError("exactly one fluid_volume zone is required")
+        for role in required - {"fluid_volume"}:
+            if sum(zone.role == role for zone in self.zones) != 1:
+                raise ValueError(f"exactly one {role!r} zone is required")
+        for role in ("cage_wall", "inlet", "outlet"):
+            if sum(zone.role == role for zone in self.zones) > 1:
+                raise ValueError(f"at most one {role!r} zone is supported")
 
     def by_role(self, role: str) -> tuple[BoundaryZone, ...]:
         """Return all registered zones assigned to one semantic role."""

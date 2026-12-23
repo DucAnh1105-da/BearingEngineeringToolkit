@@ -109,6 +109,52 @@ def test_zone_registry_rejects_duplicate_names() -> None:
         BoundaryZoneRegistry(zones)
 
 
+@pytest.mark.parametrize(
+    "duplicate_role",
+    ["inner_ring_wall", "outer_ring_wall", "rolling_element_wall", "inlet", "outlet"],
+)
+def test_zone_registry_rejects_duplicate_roles(duplicate_role: str) -> None:
+    base_zones = (
+        BoundaryZone("oil", "fluid_volume", "not_applicable"),
+        BoundaryZone("inner-a", "inner_ring_wall", "stationary"),
+        BoundaryZone("outer", "outer_ring_wall", "stationary"),
+        BoundaryZone("rolling", "rolling_element_wall", "unresolved"),
+    )
+    duplicate_zones = tuple(
+        BoundaryZone(f"extra-{index}", duplicate_role, "stationary")
+        for index in range(2 if duplicate_role in {"inlet", "outlet"} else 1)
+    )
+
+    with pytest.raises(ValueError, match="exactly one|at most one"):
+        BoundaryZoneRegistry((*base_zones, *duplicate_zones))
+
+
+def test_boundary_zone_rejects_unsupported_role() -> None:
+    with pytest.raises(ValueError, match="unsupported boundary-zone role"):
+        BoundaryZone("mystery", "unknown-role", "stationary")
+
+
+@pytest.mark.parametrize(
+    "geometry",
+    [
+        ("bad-inner", -0.001, 0.010, 0.0, 0.010),
+        ("bad-radial", 0.010, 0.010, 0.0, 0.010),
+        ("bad-axial", 0.001, 0.010, 0.010, 0.010),
+        ("nan-bound", 0.001, float("nan"), 0.0, 0.010),
+    ],
+)
+def test_cylindrical_geometry_rejects_invalid_dimensions(geometry) -> None:
+    name, inner_radius, outer_radius, axial_start, axial_end = geometry
+    with pytest.raises(ValueError):
+        CylindricalComponentGeometry(
+            name,
+            inner_radius,
+            outer_radius,
+            axial_start,
+            axial_end,
+        )
+
+
 def test_zone_registry_requires_essential_boundary_roles() -> None:
     zones = (
         BoundaryZone("oil", "fluid_volume", "not_applicable"),
@@ -134,5 +180,26 @@ def test_rejects_lubricant_domain_that_does_not_match_rings(
             rolling_elements=layout.rolling_elements,
             cage=None,
             lubricant_domain=domain,
+            boundary_zones=layout.boundary_zones,
+        )
+
+
+def test_rejects_rolling_element_extending_past_axial_bounds(
+    bearing: BearingGeometry,
+) -> None:
+    layout = build_bearing_cfd_layout(bearing)
+    shifted_ball = replace(
+        layout.rolling_elements[0],
+        center_m=(layout.rolling_elements[0].center_m[0], 0.0, 0.001),
+    )
+
+    with pytest.raises(ValueError, match="axial ring bounds"):
+        BearingCfdLayout(
+            designation=layout.designation,
+            inner_ring=layout.inner_ring,
+            outer_ring=layout.outer_ring,
+            rolling_elements=(shifted_ball, *layout.rolling_elements[1:]),
+            cage=None,
+            lubricant_domain=layout.lubricant_domain,
             boundary_zones=layout.boundary_zones,
         )

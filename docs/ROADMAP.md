@@ -27,7 +27,7 @@ licensed environment.
 | M6 | Rotating-wall torque analytical validation pipeline | Complete (initial scope) |
 | M7 | Live Fluent validation and evidence integrity | In progress (M7.1–M7.2 software complete; M7.3–M7.4 require live Fluent evidence) |
 | M8 | Mesh/time-step independence and numerical verification | In progress (quality summaries implemented; rotating-wall mesh-family evidence remains outstanding) |
-| M9 | Bearing-specific CFD physics and geometry | In progress (annular rolling-element mesh generation implemented; mesh quality and solver validation evidence remain outstanding) |
+| M9 | Bearing-specific CFD physics and geometry | In progress (N0 mesh generation, reopen, topology, physical-group, and positive-quality checks passed locally on Gmsh 4.13.0/4.13.1/5.0.0; CI matrix is configured but not yet run for these changes; Fluent import, bearing mesh-independence, and solver validation remain outstanding) |
 | M10 | Coupled bearing thermal, lubrication, and structural workflows | In progress (analytical orchestration and balance checks implemented; structural feedback and live CFD coupling remain outstanding) |
 | M11 | Product-quality interface, examples, packaging, and release | In progress (CLI, configuration, compatibility notes, changelog, and checklist implemented; release validation remains outstanding) |
 
