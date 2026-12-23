@@ -111,7 +111,7 @@ def assess_rotating_wall_torque_history(
     return RotatingWallTorqueHistoryAssessment(
         sample_count=len(iterations),
         window_size=selected_window_size,
-        first_iteration=iterations[-window_size],
+        first_iteration=iterations[-selected_window_size],
         last_iteration=iterations[-1],
         mean_torque_nm=mean_torque,
         minimum_torque_nm=minimum,
