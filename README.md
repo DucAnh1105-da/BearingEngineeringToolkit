@@ -172,7 +172,7 @@ Combine the monitor stability check with an analytical torque comparison:
 
 Overall acceptance requires both checks to pass. Configure the monitor window and comparison tolerances explicitly when needed. Add `--output reports/torque-validation.json` to save a versioned JSON report, or use a `.csv` extension for a flattened CSV report. This remains an analytical screening workflow, not live Fluent validation. See `docs/methodology/rotating_wall_torque_validation_workflow.md`.
 
-## Record Fluent validation evidence
+## Check the Fluent installation without launching a solver\n\nRun a non-invasive prerequisite check and save a JSON report:\n\n    python examples/cfd/preflight_fluent_environment.py --output reports/fluent-preflight.json\n\nThe check reports Python and PyFluent versions, the Fluent executable, and the presence of common license environment-variable names. It never prints license values, launches Fluent, or acquires a license. A positive result is not proof that a license server or solver is operational. See `docs/methodology/fluent_environment_preflight.md`.\n\n## Record Fluent validation evidence
 
 Create and export a structured metadata manifest for a rotating-wall Fluent run using `RotatingWallFluentEvidenceManifest` and `export_simulation_report()`. A metadata-only manifest defaults to `live_solver_run_completed=False`. The manifest records declarations; it does not verify file contents or prove a live Fluent run. See `docs/methodology/rotating_wall_fluent_evidence.md`.
 
