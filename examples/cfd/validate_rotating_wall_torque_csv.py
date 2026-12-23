@@ -3,6 +3,8 @@
 import argparse
 import json
 
+from bearing_toolkit.simulation.export import export_simulation_report
+
 from bearing_toolkit.cfd import (
     load_rotating_wall_torque_csv,
     validate_rotating_wall_torque_csv,
@@ -19,6 +21,7 @@ def main() -> None:
     parser.add_argument("--max-range-percent", type=float, default=2.0)
     parser.add_argument("--relative-error-limit-percent", type=float, default=5.0)
     parser.add_argument("--absolute-error-limit-nm", type=float, default=1.0e-12)
+    parser.add_argument("--output", help="Optional .json or .csv report destination")
     args = parser.parse_args()
 
     history = load_rotating_wall_torque_csv(
@@ -35,6 +38,9 @@ def main() -> None:
         absolute_error_limit_nm=args.absolute_error_limit_nm,
     )
     print(json.dumps(report.to_dict(), indent=2))
+    if args.output:
+        destination = export_simulation_report(report, args.output)
+        print(f"Report saved to: {destination}")
     print("ACCEPTED" if report.passed else "NOT ACCEPTED")
 
 
