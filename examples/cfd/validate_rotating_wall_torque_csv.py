@@ -3,12 +3,11 @@
 import argparse
 import json
 
-from bearing_toolkit.simulation.export import export_simulation_report
-
 from bearing_toolkit.cfd import (
     load_rotating_wall_torque_csv,
     validate_rotating_wall_torque_csv,
 )
+from bearing_toolkit.simulation.export import export_simulation_report
 
 
 def main() -> None:
