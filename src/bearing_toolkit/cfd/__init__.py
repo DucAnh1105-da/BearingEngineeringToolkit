@@ -5,8 +5,7 @@ from bearing_toolkit.cfd.benchmark import (
     LaminarPipeBenchmarkPoint,
     run_laminar_pipe_parametric_study,
 )
-from bearing_toolkit.cfd.fluent_evidence import RotatingWallFluentEvidenceManifest
-from bearing_toolkit.cfd.lubrication import (
+from bearing_toolkit.cfd.evidence_integrity import (\n    EvidenceFileFingerprint,\n    EvidenceFileVerification,\n    fingerprint_evidence_file,\n    verify_evidence_file,\n)\nfrom bearing_toolkit.cfd.fluent_evidence import RotatingWallFluentEvidenceManifest\nfrom bearing_toolkit.cfd.lubrication import (
     FlowPassage,
     InternalFlowResult,
     LubricantProperties,
@@ -64,8 +63,7 @@ __all__ = [
     "CircularOilFeedPassage",
     "CircularPipeMeshConfig",
     "CircularPipeMeshResult",
-    "FlowPassage",
-    "InternalFlowResult",
+    "EvidenceFileFingerprint",\n    "EvidenceFileVerification",\n    "FlowPassage",\n    "InternalFlowResult",
     "LaminarPipeBenchmark",
     "LaminarPipeBenchmarkPoint",
     "LaminarPressureDropResult",
@@ -83,8 +81,7 @@ __all__ = [
     "RotatingWallTorqueHistoryAssessment",
     "TemperatureDependentLubricantState",
     "ThermoHydraulicPipeResult",
-    "calculate_internal_flow",
-    "calculate_laminar_pressure_drop",
+    "fingerprint_evidence_file",\n    "verify_evidence_file",\n    "calculate_internal_flow",\n    "calculate_laminar_pressure_drop",
     "calculate_thermo_hydraulic_pipe_state",
     "assess_rotating_wall_torque_history",
     "compare_rotating_wall_torque",
