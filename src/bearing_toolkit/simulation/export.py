@@ -14,6 +14,7 @@ from bearing_toolkit.simulation.laminar_pipe import LaminarPipeCFDResult
 from bearing_toolkit.simulation.laminar_pipe_validation import LaminarPipeAcceptanceReport
 
 _SUPPORTED_REPORTS = (
+    RotatingWallTorqueCsvValidationReport,
     LaminarPipeCFDResult,
     LaminarPipeAcceptanceReport,
     FluentSolverConvergenceAssessment,
