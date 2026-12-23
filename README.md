@@ -156,6 +156,14 @@ Export a rotor-wall torque monitor from Fluent as a CSV with `iteration` and `to
 
 For custom headers, use `--iteration-column` and `--torque-column`. Torque values must be signed N m and iterations strictly increasing. The tool assesses the final history window; it does not launch Fluent or validate the physical model. See `docs/methodology/rotating_wall_torque_csv.md`.
 
+## Validate torque against the analytical Couette estimate
+
+Combine the monitor stability check with an analytical torque comparison:
+
+    python examples/cfd/validate_rotating_wall_torque_csv.py reports/rotor_torque.csv --analytical-torque-nm 0.121
+
+Overall acceptance requires both checks to pass. Configure the monitor window and comparison tolerances explicitly when needed. This remains an analytical screening workflow, not live Fluent validation. See `docs/methodology/rotating_wall_torque_validation_workflow.md`.
+
 ## Engineering limitations
 
 The current models are preliminary and intentionally bounded. They do not constitute a complete bearing design, elastohydrodynamic lubrication (EHL) solver, multiphase oil-air model, or validated rotating-bearing CFD workflow. Refer to the theory and methodology notes for each model's assumptions and exclusions.
@@ -195,7 +203,8 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.41 — Ansys-independent rotating-wall torque comparison and tolerance assessment
 - [x] V0.42 — Final-window rotating-wall torque monitor stability assessment
 - [x] V0.43 — CSV import and validation for Fluent rotating-wall torque monitor histories
-- [ ] V0.44 — Live rotating-wall Fluent validation on an installed Ansys release
+- [x] V0.44 — Integrated CSV torque-monitor stability and analytical Couette comparison workflow
+- [ ] V0.45 — Live rotating-wall Fluent validation on an installed Ansys release
 
 ## License
 
