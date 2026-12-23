@@ -49,6 +49,7 @@ def test_ignores_empty_rows(tmp_path) -> None:
         "iteration,torque_nm\n1.5,0.1\n2,0.2\n",
         "iteration,torque_nm\n1,nan\n2,0.2\n",
         "iteration,torque_nm\n1,0.1\n2,invalid\n",
+        "iteration,torque_nm\n1,0.1,extra\n2,0.2,extra\n",
     ],
 )
 def test_rejects_invalid_csv_content(tmp_path, contents) -> None:
@@ -77,3 +78,13 @@ def test_rejects_same_column_names(tmp_path) -> None:
 def test_missing_file_reports_path(tmp_path) -> None:
     with pytest.raises(OSError, match="could not read torque monitor CSV"):
         load_rotating_wall_torque_csv(tmp_path / "absent.csv")
+
+
+def test_rejects_duplicate_header_names(tmp_path) -> None:
+    path = tmp_path / "duplicate.csv"
+    path.write_text(
+        "iteration,torque_nm,torque_nm\n1,0.1,0.2\n2,0.2,0.3\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="header names must be unique"):
+        load_rotating_wall_torque_csv(path)
