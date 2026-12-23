@@ -148,6 +148,14 @@ A Fluent-native CFF file (`.msh.h5`) is also accepted. A Gmsh `.msh` file is not
 
 Use `export_simulation_report()` to export pipe results, acceptance assessments, and convergence assessments as versioned JSON or flattened CSV. The test suite uses analytical identities, limiting cases, input-validation checks, and a live Gmsh neutral-export integration test. Ansys Fluent still requires separate environment-level validation; passing CI does not imply that a live Fluent solver run has been completed.
 
+## Assess a rotating-wall torque monitor CSV
+
+Export a rotor-wall torque monitor from Fluent as a CSV with `iteration` and `torque_nm` columns, then run:
+
+    python examples/cfd/assess_rotating_wall_torque_csv.py reports/rotor_torque.csv
+
+For custom headers, use `--iteration-column` and `--torque-column`. Torque values must be signed N m and iterations strictly increasing. The tool assesses the final history window; it does not launch Fluent or validate the physical model. See `docs/methodology/rotating_wall_torque_csv.md`.
+
 ## Engineering limitations
 
 The current models are preliminary and intentionally bounded. They do not constitute a complete bearing design, elastohydrodynamic lubrication (EHL) solver, multiphase oil-air model, or validated rotating-bearing CFD workflow. Refer to the theory and methodology notes for each model's assumptions and exclusions.
@@ -185,7 +193,9 @@ The current models are preliminary and intentionally bounded. They do not consti
 - [x] V0.39 — Ansys-independent rotating-wall viscous torque estimate and torque/power consistency checks
 - [x] V0.40 — Rotating-wall sensitivity study across clearance, speed, and lubricant temperature
 - [x] V0.41 — Ansys-independent rotating-wall torque comparison and tolerance assessment
-- [ ] V0.42 — Live rotating-wall Fluent validation on an installed Ansys release
+- [x] V0.42 — Final-window rotating-wall torque monitor stability assessment
+- [x] V0.43 — CSV import and validation for Fluent rotating-wall torque monitor histories
+- [ ] V0.44 — Live rotating-wall Fluent validation on an installed Ansys release
 
 ## License
 
