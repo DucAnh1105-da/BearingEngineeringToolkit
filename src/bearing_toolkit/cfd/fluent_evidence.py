@@ -51,7 +51,11 @@ class RotatingWallFluentEvidenceManifest:
             ("angular_velocity_rad_s", self.angular_velocity_rad_s),
             ("analytical_torque_nm", self.analytical_torque_nm),
         ):
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value):
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not isfinite(value)
+            ):
                 raise ValueError(f"{name} must be a finite number")
         if self.analytical_torque_nm < 0.0:
             raise ValueError("analytical_torque_nm must be non-negative")
