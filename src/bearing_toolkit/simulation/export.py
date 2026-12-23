@@ -8,6 +8,7 @@ from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from typing import Any
 
+from bearing_toolkit.cfd.torque_workflow import RotatingWallTorqueCsvValidationReport
 from bearing_toolkit.simulation.fluent_convergence import FluentSolverConvergenceAssessment
 from bearing_toolkit.simulation.laminar_pipe import LaminarPipeCFDResult
 from bearing_toolkit.simulation.laminar_pipe_validation import LaminarPipeAcceptanceReport
@@ -74,7 +75,8 @@ def export_simulation_report(report: Any, output_path: str | Path) -> Path:
         with os.fdopen(descriptor, "w", encoding="utf-8", newline="") as stream:
             if suffix == ".json":
                 json.dump(payload, stream, indent=2, sort_keys=True, allow_nan=False)
-                stream.write("\n")
+                stream.write("
+")
             else:
                 flattened = {
                     "schema_version": payload["schema_version"],
