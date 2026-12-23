@@ -1,5 +1,7 @@
 import math
+
 import pytest
+
 from bearing_toolkit.cfd import compare_rotating_wall_torque
 
 
