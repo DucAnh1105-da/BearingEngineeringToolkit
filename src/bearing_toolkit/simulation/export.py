@@ -17,6 +17,8 @@ from bearing_toolkit.cfd.torque_workflow import RotatingWallTorqueCsvValidationR
 from bearing_toolkit.simulation.fluent_convergence import FluentSolverConvergenceAssessment
 from bearing_toolkit.simulation.laminar_pipe import LaminarPipeCFDResult
 from bearing_toolkit.simulation.laminar_pipe_validation import LaminarPipeAcceptanceReport
+from bearing_toolkit.simulation.mesh_independence import MeshIndependenceReport
+from bearing_toolkit.simulation.mesh_quality import MeshQualityReport
 
 _SUPPORTED_REPORTS = (
     EvidenceFileFingerprint,
@@ -26,6 +28,8 @@ _SUPPORTED_REPORTS = (
     LaminarPipeCFDResult,
     LaminarPipeAcceptanceReport,
     FluentSolverConvergenceAssessment,
+    MeshIndependenceReport,
+    MeshQualityReport,
 )
 
 

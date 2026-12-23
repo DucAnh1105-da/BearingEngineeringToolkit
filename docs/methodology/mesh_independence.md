@@ -19,7 +19,29 @@ For a fixed three-dimensional domain, the characteristic mesh size is approximat
 
 The apparent order is estimated from the ratio of successive solution differences. Richardson extrapolation estimates the zero-grid-spacing value. The fine-grid GCI is reported as a percentage using a configurable safety factor (default 1.25).
 
-The implementation requires monotonic convergence and rejects oscillatory sequences, invalid values, and materially inconsistent refinement ratios. It does not silently produce a GCI for an unsuitable three-grid sequence.
+The implementation requires monotonic convergence and rejects oscillatory sequences, invalid values, and materially inconsistent refinement ratios. It does not silently produce a GCI for an unsuitable three-grid sequence. If characteristic cell sizes are supplied for all three meshes, those sizes determine refinement ratios; otherwise the three-dimensional cell-count estimate is used. The report flags whether the asymptotic-range indicator is within its configured tolerance of one.
+
+## Mesh quality summaries
+
+`assess_mesh_quality()` provides an Ansys-independent summary for per-cell skewness,
+orthogonal quality, and aspect ratio samples. It reports the cell count and the
+minimum, arithmetic mean, and maximum for each metric. Optional wall-adjacent-cell
+`wall_y_plus` samples summarize near-wall resolution and may contain fewer values than
+the volume-cell metrics. Values must be finite and within each metric's documented
+range. The function summarizes
+data supplied by the caller; it does not extract mesh values from Fluent.
+
+```python
+from bearing_toolkit.simulation import assess_mesh_quality
+
+quality = assess_mesh_quality(
+    skewness=skewness_by_cell,
+    orthogonal_quality=orthogonal_quality_by_cell,
+    aspect_ratio=aspect_ratio_by_cell,
+    wall_y_plus=wall_y_plus_by_cell,
+)
+print(quality.cell_count, quality.skewness.maximum, quality.wall_y_plus)
+```
 
 ## API
 
@@ -38,6 +60,7 @@ report = assess_mesh_independence(points)
 print(report.apparent_order)
 print(report.richardson_extrapolated_pressure_drop_pa)
 print(report.fine_grid_gci_percent)
+print(report.asymptotic_range_satisfied)
 ```
 
 ## Interpretation and limitations

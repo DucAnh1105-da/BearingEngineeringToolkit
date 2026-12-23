@@ -10,6 +10,11 @@ from bearing_toolkit.cfd import (
 )
 from bearing_toolkit.simulation.export import export_simulation_report
 from bearing_toolkit.simulation.laminar_pipe import LaminarPipeCFDResult
+from bearing_toolkit.simulation.mesh_independence import (
+    MeshStudyPoint,
+    assess_mesh_independence,
+)
+from bearing_toolkit.simulation.mesh_quality import assess_mesh_quality
 
 
 @pytest.fixture
@@ -141,3 +146,31 @@ def test_exports_fluent_evidence_manifest_to_json(tmp_path) -> None:
     assert payload["report_type"] == "RotatingWallFluentEvidenceManifest"
     assert payload["data"]["live_solver_run_completed"] is False
     assert payload["data"]["fluent_version"] == "2026 R1"
+
+
+def test_exports_mesh_quality_and_gci_reports(tmp_path) -> None:
+    quality = assess_mesh_quality(
+        skewness=(0.1, 0.4, 0.7),
+        orthogonal_quality=(0.9, 0.7, 0.5),
+        aspect_ratio=(1.0, 2.0, 6.0),
+    )
+    quality_path = tmp_path / "mesh-quality.csv"
+    export_simulation_report(quality, quality_path)
+    with quality_path.open(encoding="utf-8", newline="") as stream:
+        quality_row = next(csv.DictReader(stream))
+    assert quality_row["report_type"] == "MeshQualityReport"
+    assert quality_row["data.cell_count"] == "3"
+    assert quality_row["data.skewness.maximum"] == "0.7"
+
+    gci = assess_mesh_independence(
+        (
+            MeshStudyPoint("coarse", 1000, 110.0),
+            MeshStudyPoint("medium", 8000, 102.5),
+            MeshStudyPoint("fine", 64000, 100.625),
+        )
+    )
+    gci_path = tmp_path / "gci.json"
+    export_simulation_report(gci, gci_path)
+    gci_payload = json.loads(gci_path.read_text(encoding="utf-8"))
+    assert gci_payload["report_type"] == "MeshIndependenceReport"
+    assert gci_payload["data"]["fine_grid_gci_percent"] > 0.0

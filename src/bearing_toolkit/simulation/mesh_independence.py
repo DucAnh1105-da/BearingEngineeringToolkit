@@ -11,6 +11,7 @@ class MeshStudyPoint:
     mesh_name: str
     cell_count: int
     pressure_drop_pa: float
+    characteristic_cell_size_m: float | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.mesh_name, str) or not self.mesh_name.strip():
@@ -28,6 +29,13 @@ class MeshStudyPoint:
             or self.pressure_drop_pa <= 0.0
         ):
             raise ValueError("pressure_drop_pa must be finite and positive")
+        if self.characteristic_cell_size_m is not None and (
+            isinstance(self.characteristic_cell_size_m, bool)
+            or not isinstance(self.characteristic_cell_size_m, (int, float))
+            or not isfinite(self.characteristic_cell_size_m)
+            or self.characteristic_cell_size_m <= 0.0
+        ):
+            raise ValueError("characteristic_cell_size_m must be finite and positive")
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,6 +54,7 @@ class MeshIndependenceReport:
     fine_to_medium_pressure_change_percent: float
     asymptotic_range_indicator: float
     refinement_ratio_tolerance: float
+    asymptotic_range_satisfied: bool
 
 
 def assess_mesh_independence(
@@ -53,6 +62,7 @@ def assess_mesh_independence(
     *,
     safety_factor: float = 1.25,
     refinement_ratio_tolerance: float = 0.10,
+    asymptotic_range_tolerance: float = 0.10,
 ) -> MeshIndependenceReport:
     """Calculate apparent order, Richardson extrapolation, and three-grid GCI.
 
@@ -70,6 +80,7 @@ def assess_mesh_independence(
     for name, value in (
         ("safety_factor", safety_factor),
         ("refinement_ratio_tolerance", refinement_ratio_tolerance),
+        ("asymptotic_range_tolerance", asymptotic_range_tolerance),
     ):
         if (
             isinstance(value, bool)
@@ -80,6 +91,8 @@ def assess_mesh_independence(
             raise ValueError(f"{name} must be finite and positive")
     if refinement_ratio_tolerance >= 1.0:
         raise ValueError("refinement_ratio_tolerance must be less than 1")
+    if asymptotic_range_tolerance >= 1.0:
+        raise ValueError("asymptotic_range_tolerance must be less than 1")
 
     coarse, medium, fine = sorted(points, key=lambda point: point.cell_count)
     if len({point.mesh_name for point in points}) != 3:
@@ -87,10 +100,27 @@ def assess_mesh_independence(
     if not coarse.cell_count < medium.cell_count < fine.cell_count:
         raise ValueError("cell counts must increase from coarse to fine")
 
-    # For a fixed 3D domain, characteristic element size h is proportional
-    # to N^(-1/3), where N is the number of cells.
-    ratio_cm = (medium.cell_count / coarse.cell_count) ** (1.0 / 3.0)
-    ratio_mf = (fine.cell_count / medium.cell_count) ** (1.0 / 3.0)
+    mesh_sizes = (
+        coarse.characteristic_cell_size_m,
+        medium.characteristic_cell_size_m,
+        fine.characteristic_cell_size_m,
+    )
+    if any(size is not None for size in mesh_sizes):
+        if any(size is None for size in mesh_sizes):
+            raise ValueError(
+                "characteristic_cell_size_m must be provided for all three meshes or none"
+            )
+        coarse_size, medium_size, fine_size = mesh_sizes
+        assert coarse_size is not None and medium_size is not None and fine_size is not None
+        if not coarse_size > medium_size > fine_size:
+            raise ValueError("characteristic mesh size must decrease from coarse to fine")
+        ratio_cm = coarse_size / medium_size
+        ratio_mf = medium_size / fine_size
+    else:
+        # For a fixed 3D domain, characteristic element size h is proportional
+        # to N^(-1/3), where N is the cell count.
+        ratio_cm = (medium.cell_count / coarse.cell_count) ** (1.0 / 3.0)
+        ratio_mf = (fine.cell_count / medium.cell_count) ** (1.0 / 3.0)
     ratio_mismatch = abs(ratio_cm - ratio_mf) / max(ratio_cm, ratio_mf)
     if ratio_mismatch > refinement_ratio_tolerance:
         raise ValueError(
@@ -142,6 +172,9 @@ def assess_mesh_independence(
         * 100.0
     )
     asymptotic_indicator = medium_gci / (fine_gci * ratio_mf**apparent_order)
+    asymptotic_range_satisfied = (
+        abs(asymptotic_indicator - 1.0) <= asymptotic_range_tolerance
+    )
     return MeshIndependenceReport(
         coarse=coarse,
         medium=medium,
@@ -155,4 +188,5 @@ def assess_mesh_independence(
         fine_to_medium_pressure_change_percent=fine_relative_difference * 100.0,
         asymptotic_range_indicator=asymptotic_indicator,
         refinement_ratio_tolerance=refinement_ratio_tolerance,
+        asymptotic_range_satisfied=asymptotic_range_satisfied,
     )

@@ -48,6 +48,11 @@ from bearing_toolkit.simulation.mesh_independence import (
     MeshStudyPoint,
     assess_mesh_independence,
 )
+from bearing_toolkit.simulation.mesh_quality import (
+    MeshMetricSummary,
+    MeshQualityReport,
+    assess_mesh_quality,
+)
 from bearing_toolkit.simulation.rotating_wall import (
     RotatingWallConfigurationResult,
     RotatingWallValidationCheck,
@@ -83,6 +88,9 @@ __all__ = [
     "MeshIndependenceReport",
     "MeshStudyPoint",
     "assess_mesh_independence",
+    "MeshMetricSummary",
+    "MeshQualityReport",
+    "assess_mesh_quality",
     "SolverConvergenceCriteria",
     "SolverConvergenceReport",
     "assess_solver_convergence",
