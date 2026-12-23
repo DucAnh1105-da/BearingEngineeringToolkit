@@ -8,12 +8,12 @@ from bearing_toolkit.cfd import (
 
 def _history(tmp_path, torques: str):
     path = tmp_path / "rotor.csv"
-    path.write_text(f"iteration,torque_nm\\n{torques}", encoding="utf-8")
+    path.write_text(f"iteration,torque_nm\n{torques}", encoding="utf-8")
     return load_rotating_wall_torque_csv(path)
 
 
 def test_integrated_validation_passes_when_stable_and_within_tolerance(tmp_path) -> None:
-    history = _history(tmp_path, "10,-0.100\\n20,-0.101\\n30,-0.1005\\n")
+    history = _history(tmp_path, "10,-0.100\n20,-0.101\n30,-0.1005\n")
     report = validate_rotating_wall_torque_csv(
         history, 0.1005, window_size=3,
         max_relative_range_percent=2.0,
@@ -26,7 +26,7 @@ def test_integrated_validation_passes_when_stable_and_within_tolerance(tmp_path)
 
 
 def test_integrated_validation_fails_if_monitor_is_unstable(tmp_path) -> None:
-    history = _history(tmp_path, "10,-0.1\\n20,-0.2\\n30,-0.1\\n")
+    history = _history(tmp_path, "10,-0.1\n20,-0.2\n30,-0.1\n")
     report = validate_rotating_wall_torque_csv(
         history, 0.1, window_size=3,
         max_relative_range_percent=2.0,
@@ -38,7 +38,7 @@ def test_integrated_validation_fails_if_monitor_is_unstable(tmp_path) -> None:
 
 
 def test_integrated_validation_fails_if_torque_error_is_too_large(tmp_path) -> None:
-    history = _history(tmp_path, "10,-0.2\\n20,-0.201\\n30,-0.2005\\n")
+    history = _history(tmp_path, "10,-0.2\n20,-0.201\n30,-0.2005\n")
     report = validate_rotating_wall_torque_csv(
         history, 0.1, window_size=3,
         max_relative_range_percent=2.0,
