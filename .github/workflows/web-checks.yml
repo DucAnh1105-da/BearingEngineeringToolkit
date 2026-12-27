@@ -23,6 +23,8 @@ jobs:
           assert 'id="page-dashboard"' in html
           assert 'id="page-bearing"' in html
           assert 'id="page-vibration"' in html
+          assert 'id="page-cfd"' in html
+          assert 'id="page-mesh"' in html
           assert 'name="bore"' in html and 'name="outside"' in html
           assert 'data-theme="dark"' in html
           assert 'data-theme=light' in css
@@ -35,6 +37,13 @@ jobs:
           assert 'vibration-order' in html
           assert 'envelope_analysis' in Path("src/bearing_toolkit/web_api.py").read_text(encoding="utf-8")
           assert 'welch_psd' in Path("src/bearing_toolkit/web_api.py").read_text(encoding="utf-8")
+          assert '/api/v1/mesh/inspect' in js
+          assert '/api/v1/mesh/refinement-plan' in js
+          assert '/api/v1/cfd/case/validate' in js
+          assert '/api/v1/cfd/results/analyze' in js
+          assert 'meshio>=5.3.5' in Path("pyproject.toml").read_text(encoding="utf-8")
+          assert 'mesh-quality-stats' in html and 'mesh-canvas' in html
+          assert 'cfd-pipe-form' in html and 'cfd-gap-form' in html
           print("Frontend structure checks passed")
           PY
       - uses: actions/setup-python@v5
