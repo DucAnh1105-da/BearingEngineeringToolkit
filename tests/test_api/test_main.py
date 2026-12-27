@@ -168,3 +168,17 @@ def test_mesh_generation_rejects_unsupported_export_format() -> None:
             target_size_m=0.01,
             mesh_format="stl",
         )
+
+
+def test_mesh_generation_rejects_excessive_element_budget() -> None:
+    from pydantic import ValidationError
+
+    from bearing_toolkit.web_api import MeshGenerationRequest
+
+    with pytest.raises(ValidationError, match="too fine"):
+        MeshGenerationRequest(
+            diameter_m=2.0,
+            length_m=20.0,
+            target_size_m=0.0001,
+            mesh_format="msh",
+        )
