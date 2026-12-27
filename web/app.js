@@ -709,7 +709,7 @@
       link.href = url;
       link.download = "circular-pipe." + payload.mesh_format;
       document.body.appendChild(link); link.click(); link.remove();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       const nodes = response.headers.get("X-Mesh-Node-Count");
       const elements = response.headers.get("X-Mesh-Volume-Element-Count");
       message.textContent = "Mesh generated and downloaded · " + numberText(nodes,0) + " nodes · " + numberText(elements,0) + " volume elements. Inspect the downloaded file above to review quality and physical groups.";
@@ -719,7 +719,7 @@
     } finally { button.disabled = false; }
   });
 
-    document.getElementById("mesh-refinement-form").addEventListener("submit", async event => {
+  document.getElementById("mesh-refinement-form").addEventListener("submit", async event => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const payload = {};
