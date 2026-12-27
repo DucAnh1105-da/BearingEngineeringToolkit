@@ -31,6 +31,9 @@ class BearingFrequencyRequest(BaseModel):
 class VibrationAnalysisRequest(BaseModel):
     sampling_rate_hz: float = Field(gt=0, le=2_000_000)
     samples: list[float] = Field(min_length=16, max_length=65_536)
+    shaft_speed_rpm: float | None = Field(default=None, gt=0, le=1_000_000)
+    envelope_low_hz: float = Field(default=500.0, ge=0)
+    envelope_high_hz: float = Field(default=10_000.0, gt=0)
 
 
 app = FastAPI(
@@ -156,6 +159,122 @@ def analyze_vibration(payload: VibrationAnalysisRequest) -> dict[str, Any]:
         for index in candidates[:8]
     ]
 
+    # Welch-style averaged PSD reduces the variance of a single-record periodogram.
+    segment_length = min(2048, 2 ** int(np.floor(np.log2(sample_count))))
+    segment_length = max(16, segment_length)
+    segment_step = max(1, segment_length // 2)
+    psd_window = np.hanning(segment_length)
+    psd_scale = payload.sampling_rate_hz * float(np.sum(psd_window**2))
+    psd_segments = []
+    for start in range(0, sample_count - segment_length + 1, segment_step):
+        segment = centered[start : start + segment_length]
+        transformed = np.fft.rfft(segment * psd_window)
+        density = np.abs(transformed) ** 2 / psd_scale
+        if segment_length % 2 == 0:
+            density[1:-1] *= 2.0
+        else:
+            density[1:] *= 2.0
+        psd_segments.append(density)
+    psd = np.mean(psd_segments, axis=0)
+    psd_frequency = np.fft.rfftfreq(segment_length, d=1.0 / payload.sampling_rate_hz)
+
+    positive_amplitudes = amplitudes[1:]
+    positive_frequencies = frequencies[1:]
+    amplitude_sum = float(np.sum(positive_amplitudes))
+    spectral_centroid = (
+        float(np.sum(positive_frequencies * positive_amplitudes) / amplitude_sum)
+        if amplitude_sum > 0
+        else 0.0
+    )
+    power_sum = float(np.sum(positive_amplitudes**2))
+    spectral_rms_frequency = (
+        float(np.sqrt(np.sum((positive_frequencies**2) * positive_amplitudes**2) / power_sum))
+        if power_sum > 0
+        else 0.0
+    )
+    normalized_power = positive_amplitudes**2
+    spectral_flatness = (
+        float(np.exp(np.mean(np.log(np.maximum(normalized_power, 1e-30)))) / np.mean(normalized_power))
+        if np.any(normalized_power > 0)
+        else 0.0
+    )
+
+    nyquist = payload.sampling_rate_hz / 2.0
+    band_edges = [(10.0, 100.0), (100.0, 500.0), (500.0, 1_000.0), (1_000.0, 5_000.0), (5_000.0, 10_000.0)]
+    band_rms = []
+    for lower, upper in band_edges:
+        effective_upper = min(upper, nyquist)
+        if lower >= effective_upper:
+            continue
+        mask = (frequencies >= lower) & (frequencies < effective_upper)
+        band_rms.append({
+            "band_hz": [lower, effective_upper],
+            "rms": float(np.sqrt(np.sum(amplitudes[mask] ** 2) / 2.0)),
+        })
+
+    envelope_low = payload.envelope_low_hz
+    envelope_high = min(payload.envelope_high_hz, nyquist)
+    envelope_result: dict[str, Any] = {
+        "available": False,
+        "band_hz": [envelope_low, envelope_high],
+        "spectrum": [],
+        "dominant_peaks": [],
+        "note": "Envelope analysis requires a valid carrier band below Nyquist.",
+    }
+    if 0.0 <= envelope_low < envelope_high <= nyquist and envelope_high > 0:
+        full_spectrum = np.fft.rfft(centered)
+        carrier_mask = (
+            (np.fft.rfftfreq(sample_count, d=1.0 / payload.sampling_rate_hz) >= envelope_low)
+            & (np.fft.rfftfreq(sample_count, d=1.0 / payload.sampling_rate_hz) <= envelope_high)
+        )
+        filtered = np.fft.irfft(full_spectrum * carrier_mask, n=sample_count)
+        analytic_fft = np.fft.fft(filtered)
+        hilbert_multiplier = np.zeros(sample_count)
+        hilbert_multiplier[0] = 1.0
+        if sample_count % 2 == 0:
+            hilbert_multiplier[sample_count // 2] = 1.0
+            hilbert_multiplier[1 : sample_count // 2] = 2.0
+        else:
+            hilbert_multiplier[1 : (sample_count + 1) // 2] = 2.0
+        envelope = np.abs(np.fft.ifft(analytic_fft * hilbert_multiplier))
+        envelope_centered = envelope - float(np.mean(envelope))
+        envelope_window = np.hanning(sample_count)
+        envelope_gain = float(np.mean(envelope_window))
+        envelope_fft = np.fft.rfft(envelope_centered * envelope_window)
+        envelope_amplitude = np.abs(envelope_fft) / (sample_count * envelope_gain)
+        if sample_count % 2 == 0:
+            envelope_amplitude[1:-1] *= 2.0
+        else:
+            envelope_amplitude[1:] *= 2.0
+        envelope_frequency = np.fft.rfftfreq(sample_count, d=1.0 / payload.sampling_rate_hz)
+        env_candidates = [
+            index for index in range(1, len(envelope_amplitude) - 1)
+            if envelope_amplitude[index] >= envelope_amplitude[index - 1]
+            and envelope_amplitude[index] > envelope_amplitude[index + 1]
+        ]
+        env_candidates.sort(key=lambda index: envelope_amplitude[index], reverse=True)
+        envelope_result = {
+            "available": True,
+            "band_hz": [envelope_low, envelope_high],
+            "spectrum": [
+                {"frequency_hz": float(freq), "amplitude": float(value)}
+                for freq, value in zip(envelope_frequency[1:], envelope_amplitude[1:], strict=True)
+            ],
+            "dominant_peaks": [
+                {"frequency_hz": float(envelope_frequency[index]), "amplitude": float(envelope_amplitude[index])}
+                for index in env_candidates[:8]
+            ],
+            "note": "FFT band-pass followed by analytic-signal envelope and Hann-windowed spectrum; ideal frequency-domain filter.",
+        }
+
+    order_spectrum = []
+    if payload.shaft_speed_rpm is not None:
+        shaft_frequency = payload.shaft_speed_rpm / 60.0
+        order_spectrum = [
+            {"order": float(frequency / shaft_frequency), "amplitude": float(amplitude)}
+            for frequency, amplitude in zip(frequencies[1:], amplitudes[1:], strict=True)
+        ]
+
     return {
         "sample_count": sample_count,
         "sampling_rate_hz": payload.sampling_rate_hz,
@@ -175,15 +294,34 @@ def analyze_vibration(payload: VibrationAnalysisRequest) -> dict[str, Any]:
             for frequency, amplitude in zip(frequencies[1:], amplitudes[1:], strict=True)
         ],
         "dominant_peaks": peaks,
+        "welch_psd": [
+            {"frequency_hz": float(freq), "power_spectral_density": float(value)}
+            for freq, value in zip(psd_frequency, psd, strict=True)
+        ],
+        "spectral_features": {
+            "centroid_hz": spectral_centroid,
+            "rms_frequency_hz": spectral_rms_frequency,
+            "flatness": spectral_flatness,
+        },
+        "band_rms": band_rms,
+        "envelope_analysis": envelope_result,
+        "order_spectrum": order_spectrum,
+        "shaft_speed_rpm": payload.shaft_speed_rpm,
         "method": {
             "detrending": "mean removal",
             "window": "Hann",
             "amplitude_scaling": "single-sided; coherent-gain corrected",
             "kurtosis": "Pearson kurtosis (Gaussian reference = 3)",
+            "welch_psd": f"50% overlap; Hann window; {len(psd_segments)} averaged segments",
+            "envelope": "Ideal FFT band-pass and Hilbert analytic-signal magnitude",
+            "order_spectrum": "Frequency axis divided by constant shaft frequency; not variable-speed order tracking",
         },
         "limitations": [
             "FFT peak amplitudes depend on record length, windowing, and spectral leakage.",
             "Kurtosis and crest factor are screening indicators, not standalone fault diagnoses.",
-            "Envelope demodulation and automated fault classification are not included.",
+            "Envelope analysis uses an ideal FFT band-pass and requires a suitable carrier band.",
+            "Order spectrum assumes constant shaft speed; variable-speed order tracking is not included.",
+            "Band RMS values are approximate spectral-bin estimates and depend on record resolution.",
+            "Automated fault classification is not included.",
         ],
     }
