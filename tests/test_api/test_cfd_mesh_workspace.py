@@ -166,3 +166,18 @@ def test_cfd_csv_postprocessing_and_solver_disclosure() -> None:
     capability = client.get("/api/v1/cfd/solver/capabilities")
     assert capability.status_code == 200
     assert capability.json()["execution_enabled"] is False
+
+
+def test_cfd_field_csv_inlet_outlet_pressure_drop_and_coordinates() -> None:
+    from bearing_toolkit.web_cae import analyze_cfd_field_csv
+
+    data = (
+        "x_m,y_m,pressure_pa,velocity_x_m_s,velocity_y_m_s,"
+        "velocity_z_m_s,boundary_role\n"
+        "0,0,120000,1,0,0,inlet\n"
+        "1,0,100000,0,1,0,outlet\n"
+    ).encode()
+    result = analyze_cfd_field_csv("field.csv", data)
+    assert result["spatial_preview_available"] is True
+    assert result["pressure_drop_inlet_to_outlet_pa"] == pytest.approx(20_000.0)
+    assert result["preview"][0]["x_m"] == 0.0
