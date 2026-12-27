@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — Vibration analysis workspace
+
+- Added a FastAPI endpoint for bounded vibration time-history analysis.
+- Added CSV import for one-column signals and two-column time/signal records.
+- Added time-domain indicators: RMS, peak, peak-to-peak, crest factor, and Pearson kurtosis.
+- Added Hann-windowed, coherent-gain-corrected single-sided FFT and dominant spectral peaks.
+- Added optional FTF, BPFO, BPFI, and BSF reference overlays using calculated bearing kinematics.
+- Documented signal-processing equations, assumptions, input limits, and engineering limitations in
+  [the vibration signal analysis methodology](docs/methodology/vibration_signal_analysis.md).
+
+The analysis is intended for engineering screening. It does not perform envelope
+demodulation, order tracking, automated fault classification, or live Ansys solver runs.
+
 ## Unreleased — N5 offline packaging
 
 - Added the synthetic workflow JSON to wheel package data and a regression test that
