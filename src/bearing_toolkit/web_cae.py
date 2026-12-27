@@ -194,7 +194,10 @@ def inspect_mesh_bytes(filename: str, data: bytes) -> dict[str, Any]:
         mesh_path = f"{temporary_directory}/upload{suffix}"
         with open(mesh_path, "wb") as mesh_file:
             mesh_file.write(data)
-        mesh = meshio.read(mesh_path, file_format=mesh_format)
+        try:
+            mesh = meshio.read(mesh_path, file_format=mesh_format)
+        except Exception as exc:
+            raise ValueError(f"Could not parse the uploaded mesh: {exc}") from exc
     points = np.asarray(mesh.points, dtype=np.float64)
     if points.ndim != 2 or points.shape[1] < 3 or not np.all(np.isfinite(points)):
         raise ValueError("Mesh coordinates must be finite 3D points.")
