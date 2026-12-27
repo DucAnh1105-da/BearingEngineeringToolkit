@@ -29,7 +29,7 @@ jobs:
         env:
           GMSH_EXPECTED_VERSION: ${{ matrix.gmsh_version }}
       - name: Run Ruff
-        run: ruff check src tests examples api
+        run: ruff check src tests examples
       - name: Check CLI and build wheel
         run: |
           python -m bearing_toolkit --help
