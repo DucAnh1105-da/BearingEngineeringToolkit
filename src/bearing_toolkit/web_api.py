@@ -11,8 +11,8 @@ from typing import Annotated, Any
 import numpy as np
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.background import BackgroundTask
-from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, ValidationError
 
 from bearing_toolkit import __version__
@@ -408,7 +408,10 @@ def mesh_generate(payload: MeshGenerationRequest) -> FileResponse:
     extension = payload.mesh_format
     output_path = Path(temporary_directory) / f"circular-pipe.{extension}"
     config = CircularPipeMeshConfig(
-        passage=CircularOilFeedPassage(diameter_m=payload.diameter_m, length_m=payload.length_m),
+        passage=CircularOilFeedPassage(
+            diameter_m=payload.diameter_m,
+            length_m=payload.length_m,
+        ),
         target_size_m=payload.target_size_m,
     )
     try:
@@ -423,7 +426,11 @@ def mesh_generate(payload: MeshGenerationRequest) -> FileResponse:
             path=output_path,
             filename=output_path.name,
             media_type="application/octet-stream",
-            background=BackgroundTask(shutil.rmtree, temporary_directory, ignore_errors=True),
+            background=BackgroundTask(
+                shutil.rmtree,
+                temporary_directory,
+                ignore_errors=True,
+            ),
             headers={
                 "X-Mesh-Node-Count": str(result.node_count),
                 "X-Mesh-Volume-Element-Count": str(result.volume_element_count),
