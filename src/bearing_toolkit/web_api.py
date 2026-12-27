@@ -6,13 +6,26 @@ import os
 from typing import Any
 
 import numpy as np
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, ValidationError
 
 from bearing_toolkit import __version__
 from bearing_toolkit.core.bearing import BearingGeometry
 from bearing_toolkit.dynamics.frequencies import calculate_bearing_frequencies
+from bearing_toolkit.web_cae import (
+    CfdCaseRequest,
+    PipeFlowRequest,
+    RefinementPlanRequest,
+    RotatingGapRequest,
+    analyze_cfd_field_csv,
+    analyze_laminar_pipe,
+    analyze_rotating_gap,
+    build_refinement_plan,
+    inspect_mesh_bytes,
+    solver_capabilities,
+    validate_cfd_case,
+)
 
 
 class BearingFrequencyRequest(BaseModel):
@@ -72,6 +85,11 @@ def api_info() -> dict[str, Any]:
             "envelope-demodulation-and-envelope-spectrum",
             "welch-power-spectral-density-and-spectral-features",
             "frequency-band-rms-and-constant-speed-order-spectrum",
+            "mesh-upload-inspection-and-quality-metrics",
+            "mesh-refinement-planning-and-boundary-layer-sizing",
+            "cfd-case-boundary-validation",
+            "laminar-pipe-and-rotating-gap-analytical-estimates",
+            "cfd-exported-field-csv-postprocessing",
         ],
         "solver_execution": "not exposed by this API",
     }
@@ -346,3 +364,53 @@ def analyze_vibration(payload: VibrationAnalysisRequest) -> dict[str, Any]:
             "Automated fault classification is not included.",
         ],
     }
+
+
+@app.post("/api/v1/mesh/inspect")
+async def mesh_inspect(file: UploadFile = File(...)) -> dict[str, Any]:
+    """Inspect a supported mesh upload and return bounded preview and quality metrics."""
+    filename = file.filename or "uploaded.msh"
+    try:
+        data = await file.read(20 * 1024 * 1024 + 1)
+        return inspect_mesh_bytes(filename, data)
+    except (ValueError, ImportError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    finally:
+        await file.close()
+
+
+@app.post("/api/v1/mesh/refinement-plan")
+def mesh_refinement_plan(payload: RefinementPlanRequest) -> dict[str, Any]:
+    return build_refinement_plan(payload)
+
+
+@app.post("/api/v1/cfd/pipe/analyze")
+def cfd_pipe_analyze(payload: PipeFlowRequest) -> dict[str, Any]:
+    return analyze_laminar_pipe(payload)
+
+
+@app.post("/api/v1/cfd/rotating-gap/analyze")
+def cfd_rotating_gap_analyze(payload: RotatingGapRequest) -> dict[str, Any]:
+    return analyze_rotating_gap(payload)
+
+
+@app.post("/api/v1/cfd/case/validate")
+def cfd_case_validate(payload: CfdCaseRequest) -> dict[str, Any]:
+    return validate_cfd_case(payload)
+
+
+@app.post("/api/v1/cfd/results/analyze")
+async def cfd_results_analyze(file: UploadFile = File(...)) -> dict[str, Any]:
+    filename = file.filename or "cfd-results.csv"
+    try:
+        data = await file.read(10 * 1024 * 1024 + 1)
+        return analyze_cfd_field_csv(filename, data)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    finally:
+        await file.close()
+
+
+@app.get("/api/v1/cfd/solver/capabilities")
+def cfd_solver_capabilities() -> dict[str, Any]:
+    return solver_capabilities()
