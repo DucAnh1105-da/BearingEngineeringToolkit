@@ -41,6 +41,8 @@ jobs:
           assert '/api/v1/mesh/refinement-plan' in js
           assert '/api/v1/cfd/case/validate' in js
           assert '/api/v1/cfd/results/analyze' in js
+          assert '/api/v1/cfd/grid-convergence/analyze' in js
+          assert 'cfd-gci-form' in html
           assert 'meshio>=5.3.5' in Path("pyproject.toml").read_text(encoding="utf-8")
           assert 'mesh-quality-stats' in html and 'mesh-canvas' in html
           assert 'cfd-pipe-form' in html and 'cfd-gap-form' in html
