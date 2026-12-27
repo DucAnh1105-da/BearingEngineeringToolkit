@@ -354,6 +354,9 @@
     if (!response.ok) throw new Error(payload.detail || "HTTP " + response.status);
     return payload;
   };
+  const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[char]);
   const numberText = (value, digits = 4) =>
     value === null || value === undefined || !Number.isFinite(Number(value))
       ? "—" : Number(value).toLocaleString(undefined, {maximumFractionDigits:digits});
@@ -600,7 +603,7 @@
       document.getElementById("mesh-quality-note").textContent = q.definition + " " + meshResult.limitations.join(" ");
       const groups = Object.entries(meshResult.physical_groups);
       document.getElementById("mesh-groups").innerHTML = groups.length
-        ? groups.map(([name, group]) => '<div class="peak-row"><strong>' + name + '</strong><span>tag ' + group.physical_tag + '</span><span>dim ' + group.dimension + '</span></div>').join("")
+        ? groups.map(([name, group]) => '<div class="peak-row"><strong>' + escapeHtml(name) + '</strong><span>tag ' + group.physical_tag + '</span><span>dim ' + group.dimension + '</span></div>').join("")
         : '<div class="chart-empty">No physical group metadata in this mesh.</div>';
       const bounds = meshResult.bounds_m_or_model_units;
       document.getElementById("mesh-bounds").innerHTML = ["X","Y","Z"].map((axis,i) =>
