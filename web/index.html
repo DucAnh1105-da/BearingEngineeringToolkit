@@ -145,8 +145,80 @@
           <div class="notice warning">Screening only: results depend on sensor units, mounting, sampling and filter-band selection. Envelope analysis uses an ideal FFT band-pass; order spectrum assumes constant speed. No variable-speed order tracking or automated fault classification is performed.</div>
         </section>
         <section class="page-view placeholder-view" id="page-thermal"><div class="placeholder-icon">♨</div><div class="eyebrow">MODULE 03 / THERMAL & LUBRICATION</div><h2>Thermal and lubrication workspace</h2><p>Planned API connections: lubricant viscosity-temperature models, internal-flow calculations, pressure loss, and transient thermal estimates.</p><div class="notice">Engineering models remain in the Python package; this page is an integration placeholder.</div></section>
-        <section class="page-view placeholder-view" id="page-cfd"><div class="placeholder-icon">◌</div><div class="eyebrow">MODULE 04 / COMPUTATIONAL FLUID DYNAMICS</div><h2>CFD case workspace</h2><p>Prepare case metadata, Fluent mesh requirements, boundary-condition checklists and validation evidence.</p><div class="notice warning">Fluent is an external licensed solver. GitHub Pages cannot execute Ansys or PyFluent.</div><a class="outline-button link-button" href="https://github.com/DucAnh1105-da/BearingEngineeringToolkit/tree/main/docs/methodology" target="_blank" rel="noreferrer">Browse CFD methodology ↗</a></section>
-        <section class="page-view placeholder-view" id="page-mesh"><div class="placeholder-icon">⬡</div><div class="eyebrow">MODULE 05 / CAD & DISCRETIZATION</div><h2>Geometry and mesh workspace</h2><p>Planned viewer for uploaded mesh files, named physical groups, mesh-quality summaries and geometry metadata.</p><div class="notice">3D mesh rendering and file upload are not enabled in this first web foundation.</div></section>
+        <section class="page-view" id="page-cfd">
+          <div class="section-row"><div><div class="eyebrow">MODULE 04 / COMPUTATIONAL FLUID DYNAMICS</div><h2>CFD engineering workspace</h2><p class="muted">Analytical benchmarks, case preflight and post-processing of solver-exported fields.</p></div><span class="status-tag">HYBRID CFD</span></div>
+          <div class="notice warning">The hosted service does not launch Fluent or fabricate solver results. Use a licensed local Ansys runtime for solving; upload exported field data here for analysis.</div>
+          <div class="analysis-layout">
+            <form class="panel input-panel" id="cfd-pipe-form">
+              <div class="panel-heading"><div><div class="eyebrow">01 / ANALYTICAL BENCHMARK</div><h3>Laminar pipe flow</h3></div><span class="step-number">01</span></div>
+              <div class="field-grid"><label>Diameter <span>(m)</span><input name="diameter_m" type="number" min="0.000001" step="any" value="0.01" required></label><label>Length <span>(m)</span><input name="length_m" type="number" min="0.000001" step="any" value="0.5" required></label></div>
+              <label>Volumetric flow rate <span>(m³/s)</span><input name="volumetric_flow_rate_m3_s" type="number" min="0.000000001" step="any" value="0.000001" required></label>
+              <div class="field-grid"><label>Density <span>(kg/m³)</span><input name="density_kg_m3" type="number" min="0.001" step="any" value="860" required></label><label>Dynamic viscosity <span>(Pa·s)</span><input name="dynamic_viscosity_pa_s" type="number" min="0.0000001" step="any" value="0.046" required></label></div>
+              <button class="primary-button" type="submit">Calculate pipe flow</button><p class="form-note" id="cfd-pipe-message" role="status">Hagen–Poiseuille benchmark; turbulent cases are not evaluated with the laminar formula.</p>
+            </form>
+            <article class="panel result-panel"><div class="panel-heading"><div><div class="eyebrow">PIPE FLOW RESULTS</div><h3>Analytical outputs</h3></div><span class="step-number">A</span></div><div class="feature-grid" id="cfd-pipe-results"><div><small>REYNOLDS</small><strong>—</strong></div><div><small>PRESSURE DROP</small><strong>—</strong></div><div><small>MEAN VELOCITY</small><strong>—</strong></div></div><div class="notice" id="cfd-pipe-assumptions">Run the calculation to see assumptions and applicability.</div></article>
+          </div>
+          <div class="analysis-layout">
+            <form class="panel input-panel" id="cfd-gap-form">
+              <div class="panel-heading"><div><div class="eyebrow">02 / ROTATING MACHINERY</div><h3>Rotating oil-gap estimate</h3></div><span class="step-number">02</span></div>
+              <div class="field-grid"><label>Inner radius <span>(m)</span><input name="inner_radius_m" type="number" min="0.000001" step="any" value="0.02" required></label><label>Radial gap <span>(m)</span><input name="radial_gap_m" type="number" min="0.000001" step="any" value="0.001" required></label></div>
+              <div class="field-grid"><label>Axial length <span>(m)</span><input name="length_m" type="number" min="0.000001" step="any" value="0.05" required></label><label>Shaft speed <span>(rpm)</span><input name="shaft_speed_rpm" type="number" min="0.1" step="any" value="1800" required></label></div>
+              <div class="field-grid"><label>Density <span>(kg/m³)</span><input name="density_kg_m3" type="number" min="0.001" step="any" value="860" required></label><label>Viscosity <span>(Pa·s)</span><input name="dynamic_viscosity_pa_s" type="number" min="0.0000001" step="any" value="0.046" required></label></div>
+              <button class="primary-button" type="submit">Calculate Couette estimate</button><p class="form-note" id="cfd-gap-message" role="status">Concentric narrow-gap approximation only.</p>
+            </form>
+            <article class="panel result-panel"><div class="panel-heading"><div><div class="eyebrow">ROTATING GAP RESULTS</div><h3>Shear and dissipation</h3></div><span class="step-number">B</span></div><div class="feature-grid" id="cfd-gap-results"><div><small>WALL SHEAR</small><strong>—</strong></div><div><small>VISCOUS POWER</small><strong>—</strong></div><div><small>GAP REYNOLDS</small><strong>—</strong></div></div><div class="notice" id="cfd-gap-assumptions">Run the estimate to see assumptions.</div></article>
+          </div>
+          <article class="panel">
+            <div class="panel-heading"><div><div class="eyebrow">03 / SOLVER PREPARATION</div><h3>Fluent case boundary validator</h3></div><button class="outline-button" type="button" id="cfd-solver-check">Check solver availability</button></div>
+            <form id="cfd-case-form" class="cfd-case-form">
+              <div class="field-grid"><label>Case name<input name="case_name" value="Bearing oil flow" required></label><label>Analysis type<select name="analysis_type"><option value="steady">Steady</option><option value="transient">Transient</option></select></label></div>
+              <div class="field-grid"><label>Flow regime<select name="flow_regime"><option value="laminar">Laminar</option><option value="k-omega-sst">k-ω SST</option><option value="k-epsilon">k-ε</option></select></label><label>Rotating wall speed <span>(rpm; optional)</span><input name="rotating_wall_rpm" type="number" min="0" step="any" placeholder="1800"></label></div>
+              <div class="field-grid"><label>Density <span>(kg/m³)</span><input name="density_kg_m3" type="number" min="0.001" step="any" value="860" required></label><label>Dynamic viscosity <span>(Pa·s)</span><input name="dynamic_viscosity_pa_s" type="number" min="0.0000001" step="any" value="0.046" required></label></div>
+              <label>Boundary zones <span>(one per line: zone_name,role)</span><textarea name="boundary_zones" rows="5">oil-inlet,inlet
+oil-outlet,outlet
+rotor-wall,rotating_wall
+housing-wall,wall</textarea></label>
+              <label class="inline-check"><input name="energy_equation" type="checkbox"> Enable energy equation</label>
+              <button class="primary-button" type="submit">Validate CFD case</button>
+            </form>
+            <div class="notice" id="cfd-case-result" role="status">Boundary roles and case metadata will be checked before solver setup.</div>
+            <div class="notice" id="cfd-solver-result">Solver status has not been checked.</div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><div class="eyebrow">04 / CFD POST-PROCESSING</div><h3>Analyze exported field CSV</h3></div><span class="status-tag">SOLVER DATA</span></div>
+            <p class="form-note">Required columns: pressure_pa, velocity_x_m_s, velocity_y_m_s, velocity_z_m_s. Export one row per sample/cell from Fluent or another solver.</p>
+            <form id="cfd-results-form" class="upload-row"><input id="cfd-results-file" type="file" accept=".csv,text/csv" required><button class="primary-button" type="submit">Analyze results</button></form>
+            <p class="form-note" id="cfd-results-message" role="status">No solver field data loaded.</p>
+            <div class="feature-grid" id="cfd-results-stats"><div><small>PRESSURE RANGE</small><strong>—</strong></div><div><small>VELOCITY RANGE</small><strong>—</strong></div><div><small>DATA ROWS</small><strong>—</strong></div></div>
+            <div class="chart-title"><strong>Exported field samples</strong><span>Pressure and velocity magnitude</span></div><div id="cfd-results-preview" class="peak-list"><div class="chart-empty">Upload solver-exported CSV to inspect the field statistics.</div></div>
+          </article>
+        </section>
+        <section class="page-view" id="page-mesh">
+          <div class="section-row"><div><div class="eyebrow">MODULE 05 / CAD & DISCRETIZATION</div><h2>Mesh engineering workspace</h2><p class="muted">Upload, inspect, visualize and assess mesh quality before solver use.</p></div><span class="status-tag">MESH QA</span></div>
+          <article class="panel">
+            <div class="panel-heading"><div><div class="eyebrow">01 / MESH IMPORT & 3D VIEWER</div><h3>Inspect mesh file</h3></div><span class="step-number">01</span></div>
+            <form id="mesh-upload-form" class="upload-row"><input id="mesh-file" type="file" accept=".msh,.vtu,.vtk,.unv,.inp,.med,.xdmf" required><button class="primary-button" type="submit">Upload & inspect</button></form>
+            <p class="form-note" id="mesh-message" role="status">Supported: Gmsh MSH, VTU, VTK, UNV, Abaqus INP, MED and XDMF. Maximum 20 MiB.</p>
+            <div class="mesh-viewer-wrap"><div class="mesh-canvas-shell"><canvas id="mesh-canvas" width="900" height="540" aria-label="Interactive mesh wireframe viewer"></canvas><div class="mesh-view-hint">Drag to rotate · Scroll to zoom</div></div><div class="mesh-view-controls"><button type="button" class="subtle-button" id="mesh-view-reset">Reset view</button><span id="mesh-view-info">No mesh loaded</span></div></div>
+            <div class="feature-grid" id="mesh-summary"><div><small>NODES</small><strong>—</strong></div><div><small>ELEMENTS</small><strong>—</strong></div><div><small>CELL TYPES</small><strong>—</strong></div></div>
+          </article>
+          <div class="analysis-layout">
+            <article class="panel"><div class="panel-heading"><div><div class="eyebrow">02 / ELEMENT QUALITY</div><h3>Quality metrics</h3></div><span class="status-tag">NORMALIZED</span></div><div class="feature-grid" id="mesh-quality-stats"><div><small>MIN QUALITY</small><strong>—</strong></div><div><small>MEAN QUALITY</small><strong>—</strong></div><div><small>MAX ASPECT RATIO</small><strong>—</strong></div></div><div class="chart-title"><strong>Element quality distribution</strong><span>0 = degenerate · 1 = ideal</span></div><div id="mesh-quality-hist" class="mesh-histogram"><div class="chart-empty">Load a mesh to calculate quality.</div></div><div class="notice" id="mesh-quality-note">Tetra and triangle quality are evaluated; unsupported cell types are counted but not assigned guessed metrics.</div></article>
+            <article class="panel"><div class="panel-heading"><div><div class="eyebrow">03 / PHYSICAL GROUPS</div><h3>Mesh metadata</h3></div></div><div id="mesh-groups" class="peak-list"><div class="chart-empty">No physical groups available.</div></div><div class="chart-title"><strong>Bounding box</strong><span>Source coordinate units</span></div><div id="mesh-bounds" class="peak-list"><div class="chart-empty">No geometry bounds available.</div></div></article>
+          </div>
+          <article class="panel">
+            <div class="panel-heading"><div><div class="eyebrow">04 / MESH REFINEMENT STUDY</div><h3>Generate refinement plan</h3></div><span class="status-tag">SIZING STRATEGY</span></div>
+            <form id="mesh-refinement-form" class="cfd-case-form">
+              <div class="field-grid"><label>Characteristic length <span>(m)</span><input name="characteristic_length_m" type="number" min="0.0000001" step="any" value="0.1" required></label><label>Global element size <span>(m)</span><input name="global_size_m" type="number" min="0.0000001" step="any" value="0.005" required></label></div>
+              <div class="field-grid"><label>Refinement levels<input name="refinement_levels" type="number" min="2" max="5" step="1" value="3" required></label><label>Growth rate<input name="growth_rate" type="number" min="1.01" max="2" step="0.01" value="1.2" required></label></div>
+              <div class="field-grid"><label>Target y+ <span>(optional)</span><input name="target_y_plus" type="number" min="0.01" step="any" placeholder="1"></label><label>Friction velocity <span>(m/s; optional)</span><input name="friction_velocity_m_s" type="number" min="0.000001" step="any" placeholder="0.1"></label></div>
+              <label>Kinematic viscosity <span>(m²/s; optional, required with y+)</span><input name="kinematic_viscosity_m2_s" type="number" min="0.000000001" step="any" placeholder="1e-5"></label>
+              <button class="primary-button" type="submit">Build refinement plan</button>
+            </form>
+            <div id="mesh-refinement-result" class="peak-list"><div class="chart-empty">Set target sizes and refinement levels to create a study plan.</div></div>
+            <div class="notice warning">This produces sizing recommendations, not a generated mesh. Mesh generation remains a local Gmsh operation; compare solver outputs across actual meshes before claiming grid independence.</div>
+          </article>
+        </section>
         <section class="page-view placeholder-view" id="page-reports"><div class="placeholder-icon">▤</div><div class="eyebrow">MODULE 06 / ENGINEERING DOCUMENTATION</div><h2>Reports and evidence</h2><p>Future report browser for JSON/CSV results, solver metadata, checksums and reproducibility records.</p><div class="notice">No reports are stored or uploaded by this static frontend.</div></section>
       </section>
       <footer class="footer"><span>BEARING ENGINEERING STUDIO <i>•</i> HYBRID WEB FOUNDATION</span><span>Engineering estimates require independent verification.</span></footer>
