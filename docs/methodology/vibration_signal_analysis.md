@@ -1,0 +1,66 @@
+# Vibration signal analysis
+
+The web API exposes a bounded, Ansys-independent vibration screening calculation at
+`POST /api/v1/vibration/analyze`. The web workspace accepts a CSV file with either
+one signal column or two columns containing time and signal. A header row is optional.
+
+## Input contract
+
+- `sampling_rate_hz`: positive sampling rate in Hz, limited to 2 MHz.
+- `samples`: 16 to 65,536 finite, uniformly sampled values.
+- Two-column CSV input uses the first column as time in seconds and infers the sampling
+  rate from the median time interval. The browser rejects non-monotonic time and
+  interval variation greater than 1%.
+- The signal's physical unit is not inferred. Acceleration data should be labelled and
+  interpreted in the unit used by the source file.
+
+## Time-domain indicators
+
+The API removes the arithmetic mean before calculating AC indicators:
+
+```text
+x_ac[n] = x[n] - mean(x)
+RMS = sqrt(mean(x_ac^2))
+Peak = max(abs(x_ac))
+Peak-to-peak = max(x) - min(x)
+Crest factor = Peak / RMS
+Pearson kurtosis = mean(x_ac^4) / mean(x_ac^2)^2
+```
+
+Pearson kurtosis uses 3 as the Gaussian reference. It is not excess kurtosis.
+
+## Frequency-domain method
+
+The API applies a Hann window to the mean-removed signal, computes a real FFT, and
+forms a single-sided amplitude spectrum. Amplitudes are corrected for the Hann window's
+coherent gain; interior positive-frequency bins are doubled, while DC and (for even
+record lengths) Nyquist are not. The reported frequency resolution is
+`sampling_rate_hz / sample_count`.
+
+The workspace can overlay FTF, BPFO, BPFI and BSF reference frequencies from the
+bearing-kinematics calculator. These are theoretical kinematic reference lines, not
+automatic fault labels. The overlay is only meaningful when the analysed signal and
+bearing calculation refer to the same operating condition and sensor location.
+
+## Limitations
+
+- Assumes uniform sampling; no resampling or anti-alias filtering is performed.
+- No band-pass filtering, envelope demodulation, order tracking, cepstrum, or automated
+  fault classifier is included.
+- FFT amplitudes are affected by record duration, leakage, windowing, sensor mounting,
+  and operating conditions.
+- RMS, crest factor, kurtosis and spectral peaks are screening indicators only. They
+  must not be treated as a standalone bearing-health verdict.
+- The API does not store uploaded data or run Ansys/Fluent solvers.
+
+## Example request
+
+```json
+{
+  "sampling_rate_hz": 25600.0,
+  "samples": [0.01, -0.02, 0.015, 0.006, 0.0, -0.01, 0.02, -0.005,
+              0.009, -0.014, 0.018, -0.003, 0.004, -0.011, 0.016, -0.008]
+}
+```
+
+Use at least 16 samples; the example values are illustrative, not measured bearing data.
