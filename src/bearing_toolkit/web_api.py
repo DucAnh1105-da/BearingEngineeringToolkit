@@ -15,10 +15,12 @@ from bearing_toolkit.core.bearing import BearingGeometry
 from bearing_toolkit.dynamics.frequencies import calculate_bearing_frequencies
 from bearing_toolkit.web_cae import (
     CfdCaseRequest,
+    GridConvergenceRequest,
     PipeFlowRequest,
     RefinementPlanRequest,
     RotatingGapRequest,
     analyze_cfd_field_csv,
+    analyze_grid_convergence,
     analyze_laminar_pipe,
     analyze_rotating_gap,
     build_refinement_plan,
@@ -90,6 +92,7 @@ def api_info() -> dict[str, Any]:
             "cfd-case-boundary-validation",
             "laminar-pipe-and-rotating-gap-analytical-estimates",
             "cfd-exported-field-csv-postprocessing",
+            "three-grid-richardson-extrapolation-and-grid-convergence-index",
         ],
         "solver_execution": "not exposed by this API",
     }
@@ -414,3 +417,10 @@ async def cfd_results_analyze(file: Annotated[UploadFile, File()]) -> dict[str, 
 @app.get("/api/v1/cfd/solver/capabilities")
 def cfd_solver_capabilities() -> dict[str, Any]:
     return solver_capabilities()
+
+
+@app.post("/api/v1/cfd/grid-convergence/analyze")
+def cfd_grid_convergence_analyze(
+    payload: GridConvergenceRequest,
+) -> dict[str, Any]:
+    return analyze_grid_convergence(payload)
