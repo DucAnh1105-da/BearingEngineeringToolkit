@@ -185,7 +185,20 @@ housing-wall,wall</textarea></label>
             <div class="notice" id="cfd-solver-result">Solver status has not been checked.</div>
           </article>
           <article class="panel">
-            <div class="panel-heading"><div><div class="eyebrow">04 / CFD POST-PROCESSING</div><h3>Analyze exported field CSV</h3></div><span class="status-tag">SOLVER DATA</span></div>
+            <div class="panel-heading"><div><div class="eyebrow">04 / GRID CONVERGENCE & VALIDATION</div><h3>Three-grid Richardson / GCI</h3></div><span class="status-tag">VERIFICATION</span></div>
+            <p class="form-note">Enter the same scalar quantity from coarse, medium and fine meshes (for example pressure drop or torque) and their characteristic mesh sizes.</p>
+            <form id="cfd-gci-form" class="cfd-case-form">
+              <div class="field-grid"><label>Coarse size h₁ <span>(m)</span><input name="coarse_size_m" type="number" min="0.0000001" step="any" value="0.004" required></label><label>Medium size h₂ <span>(m)</span><input name="medium_size_m" type="number" min="0.0000001" step="any" value="0.002" required></label></div>
+              <div class="field-grid"><label>Fine size h₃ <span>(m)</span><input name="fine_size_m" type="number" min="0.0000001" step="any" value="0.001" required></label><label>Safety factor<input name="safety_factor" type="number" min="1" max="3" step="0.05" value="1.25" required></label></div>
+              <div class="field-grid"><label>Coarse result φ₁<input name="coarse_result" type="number" step="any" value="105" required></label><label>Medium result φ₂<input name="medium_result" type="number" step="any" value="101.2" required></label></div>
+              <label>Fine result φ₃<input name="fine_result" type="number" step="any" value="100.3" required></label>
+              <button class="primary-button" type="submit">Calculate GCI</button>
+            </form>
+            <div class="feature-grid" id="cfd-gci-results"><div><small>OBSERVED ORDER</small><strong>—</strong></div><div><small>FINE GRID GCI</small><strong>—</strong></div><div><small>EXTRAPOLATED φ</small><strong>—</strong></div></div>
+            <div class="notice" id="cfd-gci-message">Requires three monotonically convergent results. Non-monotonic results are reported without a standard GCI value.</div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><div class="eyebrow">05 / CFD POST-PROCESSING</div><h3>Analyze exported field CSV</h3></div><span class="status-tag">SOLVER DATA</span></div>
             <p class="form-note">Required columns: pressure_pa, velocity_x_m_s, velocity_y_m_s, velocity_z_m_s. Export one row per sample/cell from Fluent or another solver.</p>
             <form id="cfd-results-form" class="upload-row"><input id="cfd-results-file" type="file" accept=".csv,text/csv" required><button class="primary-button" type="submit">Analyze results</button></form>
             <p class="form-note" id="cfd-results-message" role="status">No solver field data loaded.</p>
