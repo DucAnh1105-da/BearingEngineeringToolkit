@@ -22,10 +22,14 @@ jobs:
           css = Path("web/styles.css").read_text(encoding="utf-8")
           assert 'id="page-dashboard"' in html
           assert 'id="page-bearing"' in html
+          assert 'id="page-vibration"' in html
           assert 'name="bore"' in html and 'name="outside"' in html
           assert 'data-theme="dark"' in html
           assert 'data-theme=light' in css
           assert '/api/v1/bearing/frequencies' in js
+          assert '/api/v1/vibration/analyze' in js
+          assert 'vibration-bearing-overlay' in html
+          assert 'spectrum-line' in css
           print("Frontend structure checks passed")
           PY
       - uses: actions/setup-python@v5
