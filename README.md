@@ -14,7 +14,7 @@ The project is organized around transparent engineering models with SI units, ex
 | Geometry and meshing | Simplified bearing assembly, bearing-specific CFD ring/rolling-element/cage descriptors, lubricant envelope, named boundary-zone registry, and Gmsh OCC oil-envelope mesh generator | Real mesh generation and reopen/topology/quality checks passed locally on Gmsh 4.13.0, 4.13.1, and 5.0.0. Published N0 GitHub Actions run [51315509512](https://github.com/DucAnh1105-da/BearingEngineeringToolkit/actions/runs/51315509512) passed on Gmsh 4.13.0 and 5.0.0 (484 passed, 0 failed, 0 skipped per job). The generator uses a documented 1% rolling-element Boolean overlap regularization; it is not a physical contact or oil-film model. No cage solids, raceway details, feed/leakage paths, transient motion, Fluent-import validation, or real solver validation. See [bearing CFD geometry](docs/methodology/bearing_cfd_geometry.md). |
 | Mechanical simulation | PyMechanical adapter and Static Structural preprocessing | STEP import, material assignment, mesh generation, analysis creation; no boundary conditions or solve automation yet |
 | Dynamics | Ball-bearing characteristic frequencies | FTF, BPFO, BPFI, and BSF under idealized kinematics |
-| Vibration | Time-series validation and FFT amplitude spectrum | Basic single-sided spectrum; no envelope analysis or classifier |
+| Vibration | CSV time-history import, sampling validation, RMS/peak/peak-to-peak/crest-factor/Pearson-kurtosis indicators, Hann-windowed single-sided FFT, dominant spectral peaks, and optional FTF/BPFO/BPFI/BSF overlays | Screening analysis only; no envelope demodulation, order tracking, or automated classifier. See [vibration signal analysis](docs/methodology/vibration_signal_analysis.md). |
 | Thermal | Cylindrical-wall thermal resistance | One-dimensional steady conduction and convection |
 | CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh .msh/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, mesh preflight diagnostics, post-solve acceptance assessment, three-grid mesh-independence/GCI analysis, matched three-mesh Fluent study runner, independent residual/pressure/mass-balance convergence assessment with PyFluent monitor extraction, pressure-drop derivation from matched inlet/outlet pressure histories, strict iteration-axis alignment across residual/pressure/mass-flow monitors, live Fluent environment preflight diagnostics, atomic JSON/CSV report export, Ansys-independent analytical laminar pipe parametric benchmarks, ASTM D341 temperature-dependent lubricant viscosity, steady and transient thermal models, rotating-wall Couette preparation with viscous torque/power estimates and temperature/gap/speed sensitivity sweeps, PyFluent rotating-wall boundary automation with read-back validation, and analytical-versus-Fluent torque comparison with configurable absolute/relative tolerances, final-window rotating-wall torque monitor stability assessment, and a structured Fluent live-validation evidence manifest | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
 | Lubrication flow | Passage velocity, hydraulic diameter, Reynolds number, mass flow, and laminar oil-feed pressure loss | Preliminary steady internal-flow calculations and straight circular-tube Hagen–Poiseuille model |
@@ -271,3 +271,14 @@ data, generated reports, and external assets are excluded pending separate prove
 and licensing review. This license does not grant rights to those excluded materials;
 their existing rights and any applicable third-party terms continue to apply. The PyMechanical-derived portion of simulation/ansys_workflows.py is separately attributed under MIT terms in THIRD_PARTY_NOTICES.md; that module remains outside the Apache-2.0 grant. See
 [the licensing scope and audit](docs/LICENSE_DECISION.md).
+
+
+## Analyze vibration signals in the web workspace
+
+Open the [Bearing Engineering Studio](https://ducanh1105-da.github.io/BearingEngineeringToolkit/)
+and select **Vibration**. Upload a CSV containing either one signal column or two
+columns (time in seconds, signal). The API calculates time-domain indicators and a
+window-corrected FFT spectrum. Calculate bearing characteristic frequencies in the
+Bearing analysis module first to enable their reference overlays in the vibration plot.
+The web analysis requires the hosted Python API; it does not persist uploaded files.
+See [the signal-processing method and limitations](docs/methodology/vibration_signal_analysis.md).
