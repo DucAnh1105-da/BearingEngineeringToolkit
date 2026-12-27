@@ -143,6 +143,130 @@
     document.getElementById("frequency-chart").innerHTML = '<div class="chart-empty">Run the calculation to generate results.</div>';
   }, 0));
 
+
+  const vibrationForm = document.getElementById("vibration-form");
+  const vibrationFile = document.getElementById("vibration-file");
+  const vibrationRate = document.getElementById("vibration-rate");
+  const vibrationMessage = document.getElementById("vibration-message");
+
+  function parseSignalCsv(text) {
+    const lines = text.replace(/^\\uFEFF/, "").split(/\\r?\\n/).filter(line => line.trim());
+    if (lines.length < 16) throw new Error("The CSV file must contain at least 16 data rows.");
+    const delimiter = lines[0].includes(";") ? ";" : lines[0].includes("\\t") ? "\\t" : ",";
+    const rows = [];
+    for (const line of lines) {
+      const cells = line.split(delimiter).map(cell => cell.trim().replace(/^["']|["']$/g, ""));
+      const first = Number(cells[0]);
+      const second = cells.length > 1 ? Number(cells[1]) : NaN;
+      if (Number.isFinite(first) && (cells.length === 1 || Number.isFinite(second))) {
+        rows.push(cells.length > 1 ? [first, second] : [first]);
+      } else if (rows.length > 0) {
+        throw new Error("Non-numeric or inconsistent row found. Remove units and empty cells from the CSV.");
+      }
+    }
+    if (rows.length < 16) throw new Error("Could not find at least 16 numeric samples.");
+    const hasTime = rows.some(row => row.length > 1);
+    if (hasTime && rows.some(row => row.length < 2)) throw new Error("Do not mix one-column and two-column data.");
+    let samplingRate = Number(vibrationRate.value);
+    let samples = rows.map(row => hasTime ? row[1] : row[0]);
+    if (hasTime) {
+      const intervals = rows.slice(1).map((row, index) => row[0] - rows[index][0]);
+      if (intervals.some(dt => !(dt > 0))) throw new Error("Time values must be strictly increasing.");
+      const sorted = intervals.slice().sort((a, b) => a - b);
+      const median = sorted[Math.floor(sorted.length / 2)];
+      const deviation = Math.max(...intervals.map(dt => Math.abs(dt - median) / median));
+      if (deviation > 0.01) throw new Error("Time column is not uniformly sampled (interval variation exceeds 1%).");
+      samplingRate = 1 / median;
+      vibrationRate.value = samplingRate.toFixed(6);
+    }
+    if (!(samplingRate > 0) || !Number.isFinite(samplingRate)) throw new Error("Enter a valid positive sampling rate.");
+    if (samples.length > 65536) throw new Error("Maximum supported record length is 65,536 samples.");
+    return {samples, samplingRate};
+  }
+
+  function renderVibration(result) {
+    const metrics = result.time_domain;
+    const ids = {
+      "vib-rms": metrics.rms, "vib-peak": metrics.peak,
+      "vib-crest": metrics.crest_factor, "vib-kurtosis": metrics.kurtosis,
+      "vib-p2p": metrics.peak_to_peak, "vib-mean": metrics.mean
+    };
+    Object.entries(ids).forEach(([id, value]) => {
+      document.getElementById(id).textContent = Number(value).toPrecision(5);
+    });
+    document.getElementById("vibration-state").textContent = "ANALYSIS COMPLETE";
+    document.getElementById("vibration-meta").textContent =
+      result.sample_count.toLocaleString() + " samples · " +
+      result.sampling_rate_hz.toFixed(3) + " Hz · " +
+      result.duration_s.toFixed(4) + " s · Δf " +
+      result.frequency_resolution_hz.toFixed(4) + " Hz · Nyquist " +
+      result.nyquist_frequency_hz.toFixed(1) + " Hz";
+    const spectrum = result.spectrum;
+    const stride = Math.max(1, Math.ceil(spectrum.length / 1400));
+    const points = spectrum.filter((_, index) => index % stride === 0);
+    const maxAmplitude = Math.max(...points.map(point => point.amplitude), 1e-15);
+    const maxFrequency = result.nyquist_frequency_hz;
+    const width = 760, height = 230, left = 48, right = 14, top = 12, bottom = 35;
+    const plotWidth = width - left - right, plotHeight = height - top - bottom;
+    const coords = points.map(point => {
+      const x = left + point.frequency_hz / maxFrequency * plotWidth;
+      const y = top + (1 - point.amplitude / maxAmplitude) * plotHeight;
+      return x.toFixed(1) + "," + y.toFixed(1);
+    }).join(" ");
+    document.getElementById("vibration-spectrum").innerHTML =
+      '<svg viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="Single-sided FFT amplitude spectrum">' +
+      '<line x1="' + left + '" y1="' + (height-bottom) + '" x2="' + (width-right) + '" y2="' + (height-bottom) + '" class="spectrum-axis"/>' +
+      '<line x1="' + left + '" y1="' + top + '" x2="' + left + '" y2="' + (height-bottom) + '" class="spectrum-axis"/>' +
+      '<polyline points="' + coords + '" class="spectrum-line" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<text x="' + left + '" y="' + (height-10) + '" class="spectrum-label">0</text>' +
+      '<text x="' + (width-right) + '" y="' + (height-10) + '" text-anchor="end" class="spectrum-label">' + maxFrequency.toFixed(0) + ' Hz</text>' +
+      '<text x="8" y="13" class="spectrum-label">' + maxAmplitude.toPrecision(3) + '</text>' +
+      '<text x="8" y="' + (height-bottom) + '" class="spectrum-label">0</text></svg>';
+    const peaks = result.dominant_peaks;
+    document.getElementById("vibration-peaks").innerHTML = peaks.length ? peaks.map((peak, index) =>
+      '<div class="peak-row"><span>' + (index + 1) + '</span><strong>' + peak.frequency_hz.toFixed(3) + ' Hz</strong><span>' + peak.amplitude.toPrecision(4) + '</span></div>'
+    ).join("") : '<div class="chart-empty">No distinct non-DC spectral peaks detected.</div>';
+  }
+
+  vibrationForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const file = vibrationFile.files[0];
+    if (!file) { vibrationMessage.textContent = "Choose a CSV file first."; return; }
+    if (!apiBase) { vibrationMessage.textContent = "Connect the Python API to run signal analysis."; return; }
+    const button = document.getElementById("analyze-vibration");
+    button.disabled = true;
+    button.textContent = "Analyzing…";
+    vibrationMessage.textContent = "Reading and validating signal data…";
+    try {
+      const parsed = parseSignalCsv(await file.text());
+      vibrationMessage.textContent = "Sending " + parsed.samples.length.toLocaleString() + " samples to the Python engine…";
+      const response = await fetch(apiBase.replace(/\\/$/, "") + "/api/v1/vibration/analyze", {
+        method: "POST",
+        headers: {"Content-Type":"application/json", "Accept":"application/json"},
+        body: JSON.stringify({sampling_rate_hz: parsed.samplingRate, samples: parsed.samples})
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.detail || "HTTP " + response.status);
+      renderVibration(payload);
+      setApiStatus(true, "Connected · Vibration analysis");
+      vibrationMessage.textContent = "Analysis completed for " + file.name + ".";
+    } catch (error) {
+      vibrationMessage.textContent = "Analysis failed: " + error.message;
+      document.getElementById("vibration-state").textContent = "ANALYSIS FAILED";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Analyze signal →";
+    }
+  });
+  vibrationForm.addEventListener("reset", () => setTimeout(() => {
+    ["vib-rms","vib-peak","vib-crest","vib-kurtosis","vib-p2p","vib-mean"].forEach(id => document.getElementById(id).textContent = "—");
+    document.getElementById("vibration-state").textContent = "AWAITING DATA";
+    document.getElementById("vibration-meta").textContent = "Sample count, duration and frequency resolution will appear here.";
+    document.getElementById("vibration-spectrum").innerHTML = '<div class="chart-empty">Upload a signal to calculate its FFT spectrum.</div>';
+    document.getElementById("vibration-peaks").innerHTML = '<div class="chart-empty">No peaks available.</div>';
+    vibrationMessage.textContent = "No signal loaded.";
+  }, 0));
+
   const initialPage = location.hash.slice(1);
   navigate(pages.includes(initialPage) ? initialPage : "dashboard");
   if (!apiBase) setApiStatus(false, "Browser mode · API not connected");
