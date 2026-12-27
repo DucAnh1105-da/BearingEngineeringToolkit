@@ -19,6 +19,7 @@ cad = ["gmsh>=4.13"]
 ansys = ["ansys-mechanical-core>=0.13.5"]
 cfd = ["ansys-fluent-core>=0.45.1"]
 cfd-mesh = ["gmsh>=4.13"]
+web = ["fastapi>=0.115", "uvicorn>=0.34"]
 
 [project.scripts]
 bearing-toolkit = "bearing_toolkit.main:main"

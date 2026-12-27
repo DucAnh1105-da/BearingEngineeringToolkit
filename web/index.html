@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101722">
+  <meta name="description" content="Bearing Engineering Studio — browser-based bearing calculations and simulation workflow workspace.">
+  <title>Bearing Engineering Studio</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" aria-label="Bearing Engineering Studio home">
+        <span class="brand-mark">BE<span>•</span></span>
+        <span><strong>Bearing</strong><small>ENGINEERING STUDIO</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-page="dashboard"><span class="nav-icon">▦</span>Overview</button>
+        <button class="nav-item" data-page="bearing"><span class="nav-icon">◉</span>Bearing analysis</button>
+        <button class="nav-item" data-page="vibration"><span class="nav-icon">∿</span>Vibration</button>
+        <button class="nav-item" data-page="thermal"><span class="nav-icon">♨</span>Thermal & lubrication</button>
+        <button class="nav-item" data-page="cfd"><span class="nav-icon">◌</span>CFD workspace</button>
+        <button class="nav-item" data-page="mesh"><span class="nav-icon">⬡</span>Geometry & mesh</button>
+        <button class="nav-item" data-page="reports"><span class="nav-icon">▤</span>Reports</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="api-card">
+          <div class="api-card-top"><span class="status-dot" id="api-dot"></span><strong>Python engine</strong></div>
+          <p id="api-status">Browser mode · API not connected</p>
+          <button class="text-button" id="configure-api">Configure API ↗</button>
+        </div>
+        <a class="repo-link" href="https://github.com/DucAnh1105-da/BearingEngineeringToolkit" target="_blank" rel="noreferrer">⌘ Source repository ↗</a>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="menu-toggle" aria-label="Toggle menu">☰</button>
+          <div class="breadcrumb">Workspace <span>/</span> <strong id="breadcrumb-page">Overview</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <span class="version-pill">TOOLKIT 0.49</span>
+          <button class="icon-button" id="theme-toggle" aria-label="Toggle color theme" title="Toggle light/dark theme">☼</button>
+          <a class="avatar" href="https://github.com/DucAnh1105-da" target="_blank" rel="noreferrer" aria-label="GitHub profile">DA</a>
+        </div>
+      </header>
+
+      <section class="page-content">
+        <div class="page-heading">
+          <div><div class="eyebrow">ENGINEERING WORKSPACE / 01</div><h1 id="page-title">Engineering overview</h1><p id="page-subtitle">A unified workspace for rolling-bearing calculations and simulation preparation.</p></div>
+          <div class="heading-actions"><span class="live-label"><i></i> LOCAL WORKSPACE</span><button class="primary-button" id="quick-analysis">＋ New analysis</button></div>
+        </div>
+
+        <section class="page-view active" id="page-dashboard">
+          <div class="welcome-panel">
+            <div class="welcome-copy"><span class="eyebrow">BEARING ENGINEERING TOOLKIT</span><h2>From engineering inputs<br>to <em>verifiable insight.</em></h2><p>Explore bearing kinematics, inspect vibration signatures, and prepare simulation workflows in one place.</p><button class="outline-button" data-go="bearing">Open bearing analysis <span>→</span></button></div>
+            <div class="bearing-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="bearing-ring"><div class="bearing-inner"></div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="art-cross"></div></div>
+            <div class="welcome-index">01 <span>/ 07</span></div>
+          </div>
+
+          <div class="section-row"><div><div class="eyebrow">QUICK ACCESS</div><h2>Engineering modules</h2></div><span class="muted">Select a module to get started</span></div>
+          <div class="module-grid">
+            <button class="module-card" data-go="bearing"><span class="module-symbol">◉</span><span class="module-meta">01 / CALCULATION</span><strong>Bearing analysis</strong><small>Geometry, kinematics and characteristic frequencies.</small><span class="card-arrow">↗</span></button>
+            <button class="module-card" data-go="vibration"><span class="module-symbol">∿</span><span class="module-meta">02 / SIGNAL</span><strong>Vibration analysis</strong><small>Prepare signal workflows and frequency-domain inspection.</small><span class="card-arrow">↗</span></button>
+            <button class="module-card" data-go="thermal"><span class="module-symbol">♨</span><span class="module-meta">03 / THERMAL</span><strong>Thermal & lubrication</strong><small>Oil properties, thermal estimates and flow calculations.</small><span class="card-arrow">↗</span></button>
+            <button class="module-card" data-go="cfd"><span class="module-symbol">◌</span><span class="module-meta">04 / SIMULATION</span><strong>CFD workspace</strong><small>Prepare Fluent cases and review validation evidence.</small><span class="card-arrow">↗</span></button>
+            <button class="module-card" data-go="mesh"><span class="module-symbol">⬡</span><span class="module-meta">05 / GEOMETRY</span><strong>Geometry & mesh</strong><small>Plan geometry, named zones and mesh inspection.</small><span class="card-arrow">↗</span></button>
+            <button class="module-card" data-go="reports"><span class="module-symbol">▤</span><span class="module-meta">06 / DOCUMENTATION</span><strong>Reports</strong><small>Organize calculation outputs and simulation evidence.</small><span class="card-arrow">↗</span></button>
+          </div>
+
+          <div class="bottom-grid">
+            <article class="panel status-panel"><div class="panel-heading"><div><div class="eyebrow">PLATFORM STATUS</div><h3>System readiness</h3></div><span class="status-tag">BROWSER MVP</span></div><div class="readiness-row"><span>Frontend workspace</span><strong class="good-text">Available</strong></div><div class="readiness-row"><span>Python API</span><strong id="api-readiness">Not connected</strong></div><div class="readiness-row"><span>Ansys Fluent</span><strong class="neutral-text">External runtime</strong></div><div class="readiness-row"><span>Live solver validation</span><strong class="neutral-text">Not verified</strong></div></article>
+            <article class="panel roadmap-panel"><div class="eyebrow">DEVELOPMENT TRACK</div><h3>Hybrid platform rollout</h3><div class="roadmap-step done"><span>01</span><div><strong>Static web foundation</strong><small>Responsive workspace and theme system</small></div><b>IN PROGRESS</b></div><div class="roadmap-step"><span>02</span><div><strong>Python API integration</strong><small>FastAPI calculation endpoints</small></div><b>PLANNED</b></div><div class="roadmap-step"><span>03</span><div><strong>Simulation services</strong><small>Secure job execution and results</small></div><b>PLANNED</b></div></article>
+          </div>
+        </section>
+
+        <section class="page-view" id="page-bearing">
+          <div class="section-row"><div><div class="eyebrow">MODULE 01 / KINEMATICS</div><h2>Bearing characteristic frequencies</h2><p class="muted">Idealized ball-bearing kinematics · inner ring rotating · pure rolling assumption.</p></div><span class="status-tag">ANALYTICAL</span></div>
+          <div class="analysis-layout">
+            <form class="panel input-panel" id="bearing-form">
+              <div class="panel-heading"><div><div class="eyebrow">INPUT PARAMETERS</div><h3>Bearing geometry</h3></div><span class="step-number">01</span></div>
+              <label>Bearing designation<input name="designation" value="Demo-6205" maxlength="40"></label>
+              <div class="field-grid"><label>Bore diameter <span>(mm)</span><input name="bore" type="number" min="0.1" step="0.1" value="25" required></label><label>Outside diameter <span>(mm)</span><input name="outside" type="number" min="0.1" step="0.1" value="52" required></label></div>
+              <div class="field-grid"><label>Bearing width <span>(mm)</span><input name="width" type="number" min="0.1" step="0.1" value="15" required></label><label>Pitch diameter <span>(mm)</span><input name="pitch" type="number" min="0.1" step="0.1" value="38.5" required></label></div>
+              <div class="field-grid"><label>Ball diameter <span>(mm)</span><input name="ball" type="number" min="0.1" step="0.1" value="7.94" required></label><label>Rolling elements <span>(count)</span><input name="count" type="number" min="3" max="100" step="1" value="9" required></label></div>
+              <div class="field-grid"><label>Contact angle <span>(deg)</span><input name="angle" type="number" min="0" max="89.9" step="0.1" value="0" required></label><label>Shaft speed <span>(rpm)</span><input name="speed" type="number" min="0.1" step="1" value="1800" required></label></div>
+
+              <div class="form-actions"><button class="primary-button" type="submit">Calculate frequencies <span>→</span></button><button class="subtle-button" type="reset">Reset</button></div>
+              <p class="form-note">Calculations run locally in your browser. Connect the Python API to use the toolkit engine.</p>
+            </form>
+            <div class="results-column"><article class="panel result-panel"><div class="panel-heading"><div><div class="eyebrow">CALCULATION OUTPUT</div><h3>Characteristic frequencies</h3></div><span class="result-state" id="calc-state">EXAMPLE INPUT</span></div><div class="frequency-grid"><div class="frequency-card"><small>FTF</small><strong id="ftf">—</strong><span>Hz · Cage</span></div><div class="frequency-card"><small>BPFO</small><strong id="bpfo">—</strong><span>Hz · Outer race</span></div><div class="frequency-card"><small>BPFI</small><strong id="bpfi">—</strong><span>Hz · Inner race</span></div><div class="frequency-card"><small>BSF</small><strong id="bsf">—</strong><span>Hz · Ball spin</span></div></div><div class="chart-title"><strong>Frequency comparison</strong><span>Hz</span></div><div class="bar-chart" id="frequency-chart"><div class="chart-empty">Run the calculation to generate results.</div></div></article><article class="panel"><div class="eyebrow">MODEL ASSUMPTIONS</div><ul class="assumption-list"><li>Ball bearing with equally spaced rolling elements.</li><li>Inner ring rotates; outer ring is stationary.</li><li>Ideal pure rolling without slip or cage dynamics.</li><li>These frequencies support screening; they are not a fault diagnosis by themselves.</li></ul></article></div>
+          </div>
+        </section>
+
+        <section class="page-view placeholder-view" id="page-vibration"><div class="placeholder-icon">∿</div><div class="eyebrow">MODULE 02 / SIGNAL PROCESSING</div><h2>Vibration analysis workspace</h2><p>Signal import, sampling validation, FFT spectrum and bearing-frequency overlays will be connected to the Python toolkit in the next integration stage.</p><div class="notice">No signal has been uploaded. No diagnosis is being performed.</div><button class="outline-button" data-go="bearing">Start with bearing frequencies →</button></section>
+        <section class="page-view placeholder-view" id="page-thermal"><div class="placeholder-icon">♨</div><div class="eyebrow">MODULE 03 / THERMAL & LUBRICATION</div><h2>Thermal and lubrication workspace</h2><p>Planned API connections: lubricant viscosity-temperature models, internal-flow calculations, pressure loss, and transient thermal estimates.</p><div class="notice">Engineering models remain in the Python package; this page is an integration placeholder.</div></section>
+        <section class="page-view placeholder-view" id="page-cfd"><div class="placeholder-icon">◌</div><div class="eyebrow">MODULE 04 / COMPUTATIONAL FLUID DYNAMICS</div><h2>CFD case workspace</h2><p>Prepare case metadata, Fluent mesh requirements, boundary-condition checklists and validation evidence.</p><div class="notice warning">Fluent is an external licensed solver. GitHub Pages cannot execute Ansys or PyFluent.</div><a class="outline-button link-button" href="https://github.com/DucAnh1105-da/BearingEngineeringToolkit/tree/main/docs/methodology" target="_blank" rel="noreferrer">Browse CFD methodology ↗</a></section>
+        <section class="page-view placeholder-view" id="page-mesh"><div class="placeholder-icon">⬡</div><div class="eyebrow">MODULE 05 / CAD & DISCRETIZATION</div><h2>Geometry and mesh workspace</h2><p>Planned viewer for uploaded mesh files, named physical groups, mesh-quality summaries and geometry metadata.</p><div class="notice">3D mesh rendering and file upload are not enabled in this first web foundation.</div></section>
+        <section class="page-view placeholder-view" id="page-reports"><div class="placeholder-icon">▤</div><div class="eyebrow">MODULE 06 / ENGINEERING DOCUMENTATION</div><h2>Reports and evidence</h2><p>Future report browser for JSON/CSV results, solver metadata, checksums and reproducibility records.</p><div class="notice">No reports are stored or uploaded by this static frontend.</div></section>
+      </section>
+      <footer class="footer"><span>BEARING ENGINEERING STUDIO <i>•</i> HYBRID WEB FOUNDATION</span><span>Engineering estimates require independent verification.</span></footer>
+    </main>
+  </div>
+
+  <dialog id="api-dialog" class="config-dialog"><form method="dialog" id="api-form"><div class="panel-heading"><div><div class="eyebrow">BACKEND CONNECTION</div><h3>Connect Python engine</h3></div><button class="icon-button" value="cancel" aria-label="Close">×</button></div><p>Enter the HTTPS base URL of your deployed FastAPI service. Leave blank to use browser-only calculations.</p><label>API base URL<input id="api-url" type="url" placeholder="https://your-service.onrender.com"></label><div class="dialog-actions"><button class="subtle-button" value="cancel">Cancel</button><button class="primary-button" id="save-api" value="default">Save & test connection</button></div><p class="dialog-message" id="api-message" role="status"></p></form></dialog>
+  <script src="./app.js" defer></script>
+</body>
+</html>
