@@ -97,13 +97,11 @@ def _mesh_format(filename: str) -> str:
         "vtk": "vtk",
         "unv": "unv",
         "inp": "abaqus",
-        "med": "med",
-        "xdmf": "xdmf",
         "mesh": "medit",
     }
     if extension not in formats:
         raise ValueError(
-            "Unsupported mesh extension. Supported formats: MSH, VTU, VTK, UNV, INP, MED, XDMF."
+            "Unsupported mesh extension. Supported formats: MSH, VTU, VTK, UNV, INP."
         )
     return formats[extension]
 
