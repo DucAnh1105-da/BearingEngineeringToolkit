@@ -197,13 +197,22 @@ def analyze_vibration(payload: VibrationAnalysisRequest) -> dict[str, Any]:
     )
     normalized_power = positive_amplitudes**2
     spectral_flatness = (
-        float(np.exp(np.mean(np.log(np.maximum(normalized_power, 1e-30)))) / np.mean(normalized_power))
+        float(
+            np.exp(np.mean(np.log(np.maximum(normalized_power, 1e-30))))
+            / np.mean(normalized_power)
+        )
         if np.any(normalized_power > 0)
         else 0.0
     )
 
     nyquist = payload.sampling_rate_hz / 2.0
-    band_edges = [(10.0, 100.0), (100.0, 500.0), (500.0, 1_000.0), (1_000.0, 5_000.0), (5_000.0, 10_000.0)]
+    band_edges = [
+        (10.0, 100.0),
+        (100.0, 500.0),
+        (500.0, 1_000.0),
+        (1_000.0, 5_000.0),
+        (5_000.0, 10_000.0),
+    ]
     band_rms = []
     for lower, upper in band_edges:
         effective_upper = min(upper, nyquist)
@@ -264,10 +273,16 @@ def analyze_vibration(payload: VibrationAnalysisRequest) -> dict[str, Any]:
                 for freq, value in zip(envelope_frequency[1:], envelope_amplitude[1:], strict=True)
             ],
             "dominant_peaks": [
-                {"frequency_hz": float(envelope_frequency[index]), "amplitude": float(envelope_amplitude[index])}
+                {
+                    "frequency_hz": float(envelope_frequency[index]),
+                    "amplitude": float(envelope_amplitude[index]),
+                }
                 for index in env_candidates[:8]
             ],
-            "note": "FFT band-pass followed by analytic-signal envelope and Hann-windowed spectrum; ideal frequency-domain filter.",
+            "note": (
+                "FFT band-pass followed by analytic-signal envelope and "
+                "Hann-windowed spectrum; ideal frequency-domain filter."
+            ),
         }
 
     order_spectrum = []
@@ -317,14 +332,17 @@ def analyze_vibration(payload: VibrationAnalysisRequest) -> dict[str, Any]:
             "kurtosis": "Pearson kurtosis (Gaussian reference = 3)",
             "welch_psd": f"50% overlap; Hann window; {len(psd_segments)} averaged segments",
             "envelope": "Ideal FFT band-pass and Hilbert analytic-signal magnitude",
-            "order_spectrum": "Frequency axis divided by constant shaft frequency; not variable-speed order tracking",
+            "order_spectrum": (
+                "Frequency axis divided by constant shaft frequency; "
+                "not variable-speed order tracking"
+            ),
         },
         "limitations": [
             "FFT peak amplitudes depend on record length, windowing, and spectral leakage.",
             "Kurtosis and crest factor are screening indicators, not standalone fault diagnoses.",
             "Envelope analysis uses an ideal FFT band-pass and requires a suitable carrier band.",
-            "Order spectrum assumes constant shaft speed; variable-speed order tracking is not included.",
-            "Band RMS values are approximate spectral-bin estimates and depend on record resolution.",
+            "Order spectrum assumes constant shaft speed; variable-speed order tracking is absent.",
+            "Band RMS values are approximate and depend on record resolution.",
             "Automated fault classification is not included.",
         ],
     }
