@@ -5,3 +5,22 @@
 @media(max-width:1050px){.app-shell{grid-template-columns:215px minmax(0,1fr)}.page-content{padding:28px 25px}.topbar{padding:0 25px}.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bearing-art{right:0;opacity:.5}}
 @media(max-width:760px){.app-shell{display:block}.sidebar{position:fixed;z-index:10;left:-260px;top:0;width:245px;transition:left .2s;box-shadow:var(--shadow)}.sidebar.open{left:0}.mobile-menu{display:block}.topbar{height:57px;padding:0 15px}.page-content{padding:24px 15px 35px}.page-heading{align-items:flex-start;flex-direction:column}.heading-actions{width:100%;justify-content:space-between}.welcome-panel{padding:25px 21px;min-height:270px}.welcome-copy{max-width:80%}.welcome-copy h2{font-size:27px}.bearing-art{right:-105px;opacity:.27}.module-grid{gap:8px}.module-card{padding:13px;min-height:145px}.bottom-grid,.analysis-layout{grid-template-columns:1fr}.footer{padding:13px 15px;flex-direction:column}.version-pill{display:none}.placeholder-view{padding:27px;min-height:360px}.section-row{align-items:flex-start;flex-direction:column}.frequency-card strong{font-size:21px}}
 @media(max-width:390px){.module-grid{grid-template-columns:1fr}.module-card{min-height:125px}.welcome-copy{max-width:100%}.bearing-art{display:none}.field-grid{gap:7px}}
+
+/* Vibration analysis workspace */
+.vibration-layout{grid-template-columns:minmax(270px,.72fr) minmax(0,1.28fr)}
+.metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.metric-grid .frequency-card strong{font-size:clamp(17px,2vw,23px);overflow-wrap:anywhere}
+.signal-meta{border-top:1px solid var(--border);margin-top:13px;padding-top:12px;color:var(--muted);font:9px 'DM Mono';line-height:1.7}
+.spectrum-chart{min-height:230px;overflow:hidden;background:var(--surface-2);border:1px solid var(--border);border-radius:7px;padding:8px}
+.spectrum-chart svg{display:block;width:100%;height:auto}
+.spectrum-axis{stroke:var(--border);stroke-width:1}
+.spectrum-line{stroke:var(--accent);stroke-width:1.7;vector-effect:non-scaling-stroke}
+.spectrum-label{fill:var(--muted);font:10px 'DM Mono',monospace}
+.peak-list{display:grid;gap:6px}
+.peak-row{display:grid;grid-template-columns:25px 1fr 100px;align-items:center;gap:10px;padding:8px 10px;background:var(--surface-2);border-radius:5px;font:10px 'DM Mono';color:var(--muted)}
+.peak-row strong{color:var(--text);font-weight:600}
+.peak-row span:last-child{text-align:right}
+.input-panel input[type=file]{font:10px 'DM Sans';padding:8px}
+#analyze-vibration:disabled{opacity:.65;cursor:wait}
+@media(max-width:1050px){.vibration-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.peak-row{grid-template-columns:20px 1fr 80px}}
