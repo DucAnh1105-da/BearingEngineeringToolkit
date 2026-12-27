@@ -220,6 +220,15 @@ housing-wall,wall</textarea></label>
             <article class="panel"><div class="panel-heading"><div><div class="eyebrow">03 / PHYSICAL GROUPS</div><h3>Mesh metadata</h3></div></div><div id="mesh-groups" class="peak-list"><div class="chart-empty">No physical groups available.</div></div><div class="chart-title"><strong>Bounding box</strong><span>Source coordinate units</span></div><div id="mesh-bounds" class="peak-list"><div class="chart-empty">No geometry bounds available.</div></div></article>
           </div>
           <article class="panel">
+          <article class="panel">
+            <div class="panel-heading"><div><div class="eyebrow">04 / GMSH MESH GENERATION</div><h3>Generate a CFD pipe mesh</h3></div><span class="status-tag">GMSH</span></div>
+            <form id="mesh-generate-form" class="cfd-case-form">
+              <div class="field-grid"><label>Pipe diameter <span>(m)</span><input name="diameter_m" type="number" min="0.0001" max="2" step="any" value="0.02" required></label><label>Pipe length <span>(m)</span><input name="length_m" type="number" min="0.0001" max="20" step="any" value="0.1" required></label></div>
+              <div class="field-grid"><label>Target element size <span>(m)</span><input name="target_size_m" type="number" min="0.0001" max="0.25" step="any" value="0.005" required></label><label>Export format<select name="mesh_format"><option value="msh">Gmsh MSH</option><option value="neu">GAMBIT Neutral (.neu) for Fluent import</option></select></label></div>
+              <button class="primary-button" type="submit">Generate and download mesh</button>
+            </form>
+            <p class="form-note" id="mesh-generate-message" role="status">Creates a straight circular pipe volume with named inlet, outlet, wall and fluid physical groups. Gmsh must be installed on the API host.</p>
+          </article>
             <div class="panel-heading"><div><div class="eyebrow">04 / MESH REFINEMENT STUDY</div><h3>Generate refinement plan</h3></div><span class="status-tag">SIZING STRATEGY</span></div>
             <form id="mesh-refinement-form" class="cfd-case-form">
               <div class="field-grid"><label>Characteristic length <span>(m)</span><input name="characteristic_length_m" type="number" min="0.0000001" step="any" value="0.1" required></label><label>Global element size <span>(m)</span><input name="global_size_m" type="number" min="0.0000001" step="any" value="0.005" required></label></div>
