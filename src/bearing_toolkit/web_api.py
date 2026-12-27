@@ -9,10 +9,10 @@ from pathlib import Path
 from threading import Lock
 from typing import Annotated, Any
 
+import numpy as np
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-import numpy as np
 from pydantic import BaseModel, Field, ValidationError, model_validator
 from starlette.background import BackgroundTask
 
