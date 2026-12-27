@@ -51,3 +51,36 @@ def test_endpoint_rejects_non_ball_frequency_model() -> None:
 def test_request_rejects_invalid_geometry_values() -> None:
     with pytest.raises(ValueError):
         _payload(rolling_element_count=2)
+
+
+def test_vibration_analysis_returns_time_and_frequency_metrics() -> None:
+    import math
+
+    from bearing_toolkit.web_api import VibrationAnalysisRequest, analyze_vibration
+
+    sample_rate = 1024.0
+    samples = [
+        2.5 + 1.25 * math.sin(2.0 * math.pi * 64.0 * index / sample_rate)
+        for index in range(1024)
+    ]
+    response = analyze_vibration(
+        VibrationAnalysisRequest(sampling_rate_hz=sample_rate, samples=samples)
+    )
+    assert response["sample_count"] == 1024
+    assert response["time_domain"]["mean"] == pytest.approx(2.5, abs=1e-12)
+    assert response["time_domain"]["rms"] == pytest.approx(1.25 / math.sqrt(2), rel=1e-3)
+    assert response["dominant_peaks"][0]["frequency_hz"] == pytest.approx(64.0)
+    assert response["frequency_resolution_hz"] == pytest.approx(1.0)
+    assert response["nyquist_frequency_hz"] == pytest.approx(512.0)
+
+
+def test_vibration_analysis_rejects_non_finite_samples() -> None:
+    from bearing_toolkit.web_api import VibrationAnalysisRequest, analyze_vibration
+
+    payload = VibrationAnalysisRequest(
+        sampling_rate_hz=100.0,
+        samples=[0.0] * 15 + [float("nan")],
+    )
+    with pytest.raises(HTTPException) as error:
+        analyze_vibration(payload)
+    assert error.value.status_code == 422
