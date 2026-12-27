@@ -33,3 +33,12 @@
 .fault-marker-2{stroke:#8aa9ed}
 .fault-marker-3{stroke:#b89ae8}
 .fault-label{font:9px 'DM Mono',monospace;fill:var(--text)}
+
+/* Advanced vibration analysis */
+.compact-fields{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.feature-grid>div{padding:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;min-width:0}
+.feature-grid small{display:block;color:var(--muted);font:8px 'DM Mono',monospace;letter-spacing:.04em}
+.feature-grid strong{display:block;margin-top:6px;font:600 13px 'DM Mono',monospace;overflow-wrap:anywhere}
+#order-panel .spectrum-chart{min-height:190px}
+@media(max-width:760px){.feature-grid{grid-template-columns:1fr}.compact-fields{grid-template-columns:1fr 1fr}}
