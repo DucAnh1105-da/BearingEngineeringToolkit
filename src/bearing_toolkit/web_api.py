@@ -3,14 +3,26 @@
 from __future__ import annotations
 
 import os
+import shutil
+import tempfile
+from pathlib import Path
+from threading import Lock
 from typing import Annotated, Any
 
 import numpy as np
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field, ValidationError
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field, ValidationError, model_validator
+from starlette.background import BackgroundTask
 
 from bearing_toolkit import __version__
+from bearing_toolkit.cfd.mesh import (
+    CircularPipeMeshConfig,
+    generate_circular_pipe_mesh,
+    generate_circular_pipe_neutral_mesh,
+)
+from bearing_toolkit.cfd.pressure_drop import CircularOilFeedPassage
 from bearing_toolkit.core.bearing import BearingGeometry
 from bearing_toolkit.dynamics.frequencies import calculate_bearing_frequencies
 from bearing_toolkit.web_cae import (
@@ -43,12 +55,36 @@ class BearingFrequencyRequest(BaseModel):
     shaft_speed_rpm: float = Field(gt=0)
 
 
+class MeshGenerationRequest(BaseModel):
+    diameter_m: float = Field(gt=0, le=2.0)
+    length_m: float = Field(gt=0, le=20.0)
+    target_size_m: float = Field(gt=1e-5, le=0.25)
+    mesh_format: str = Field(default="msh", pattern="^(msh|neu)$")
+
+    @model_validator(mode="after")
+    def validate_mesh_budget(self) -> MeshGenerationRequest:
+        estimated_elements = (
+            np.pi * (self.diameter_m / 2.0) ** 2 * self.length_m
+            / self.target_size_m**3
+            * 6.0
+        )
+        if not np.isfinite(estimated_elements) or estimated_elements > 300_000:
+            raise ValueError(
+                "Requested mesh is too fine for the hosted generator; "
+                "increase target element size to keep the estimated count below 300,000."
+            )
+        return self
+
+
 class VibrationAnalysisRequest(BaseModel):
     sampling_rate_hz: float = Field(gt=0, le=2_000_000)
     samples: list[float] = Field(min_length=16, max_length=65_536)
     shaft_speed_rpm: float | None = Field(default=None, gt=0, le=1_000_000)
     envelope_low_hz: float = Field(default=500.0, ge=0)
     envelope_high_hz: float = Field(default=10_000.0, gt=0)
+
+
+GMSH_GENERATION_LOCK = Lock()
 
 
 app = FastAPI(
@@ -68,6 +104,7 @@ app.add_middleware(
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type", "Accept"],
+    expose_headers=["X-Mesh-Node-Count", "X-Mesh-Volume-Element-Count", "X-Mesh-Format"],
 )
 
 
@@ -88,6 +125,7 @@ def api_info() -> dict[str, Any]:
             "welch-power-spectral-density-and-spectral-features",
             "frequency-band-rms-and-constant-speed-order-spectrum",
             "mesh-upload-inspection-and-quality-metrics",
+            "gmsh-circular-pipe-volume-mesh-generation-in-msh-and-gambit-neutral-formats",
             "mesh-refinement-planning-and-boundary-layer-sizing",
             "cfd-case-boundary-validation",
             "laminar-pipe-and-rotating-gap-analytical-estimates",
@@ -381,6 +419,50 @@ async def mesh_inspect(file: Annotated[UploadFile, File()]) -> dict[str, Any]:
     finally:
         await file.close()
 
+
+@app.post("/api/v1/mesh/generate")
+def mesh_generate(payload: MeshGenerationRequest) -> FileResponse:
+    """Generate a straight circular pipe mesh with named CFD boundary zones."""
+    temporary_directory = tempfile.mkdtemp(prefix="bearing-toolkit-mesh-")
+    extension = payload.mesh_format
+    output_path = Path(temporary_directory) / f"circular-pipe.{extension}"
+    config = CircularPipeMeshConfig(
+        passage=CircularOilFeedPassage(
+            diameter_m=payload.diameter_m,
+            length_m=payload.length_m,
+        ),
+        target_size_m=payload.target_size_m,
+    )
+    try:
+        with GMSH_GENERATION_LOCK:
+            result = (
+                generate_circular_pipe_mesh(config, output_path)
+                if extension == "msh"
+                else generate_circular_pipe_neutral_mesh(config, output_path)
+            )
+        if result.volume_element_count <= 0 or not output_path.is_file():
+            raise RuntimeError("Gmsh did not produce a non-empty volume mesh.")
+        return FileResponse(
+            path=output_path,
+            filename=output_path.name,
+            media_type="application/octet-stream",
+            background=BackgroundTask(
+                shutil.rmtree,
+                temporary_directory,
+                ignore_errors=True,
+            ),
+            headers={
+                "X-Mesh-Node-Count": str(result.node_count),
+                "X-Mesh-Volume-Element-Count": str(result.volume_element_count),
+                "X-Mesh-Format": extension,
+            },
+        )
+    except ImportError as exc:
+        shutil.rmtree(temporary_directory, ignore_errors=True)
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except (ValueError, RuntimeError) as exc:
+        shutil.rmtree(temporary_directory, ignore_errors=True)
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 @app.post("/api/v1/mesh/refinement-plan")
 def mesh_refinement_plan(payload: RefinementPlanRequest) -> dict[str, Any]:

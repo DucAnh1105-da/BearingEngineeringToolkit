@@ -132,3 +132,60 @@ def test_vibration_envelope_reports_invalid_carrier_band() -> None:
     )
     assert response["envelope_analysis"]["available"] is False
     assert response["envelope_analysis"]["spectrum"] == []
+
+
+@pytest.mark.parametrize("mesh_format", ["msh", "neu"])
+def test_gmsh_mesh_generation_endpoint_returns_mesh_file(mesh_format: str, tmp_path) -> None:
+    from fastapi.testclient import TestClient
+
+    from bearing_toolkit.web_api import app
+
+    response = TestClient(app).post(
+        "/api/v1/mesh/generate",
+        json={
+            "diameter_m": 0.02,
+            "length_m": 0.04,
+            "target_size_m": 0.01,
+            "mesh_format": mesh_format,
+        },
+    )
+    assert response.status_code == 200, response.text
+    assert response.headers["content-disposition"].endswith(f'"circular-pipe.{mesh_format}"')
+    assert int(response.headers["x-mesh-node-count"]) > 0
+    assert int(response.headers["x-mesh-volume-element-count"]) > 0
+    assert response.content
+    if mesh_format == "msh":
+        import meshio
+
+        mesh_path = tmp_path / "generated.msh"
+        mesh_path.write_bytes(response.content)
+        inspected = meshio.read(mesh_path)
+        assert {"inlet", "outlet", "wall", "fluid"} <= set(inspected.field_data)
+
+
+def test_mesh_generation_rejects_unsupported_export_format() -> None:
+    from pydantic import ValidationError
+
+    from bearing_toolkit.web_api import MeshGenerationRequest
+
+    with pytest.raises(ValidationError):
+        MeshGenerationRequest(
+            diameter_m=0.02,
+            length_m=0.04,
+            target_size_m=0.01,
+            mesh_format="stl",
+        )
+
+
+def test_mesh_generation_rejects_excessive_element_budget() -> None:
+    from pydantic import ValidationError
+
+    from bearing_toolkit.web_api import MeshGenerationRequest
+
+    with pytest.raises(ValidationError, match="too fine"):
+        MeshGenerationRequest(
+            diameter_m=2.0,
+            length_m=20.0,
+            target_size_m=0.0001,
+            mesh_format="msh",
+        )

@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "bearing": {
+    "designation": "SYNTHETIC-6207",
+    "bearing_type": "deep_groove_ball",
+    "bore_diameter_m": 0.035,
+    "outside_diameter_m": 0.072,
+    "width_m": 0.017,
+    "pitch_diameter_m": 0.0535,
+    "rolling_element_diameter_m": 0.011,
+    "rolling_element_count": 9,
+    "contact_angle_deg": 0.0
+  },
+  "lubricant": {
+    "name": "Illustrative reference oil",
+    "density_kg_m3": 860.0,
+    "dynamic_viscosity_pa_s": 0.046,
+    "specific_heat_j_kgk": 1900.0,
+    "thermal_conductivity_w_mk": 0.13,
+    "low_temperature_c": 40.0,
+    "low_kinematic_viscosity_cst": 100.0,
+    "high_temperature_c": 100.0,
+    "high_kinematic_viscosity_cst": 10.0,
+    "density_reference_temperature_c": 40.0,
+    "volumetric_expansion_coefficient_per_k": 0.0007
+  },
+  "operating": {
+    "radial_load_n": 1200.0,
+    "load_direction_deg": 0.0,
+    "shaft_speed_rpm": 1800.0,
+    "dynamic_load_rating_n": 25000.0,
+    "life_bearing_type": "ball",
+    "operating_temperature_c": 70.0,
+    "volumetric_flow_rate_m3_s": 1.0e-5
+  },
+  "flow_passage": {
+    "cross_section_area_m2": 1.0e-4,
+    "wetted_perimeter_m": 0.04
+  },
+  "mesh": {
+    "output_path": "reports/synthetic-bearing.msh",
+    "global_mesh_size_m": 0.001
+  },
+  "thermal_boundary": {
+    "ring_thermal_conductivity_w_mk": 45.0,
+    "inner_convection_coefficient_w_m2k": 500.0,
+    "outer_convection_coefficient_w_m2k": 100.0,
+    "ambient_temperature_k": 293.15
+  }
+}

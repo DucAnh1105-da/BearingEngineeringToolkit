@@ -294,7 +294,9 @@ Start the API with the web and mesh-inspection dependencies installed:
 
 The CFD workspace provides analytical pipe and rotating-gap benchmarks, boundary
 metadata preflight, solver capability disclosure and post-processing for exported
-field CSV files. The mesh workspace accepts MSH, VTU, VTK, UNV, Abaqus INP, MED and
+field CSV files. The Mesh workspace can generate a straight circular-pipe volume mesh
+with Gmsh and export MSH or GAMBIT Neutral (.neu) for local Fluent import; generation
+is bounded by an estimated 300,000-element budget. The mesh workspace accepts MSH, VTU, VTK, UNV, Abaqus INP, MED and
 XDMF files for bounded wireframe viewing, node/element and physical-group summaries,
 triangle/tetra quality screening and refinement planning.
 
