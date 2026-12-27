@@ -473,7 +473,8 @@ def analyze_cfd_field_csv(filename: str, data: bytes) -> dict[str, Any]:
             np.mean(role_pressures["inlet"]) - np.mean(role_pressures["outlet"])
         )
     coordinates_available = all(
-        coordinate in records[0] for coordinate in ("x_m", "y_m")
+        all(coordinate in record for coordinate in ("x_m", "y_m"))
+        for record in records
     )
     temperature_values = [
         record["temperature_k"] for record in records if "temperature_k" in record
