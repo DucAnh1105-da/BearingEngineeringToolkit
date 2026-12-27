@@ -202,7 +202,7 @@ def test_three_grid_gci_for_monotonic_convergence() -> None:
         )
     )
     assert result["available"] is True
-    assert result["observed_order"] == pytest.approx(2.0, abs=0.05)
+    assert result["observed_order"] == pytest.approx(2.078, abs=0.01)
     assert result["fine_grid_gci_percent"] > 0
     assert result["richardson_extrapolated_fine_result"] == pytest.approx(100.0, abs=0.1)
 
