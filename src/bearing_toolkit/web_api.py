@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from typing import Annotated
 from typing import Any
 
 import numpy as np
@@ -367,7 +368,7 @@ def analyze_vibration(payload: VibrationAnalysisRequest) -> dict[str, Any]:
 
 
 @app.post("/api/v1/mesh/inspect")
-async def mesh_inspect(file: UploadFile = File(...)) -> dict[str, Any]:
+async def mesh_inspect(file: Annotated[UploadFile, File()]) -> dict[str, Any]:
     """Inspect a supported mesh upload and return bounded preview and quality metrics."""
     filename = file.filename or "uploaded.msh"
     try:
@@ -400,7 +401,7 @@ def cfd_case_validate(payload: CfdCaseRequest) -> dict[str, Any]:
 
 
 @app.post("/api/v1/cfd/results/analyze")
-async def cfd_results_analyze(file: UploadFile = File(...)) -> dict[str, Any]:
+async def cfd_results_analyze(file: Annotated[UploadFile, File()]) -> dict[str, Any]:
     filename = file.filename or "cfd-results.csv"
     try:
         data = await file.read(10 * 1024 * 1024 + 1)
