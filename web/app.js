@@ -7,7 +7,8 @@
   const apiForm = document.getElementById("api-form");
   const apiUrlInput = document.getElementById("api-url");
   const apiMessage = document.getElementById("api-message");
-  let apiBase = localStorage.getItem("bearingToolkitApi") || "";
+  const DEFAULT_API_BASE = "https://bearing-engineering-toolkit-api.onrender.com";
+  let apiBase = localStorage.getItem("bearingToolkitApi") || DEFAULT_API_BASE;
 
   function navigate(page) {
     if (!pages.includes(page)) page = "dashboard";
