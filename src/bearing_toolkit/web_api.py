@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import math
 import os
 from typing import Any
 
+import numpy as np
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, ValidationError
@@ -27,10 +29,15 @@ class BearingFrequencyRequest(BaseModel):
     shaft_speed_rpm: float = Field(gt=0)
 
 
+class VibrationAnalysisRequest(BaseModel):
+    sampling_rate_hz: float = Field(gt=0, le=2_000_000)
+    samples: list[float] = Field(min_length=16, max_length=65_536)
+
+
 app = FastAPI(
     title="Bearing Engineering Toolkit API",
     version=__version__,
-    description="HTTP adapter for selected analytical bearing calculations.",
+    description="HTTP adapter for analytical bearing and vibration calculations.",
 )
 
 allowed_origins = [
@@ -57,7 +64,10 @@ def api_info() -> dict[str, Any]:
     return {
         "name": "Bearing Engineering Toolkit API",
         "version": __version__,
-        "available_calculations": ["bearing-characteristic-frequencies"],
+        "available_calculations": [
+            "bearing-characteristic-frequencies",
+            "vibration-time-and-frequency-domain-analysis",
+        ],
         "solver_execution": "not exposed by this API",
     }
 
@@ -100,5 +110,81 @@ def bearing_frequencies(payload: BearingFrequencyRequest) -> dict[str, Any]:
             "Ball-bearing characteristic-frequency model.",
             "Inner ring rotates and outer ring is stationary.",
             "Ideal pure rolling without slip.",
+        ],
+    }
+
+
+@app.post("/api/v1/vibration/analyze")
+def analyze_vibration(payload: VibrationAnalysisRequest) -> dict[str, Any]:
+    """Calculate time-domain indicators and a window-corrected single-sided FFT."""
+    values = np.asarray(payload.samples, dtype=np.float64)
+    if not np.all(np.isfinite(values)):
+        raise HTTPException(status_code=422, detail="Signal samples must all be finite numbers.")
+
+    sample_count = int(values.size)
+    mean_value = float(np.mean(values))
+    centered = values - mean_value
+    peak = float(np.max(np.abs(centered)))
+    rms = float(np.sqrt(np.mean(np.square(centered))))
+    peak_to_peak = float(np.ptp(values))
+    crest_factor = peak / rms if rms > 0 else 0.0
+    variance = float(np.mean(np.square(centered)))
+    kurtosis = (
+        float(np.mean(np.power(centered, 4)) / (variance**2))
+        if variance > 0
+        else 0.0
+    )
+
+    window = np.hanning(sample_count)
+    coherent_gain = float(np.mean(window))
+    spectrum = np.fft.rfft(centered * window)
+    amplitudes = np.abs(spectrum) / (sample_count * coherent_gain)
+    if sample_count % 2 == 0:
+        amplitudes[1:-1] *= 2.0
+    else:
+        amplitudes[1:] *= 2.0
+    frequencies = np.fft.rfftfreq(sample_count, d=1.0 / payload.sampling_rate_hz)
+
+    candidates = [
+        index
+        for index in range(1, len(amplitudes) - 1)
+        if amplitudes[index] >= amplitudes[index - 1]
+        and amplitudes[index] > amplitudes[index + 1]
+    ]
+    candidates.sort(key=lambda index: amplitudes[index], reverse=True)
+    peaks = [
+        {"frequency_hz": float(frequencies[index]), "amplitude": float(amplitudes[index])}
+        for index in candidates[:8]
+    ]
+
+    return {
+        "sample_count": sample_count,
+        "sampling_rate_hz": payload.sampling_rate_hz,
+        "duration_s": (sample_count - 1) / payload.sampling_rate_hz,
+        "frequency_resolution_hz": payload.sampling_rate_hz / sample_count,
+        "nyquist_frequency_hz": payload.sampling_rate_hz / 2.0,
+        "time_domain": {
+            "mean": mean_value,
+            "rms": rms,
+            "peak": peak,
+            "peak_to_peak": peak_to_peak,
+            "crest_factor": crest_factor,
+            "kurtosis": kurtosis,
+        },
+        "spectrum": [
+            {"frequency_hz": float(frequency), "amplitude": float(amplitude)}
+            for frequency, amplitude in zip(frequencies[1:], amplitudes[1:], strict=True)
+        ],
+        "dominant_peaks": peaks,
+        "method": {
+            "detrending": "mean removal",
+            "window": "Hann",
+            "amplitude_scaling": "single-sided; coherent-gain corrected",
+            "kurtosis": "Pearson kurtosis (Gaussian reference = 3)",
+        },
+        "limitations": [
+            "FFT peak amplitudes depend on record length, windowing, and spectral leakage.",
+            "Kurtosis and crest factor are screening indicators, not standalone fault diagnoses.",
+            "Envelope demodulation and automated fault classification are not included.",
         ],
     }
