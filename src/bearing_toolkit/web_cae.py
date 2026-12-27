@@ -196,7 +196,11 @@ def inspect_mesh_bytes(filename: str, data: bytes) -> dict[str, Any]:
             quality_types.append("triangle")
         if len(preview_cells) < MAX_PREVIEW_CELLS:
             preview_cells.extend(
-                cells[: MAX_PREVIEW_CELLS - len(preview_cells), : min(cells.shape[1], 8)].tolist()
+                {
+                    "type": block.type,
+                    "nodes": row[:8].tolist(),
+                }
+                for row in cells[: MAX_PREVIEW_CELLS - len(preview_cells)]
             )
 
     if not cell_counts:
