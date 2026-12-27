@@ -103,6 +103,7 @@
               <label>CSV file<input id="vibration-file" type="file" accept=".csv,.txt,text/csv,text/plain" required></label>
               <p class="form-note">Use one column for acceleration samples, or two columns (time, acceleration). A header row is allowed. At least 16 samples are required.</p>
               <label>Sampling rate <span>(Hz; required for one-column data)</span><input id="vibration-rate" type="number" min="0.001" step="any" value="25600" required></label>
+              <div class="field-grid"><label>Shaft speed <span>(rpm; optional)</span><input id="vibration-speed" type="number" min="0.1" step="any" placeholder="e.g. 1800"></label><label>Envelope carrier band <span>(Hz)</span><div class="field-grid compact-fields"><input id="envelope-low" aria-label="Envelope lower frequency" type="number" min="0" step="any" value="500"><input id="envelope-high" aria-label="Envelope upper frequency" type="number" min="0.1" step="any" value="10000"></div></label></div>
               <div class="notice">Input must be uniformly sampled. The second column is treated as the signal when time and signal columns are provided. Acceleration units are inherited from your file.</div>
               <div class="form-actions"><button class="primary-button" type="submit" id="analyze-vibration">Analyze signal →</button><button class="subtle-button" type="reset">Clear</button></div>
               <p class="form-note" id="vibration-message" role="status">No signal loaded.</p>
@@ -124,9 +125,24 @@
                 <div class="chart-title"><strong>Dominant spectral peaks</strong><span>Top 8</span></div>
                 <div class="peak-list" id="vibration-peaks"><div class="chart-empty">No peaks available.</div></div>
               </article>
+              <article class="panel"><div class="panel-heading"><div><div class="eyebrow">IMPACT DEMODULATION</div><h3>Envelope spectrum</h3></div><span class="muted">Hz</span></div>
+                <p class="form-note" id="envelope-note">Choose a carrier band above the dominant low-frequency modulation range.</p>
+                <div class="spectrum-chart" id="envelope-spectrum"><div class="chart-empty">Envelope spectrum appears after analysis.</div></div>
+                <div class="peak-list" id="envelope-peaks"><div class="chart-empty">No envelope peaks available.</div></div>
+              </article>
+              <article class="panel"><div class="panel-heading"><div><div class="eyebrow">STATISTICAL SPECTRUM</div><h3>Welch power spectral density</h3></div><span class="muted">Signal² / Hz</span></div>
+                <div class="spectrum-chart" id="vibration-psd"><div class="chart-empty">PSD appears after analysis.</div></div>
+                <div class="feature-grid" id="spectral-features"><div><small>SPECTRAL CENTROID</small><strong>—</strong></div><div><small>RMS FREQUENCY</small><strong>—</strong></div><div><small>SPECTRAL FLATNESS</small><strong>—</strong></div></div>
+                <div class="chart-title"><strong>Frequency-band RMS</strong><span>Signal units</span></div>
+                <div class="peak-list" id="vibration-band-rms"><div class="chart-empty">No bands available.</div></div>
+              </article>
+              <article class="panel" id="order-panel"><div class="panel-heading"><div><div class="eyebrow">ROTATING MACHINERY</div><h3>Order spectrum</h3></div><span class="muted">Orders · × shaft speed</span></div>
+                <p class="form-note">Calculated only when a constant shaft speed is supplied. This is not variable-speed order tracking.</p>
+                <div class="spectrum-chart" id="vibration-order"><div class="chart-empty">Enter shaft speed to calculate order spectrum.</div></div>
+              </article>
             </div>
           </div>
-          <div class="notice warning">Screening only: RMS, crest factor, kurtosis and FFT peaks do not independently establish bearing damage. Confirm sensor units, mounting, operating speed, sampling and anti-alias filtering before interpreting results. Envelope demodulation and automated fault classification are not included.</div>
+          <div class="notice warning">Screening only: results depend on sensor units, mounting, sampling and filter-band selection. Envelope analysis uses an ideal FFT band-pass; order spectrum assumes constant speed. No variable-speed order tracking or automated fault classification is performed.</div>
         </section>
         <section class="page-view placeholder-view" id="page-thermal"><div class="placeholder-icon">♨</div><div class="eyebrow">MODULE 03 / THERMAL & LUBRICATION</div><h2>Thermal and lubrication workspace</h2><p>Planned API connections: lubricant viscosity-temperature models, internal-flow calculations, pressure loss, and transient thermal estimates.</p><div class="notice">Engineering models remain in the Python package; this page is an integration placeholder.</div></section>
         <section class="page-view placeholder-view" id="page-cfd"><div class="placeholder-icon">◌</div><div class="eyebrow">MODULE 04 / COMPUTATIONAL FLUID DYNAMICS</div><h2>CFD case workspace</h2><p>Prepare case metadata, Fluent mesh requirements, boundary-condition checklists and validation evidence.</p><div class="notice warning">Fluent is an external licensed solver. GitHub Pages cannot execute Ansys or PyFluent.</div><a class="outline-button link-button" href="https://github.com/DucAnh1105-da/BearingEngineeringToolkit/tree/main/docs/methodology" target="_blank" rel="noreferrer">Browse CFD methodology ↗</a></section>
