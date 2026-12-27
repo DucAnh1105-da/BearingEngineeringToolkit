@@ -17,7 +17,11 @@ from pydantic import BaseModel, Field, ValidationError
 
 from bearing_toolkit import __version__
 from bearing_toolkit.core.bearing import BearingGeometry
-from bearing_toolkit.cfd.mesh import CircularPipeMeshConfig, generate_circular_pipe_mesh, generate_circular_pipe_neutral_mesh
+from bearing_toolkit.cfd.mesh import (
+    CircularPipeMeshConfig,
+    generate_circular_pipe_mesh,
+    generate_circular_pipe_neutral_mesh,
+)
 from bearing_toolkit.cfd.pressure_drop import CircularOilFeedPassage
 from bearing_toolkit.dynamics.frequencies import calculate_bearing_frequencies
 from bearing_toolkit.web_cae import (
@@ -102,6 +106,7 @@ def api_info() -> dict[str, Any]:
             "welch-power-spectral-density-and-spectral-features",
             "frequency-band-rms-and-constant-speed-order-spectrum",
             "mesh-upload-inspection-and-quality-metrics",
+            "gmsh-circular-pipe-volume-mesh-generation-in-msh-and-gambit-neutral-formats",
             "mesh-refinement-planning-and-boundary-layer-sizing",
             "cfd-case-boundary-validation",
             "laminar-pipe-and-rotating-gap-analytical-estimates",
