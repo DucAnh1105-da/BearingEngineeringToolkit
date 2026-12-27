@@ -95,7 +95,39 @@
           </div>
         </section>
 
-        <section class="page-view placeholder-view" id="page-vibration"><div class="placeholder-icon">∿</div><div class="eyebrow">MODULE 02 / SIGNAL PROCESSING</div><h2>Vibration analysis workspace</h2><p>Signal import, sampling validation, FFT spectrum and bearing-frequency overlays will be connected to the Python toolkit in the next integration stage.</p><div class="notice">No signal has been uploaded. No diagnosis is being performed.</div><button class="outline-button" data-go="bearing">Start with bearing frequencies →</button></section>
+        <section class="page-view" id="page-vibration">
+          <div class="section-row"><div><div class="eyebrow">MODULE 02 / SIGNAL PROCESSING</div><h2>Vibration signal analysis</h2><p class="muted">Import a CSV time history to calculate condition indicators and inspect its single-sided FFT.</p></div><span class="status-tag">SIGNAL DIAGNOSTICS</span></div>
+          <div class="analysis-layout vibration-layout">
+            <form class="panel input-panel" id="vibration-form">
+              <div class="panel-heading"><div><div class="eyebrow">SIGNAL INPUT</div><h3>Time-history data</h3></div><span class="step-number">01</span></div>
+              <label>CSV file<input id="vibration-file" type="file" accept=".csv,.txt,text/csv,text/plain" required></label>
+              <p class="form-note">Use one column for acceleration samples, or two columns (time, acceleration). A header row is allowed. At least 16 samples are required.</p>
+              <label>Sampling rate <span>(Hz; required for one-column data)</span><input id="vibration-rate" type="number" min="0.001" step="any" value="25600" required></label>
+              <div class="notice">Input must be uniformly sampled. The second column is treated as the signal when time and signal columns are provided. Acceleration units are inherited from your file.</div>
+              <div class="form-actions"><button class="primary-button" type="submit" id="analyze-vibration">Analyze signal →</button><button class="subtle-button" type="reset">Clear</button></div>
+              <p class="form-note" id="vibration-message" role="status">No signal loaded.</p>
+            </form>
+            <div class="results-column">
+              <article class="panel"><div class="panel-heading"><div><div class="eyebrow">TIME-DOMAIN INDICATORS</div><h3>Signal condition metrics</h3></div><span class="result-state" id="vibration-state">AWAITING DATA</span></div>
+                <div class="metric-grid">
+                  <div class="frequency-card"><small>RMS</small><strong id="vib-rms">—</strong><span>Signal units</span></div>
+                  <div class="frequency-card"><small>PEAK</small><strong id="vib-peak">—</strong><span>Absolute · AC</span></div>
+                  <div class="frequency-card"><small>CREST FACTOR</small><strong id="vib-crest">—</strong><span>Peak / RMS</span></div>
+                  <div class="frequency-card"><small>KURTOSIS</small><strong id="vib-kurtosis">—</strong><span>Pearson · Gaussian = 3</span></div>
+                  <div class="frequency-card"><small>PEAK-TO-PEAK</small><strong id="vib-p2p">—</strong><span>Signal units</span></div>
+                  <div class="frequency-card"><small>MEAN</small><strong id="vib-mean">—</strong><span>Signal units</span></div>
+                </div>
+                <div class="signal-meta" id="vibration-meta">Sample count, duration and frequency resolution will appear here.</div>
+              </article>
+              <article class="panel"><div class="panel-heading"><div><div class="eyebrow">FREQUENCY DOMAIN</div><h3>Amplitude spectrum</h3></div><span class="muted">Hz</span></div>
+                <div class="spectrum-chart" id="vibration-spectrum"><div class="chart-empty">Upload a signal to calculate its FFT spectrum.</div></div>
+                <div class="chart-title"><strong>Dominant spectral peaks</strong><span>Top 8</span></div>
+                <div class="peak-list" id="vibration-peaks"><div class="chart-empty">No peaks available.</div></div>
+              </article>
+            </div>
+          </div>
+          <div class="notice warning">Screening only: RMS, crest factor, kurtosis and FFT peaks do not independently establish bearing damage. Confirm sensor units, mounting, operating speed, sampling and anti-alias filtering before interpreting results. Envelope demodulation and automated fault classification are not included.</div>
+        </section>
         <section class="page-view placeholder-view" id="page-thermal"><div class="placeholder-icon">♨</div><div class="eyebrow">MODULE 03 / THERMAL & LUBRICATION</div><h2>Thermal and lubrication workspace</h2><p>Planned API connections: lubricant viscosity-temperature models, internal-flow calculations, pressure loss, and transient thermal estimates.</p><div class="notice">Engineering models remain in the Python package; this page is an integration placeholder.</div></section>
         <section class="page-view placeholder-view" id="page-cfd"><div class="placeholder-icon">◌</div><div class="eyebrow">MODULE 04 / COMPUTATIONAL FLUID DYNAMICS</div><h2>CFD case workspace</h2><p>Prepare case metadata, Fluent mesh requirements, boundary-condition checklists and validation evidence.</p><div class="notice warning">Fluent is an external licensed solver. GitHub Pages cannot execute Ansys or PyFluent.</div><a class="outline-button link-button" href="https://github.com/DucAnh1105-da/BearingEngineeringToolkit/tree/main/docs/methodology" target="_blank" rel="noreferrer">Browse CFD methodology ↗</a></section>
         <section class="page-view placeholder-view" id="page-mesh"><div class="placeholder-icon">⬡</div><div class="eyebrow">MODULE 05 / CAD & DISCRETIZATION</div><h2>Geometry and mesh workspace</h2><p>Planned viewer for uploaded mesh files, named physical groups, mesh-quality summaries and geometry metadata.</p><div class="notice">3D mesh rendering and file upload are not enabled in this first web foundation.</div></section>
