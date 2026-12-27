@@ -11,19 +11,19 @@ from typing import Annotated, Any
 
 import numpy as np
 from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.background import BackgroundTask
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from starlette.background import BackgroundTask
 from pydantic import BaseModel, Field, ValidationError, model_validator
 
 from bearing_toolkit import __version__
-from bearing_toolkit.core.bearing import BearingGeometry
 from bearing_toolkit.cfd.mesh import (
     CircularPipeMeshConfig,
     generate_circular_pipe_mesh,
     generate_circular_pipe_neutral_mesh,
 )
 from bearing_toolkit.cfd.pressure_drop import CircularOilFeedPassage
+from bearing_toolkit.core.bearing import BearingGeometry
 from bearing_toolkit.dynamics.frequencies import calculate_bearing_frequencies
 from bearing_toolkit.web_cae import (
     CfdCaseRequest,
