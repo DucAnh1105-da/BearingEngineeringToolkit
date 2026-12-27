@@ -75,7 +75,7 @@ class GridConvergenceRequest(BaseModel):
     safety_factor: float = Field(default=1.25, ge=1.0, le=3.0)
 
     @model_validator(mode="after")
-    def validate_refinement_order(self) -> "GridConvergenceRequest":
+    def validate_refinement_order(self) -> GridConvergenceRequest:
         if not self.coarse_size_m > self.medium_size_m > self.fine_size_m:
             raise ValueError(
                 "Grid sizes must be ordered coarse > medium > fine."
