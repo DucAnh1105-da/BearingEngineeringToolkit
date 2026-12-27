@@ -149,7 +149,7 @@ def test_gmsh_mesh_generation_endpoint_returns_mesh_file(mesh_format: str, tmp_p
             "mesh_format": mesh_format,
         },
     )
-    assert response.status_code == 200
+    assert response.status_code == 200, response.text
     assert response.headers["content-disposition"].endswith(f'"circular-pipe.{mesh_format}"')
     assert int(response.headers["x-mesh-node-count"]) > 0
     assert int(response.headers["x-mesh-volume-element-count"]) > 0
