@@ -683,7 +683,43 @@
   });
   drawMesh();
 
-  document.getElementById("mesh-refinement-form").addEventListener("submit", async event => {
+  document.getElementById("mesh-generate-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = form.querySelector('button[type="submit"]');
+    const message = document.getElementById("mesh-generate-message");
+    const payload = Object.fromEntries(new FormData(form).entries());
+    for (const key of ["diameter_m", "length_m", "target_size_m"]) payload[key] = Number(payload[key]);
+    button.disabled = true;
+    message.textContent = "Generating 3D tetrahedral volume mesh with Gmsh…";
+    try {
+      if (!apiBase) throw new Error("Connect the Python API before generating a mesh.");
+      const response = await fetch(apiBase.replace(/\/$/, "") + "/api/v1/mesh/generate", {
+        method: "POST", headers: {"Content-Type":"application/json", "Accept":"application/octet-stream"},
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(error.detail || "HTTP " + response.status);
+      }
+      const blob = await response.blob();
+      if (!blob.size) throw new Error("The mesh generator returned an empty file.");
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "circular-pipe." + payload.mesh_format;
+      document.body.appendChild(link); link.click(); link.remove();
+      URL.revokeObjectURL(url);
+      const nodes = response.headers.get("X-Mesh-Node-Count");
+      const elements = response.headers.get("X-Mesh-Volume-Element-Count");
+      message.textContent = "Mesh generated and downloaded · " + numberText(nodes,0) + " nodes · " + numberText(elements,0) + " volume elements. Inspect the downloaded file above to review quality and physical groups.";
+      setApiStatus(true, "Connected · Gmsh mesh generation");
+    } catch (error) {
+      message.textContent = "Mesh generation failed: " + error.message;
+    } finally { button.disabled = false; }
+  });
+
+    document.getElementById("mesh-refinement-form").addEventListener("submit", async event => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const payload = {};
