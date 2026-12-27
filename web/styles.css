@@ -76,3 +76,5 @@ textarea{resize:vertical;line-height:1.55;font:11px 'DM Mono',monospace}
  .mesh-view-controls{align-items:flex-start;flex-direction:column}
  .mesh-hist-row{grid-template-columns:64px minmax(30px,1fr) 38px}
 }
+
+#cfd-field-canvas{display:block;width:100%;height:auto;aspect-ratio:15/7}
