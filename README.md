@@ -11,12 +11,12 @@ The project is organized around transparent engineering models with SI units, ex
 | Core | Bearing and material data models | Validated SI-oriented inputs |
 | Contact mechanics | Hertz contact | Sphere-on-flat analytical approximation |
 | Bearing calculations | Radial load distribution and basic rating life | Simplified radial loading; basic ISO 281 L10 relation |
-| Geometry and meshing | Simplified bearing assembly, bearing-specific CFD ring/rolling-element/cage descriptors, lubricant envelope, named boundary-zone registry, and Gmsh OCC oil-envelope mesh generator | Real mesh generation and reopen/topology/quality checks passed locally on Gmsh 4.13.0, 4.13.1, and 5.0.0. Published N0 GitHub Actions run [51315509512](https://github.com/DucAnh1105-da/BearingEngineeringToolkit/actions/runs/51315509512) passed on Gmsh 4.13.0 and 5.0.0 (484 passed, 0 failed, 0 skipped per job). The generator uses a documented 1% rolling-element Boolean overlap regularization; it is not a physical contact or oil-film model. No cage solids, raceway details, feed/leakage paths, transient motion, Fluent-import validation, or real solver validation. See [bearing CFD geometry](docs/methodology/bearing_cfd_geometry.md). |
+| Geometry and meshing | Browser mesh upload and bounded 3D wireframe preview (MSH/VTU/VTK/UNV/INP/MED/XDMF), triangle/tetra quality descriptors, physical-group and bounds inspection, mesh refinement sizing plan, plus simplified bearing assembly, bearing-specific CFD ring/rolling-element/cage descriptors, lubricant envelope, named boundary-zone registry, and Gmsh OCC oil-envelope mesh generator | Real mesh generation and reopen/topology/quality checks passed locally on Gmsh 4.13.0, 4.13.1, and 5.0.0. Published N0 GitHub Actions run [51315509512](https://github.com/DucAnh1105-da/BearingEngineeringToolkit/actions/runs/51315509512) passed on Gmsh 4.13.0 and 5.0.0 (484 passed, 0 failed, 0 skipped per job). The generator uses a documented 1% rolling-element Boolean overlap regularization; it is not a physical contact or oil-film model. No cage solids, raceway details, feed/leakage paths, transient motion, Fluent-import validation, or real solver validation. See [bearing CFD geometry](docs/methodology/bearing_cfd_geometry.md). |
 | Mechanical simulation | PyMechanical adapter and Static Structural preprocessing | STEP import, material assignment, mesh generation, analysis creation; no boundary conditions or solve automation yet |
 | Dynamics | Ball-bearing characteristic frequencies | FTF, BPFO, BPFI, and BSF under idealized kinematics |
 | Vibration | CSV time-history import, sampling validation, RMS/peak/peak-to-peak/crest-factor/Pearson-kurtosis indicators, Hann-windowed single-sided FFT, envelope spectrum, Welch PSD, spectral features, frequency-band RMS, constant-speed order spectrum, dominant spectral peaks, and optional FTF/BPFO/BPFI/BSF overlays | Screening analysis only; no variable-speed order tracking, automated classifier, or trend alarms. See [vibration signal analysis](docs/methodology/vibration_signal_analysis.md). |
 | Thermal | Cylindrical-wall thermal resistance | One-dimensional steady conduction and convection |
-| CFD | PyFluent session adapter, Fluent CFF mesh reader, Gmsh .msh/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, mesh preflight diagnostics, post-solve acceptance assessment, three-grid mesh-independence/GCI analysis, matched three-mesh Fluent study runner, independent residual/pressure/mass-balance convergence assessment with PyFluent monitor extraction, pressure-drop derivation from matched inlet/outlet pressure histories, strict iteration-axis alignment across residual/pressure/mass-flow monitors, live Fluent environment preflight diagnostics, atomic JSON/CSV report export, Ansys-independent analytical laminar pipe parametric benchmarks, ASTM D341 temperature-dependent lubricant viscosity, steady and transient thermal models, rotating-wall Couette preparation with viscous torque/power estimates and temperature/gap/speed sensitivity sweeps, PyFluent rotating-wall boundary automation with read-back validation, and analytical-versus-Fluent torque comparison with configurable absolute/relative tolerances, final-window rotating-wall torque monitor stability assessment, and a structured Fluent live-validation evidence manifest | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
+| CFD | Browser CFD workspace with laminar pipe and rotating-gap estimates, boundary metadata preflight, exported field CSV post-processing, plus the existing PyFluent session adapter, Fluent CFF mesh reader, Gmsh .msh/GAMBIT-neutral pipe mesh generator, laminar pipe workflow, mesh preflight diagnostics, post-solve acceptance assessment, three-grid mesh-independence/GCI analysis, matched three-mesh Fluent study runner, independent residual/pressure/mass-balance convergence assessment with PyFluent monitor extraction, pressure-drop derivation from matched inlet/outlet pressure histories, strict iteration-axis alignment across residual/pressure/mass-flow monitors, live Fluent environment preflight diagnostics, atomic JSON/CSV report export, Ansys-independent analytical laminar pipe parametric benchmarks, ASTM D341 temperature-dependent lubricant viscosity, steady and transient thermal models, rotating-wall Couette preparation with viscous torque/power estimates and temperature/gap/speed sensitivity sweeps, PyFluent rotating-wall boundary automation with read-back validation, and analytical-versus-Fluent torque comparison with configurable absolute/relative tolerances, final-window rotating-wall torque monitor stability assessment, and a structured Fluent live-validation evidence manifest | Constant-property oil, laminar model, boundary setup, steady solve, analytical pressure comparison, and named-zone validation; live Fluent run remains unverified |
 | Lubrication flow | Passage velocity, hydraulic diameter, Reynolds number, mass flow, and laminar oil-feed pressure loss | Preliminary steady internal-flow calculations and straight circular-tube Hagen–Poiseuille model |
 
 ## Installation
@@ -34,6 +34,7 @@ Optional capabilities can be installed separately:
     python -m pip install -e ".[ansys]"
     python -m pip install -e ".[cfd]"
     python -m pip install -e ".[cfd-mesh]"
+    python -m pip install -e ".[web]"
 
 The Ansys extras require a separately installed and licensed Ansys product. Installing the Python package does not install Ansys Mechanical or Fluent.
 
@@ -282,3 +283,22 @@ window-corrected FFT spectrum. Calculate bearing characteristic frequencies in t
 Bearing analysis module first to enable their reference overlays in the vibration plot.
 The web analysis requires the hosted Python API; it does not persist uploaded files.
 See [the signal-processing method and limitations](docs/methodology/vibration_signal_analysis.md).
+
+
+## CFD and mesh web workspaces
+
+Start the API with the web and mesh-inspection dependencies installed:
+
+    python -m pip install -e ".[web]"
+    uvicorn bearing_toolkit.web_api:app --reload
+
+The CFD workspace provides analytical pipe and rotating-gap benchmarks, boundary
+metadata preflight, solver capability disclosure and post-processing for exported
+field CSV files. The mesh workspace accepts MSH, VTU, VTK, UNV, Abaqus INP, MED and
+XDMF files for bounded wireframe viewing, node/element and physical-group summaries,
+triangle/tetra quality screening and refinement planning.
+
+See [CFD and Mesh Web Workspaces](docs/methodology/cfd_mesh_web_workspaces.md) for
+API routes, equations, supported formats, upload limits and verification boundaries.
+The hosted API does not execute Fluent. A separately authenticated local Ansys agent
+is required for interactive licensed solver execution.
