@@ -152,7 +152,7 @@
   function parseSignalCsv(text) {
     const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(line => line.trim());
     if (lines.length < 16) throw new Error("The CSV file must contain at least 16 data rows.");
-    const delimiter = lines[0].includes(";") ? ";" : lines[0].includes("\t") ? "\\t" : ",";
+    const delimiter = lines[0].includes(";") ? ";" : lines[0].includes("\t") ? "\t" : ",";
     const rows = [];
     for (const line of lines) {
       const cells = line.split(delimiter).map(cell => cell.trim().replace(/^["']|["']$/g, ""));
