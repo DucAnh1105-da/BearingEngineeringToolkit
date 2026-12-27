@@ -141,6 +141,7 @@
     }
   });
   form.addEventListener("reset", () => setTimeout(() => {
+    latestBearingFrequencies = null;
     ["ftf","bpfo","bpfi","bsf"].forEach(id => document.getElementById(id).textContent = "—");
     document.getElementById("calc-state").textContent = "EXAMPLE INPUT";
     document.getElementById("frequency-chart").innerHTML = '<div class="chart-empty">Run the calculation to generate results.</div>';
