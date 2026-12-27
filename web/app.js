@@ -9,6 +9,8 @@
   const apiMessage = document.getElementById("api-message");
   const DEFAULT_API_BASE = "https://bearing-engineering-toolkit-api.onrender.com";
   let apiBase = localStorage.getItem("bearingToolkitApi") || DEFAULT_API_BASE;
+  let latestBearingFrequencies = null;
+  let latestVibrationResult = null;
 
   function navigate(page) {
     if (!pages.includes(page)) page = "dashboard";
@@ -95,6 +97,7 @@
     };
   }
   function renderResults(result, source) {
+    latestBearingFrequencies = result;
     const entries = [
       ["FTF", result.fundamental_train_frequency_hz],
       ["BPFO", result.ball_pass_frequency_outer_hz],
@@ -185,6 +188,7 @@
   }
 
   function renderVibration(result) {
+    latestVibrationResult = result;
     const metrics = result.time_domain;
     const ids = {
       "vib-rms": metrics.rms, "vib-peak": metrics.peak,
@@ -213,10 +217,26 @@
       const y = top + (1 - point.amplitude / maxAmplitude) * plotHeight;
       return x.toFixed(1) + "," + y.toFixed(1);
     }).join(" ");
+    let overlayLines = "";
+    const overlayEnabled = document.getElementById("vibration-bearing-overlay").checked;
+    if (overlayEnabled && latestBearingFrequencies) {
+      const markers = [
+        ["FTF", latestBearingFrequencies.fundamental_train_frequency_hz],
+        ["BPFO", latestBearingFrequencies.ball_pass_frequency_outer_hz],
+        ["BPFI", latestBearingFrequencies.ball_pass_frequency_inner_hz],
+        ["BSF", latestBearingFrequencies.ball_spin_frequency_hz]
+      ];
+      overlayLines = markers.filter(([, frequency]) => frequency > 0 && frequency <= maxFrequency).map(([label, frequency], index) => {
+        const x = left + frequency / maxFrequency * plotWidth;
+        return '<line x1="' + x.toFixed(1) + '" y1="' + top + '" x2="' + x.toFixed(1) + '" y2="' + (height-bottom) + '" class="fault-marker fault-marker-' + index + '"/>' +
+          '<text x="' + (x + 3).toFixed(1) + '" y="' + (top + 12 + index * 12) + '" class="fault-label">' + label + '</text>';
+      }).join("");
+    }
     document.getElementById("vibration-spectrum").innerHTML =
-      '<svg viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="Single-sided FFT amplitude spectrum">' +
+      '<svg viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="Single-sided FFT amplitude spectrum with optional bearing frequency markers">' +
       '<line x1="' + left + '" y1="' + (height-bottom) + '" x2="' + (width-right) + '" y2="' + (height-bottom) + '" class="spectrum-axis"/>' +
       '<line x1="' + left + '" y1="' + top + '" x2="' + left + '" y2="' + (height-bottom) + '" class="spectrum-axis"/>' +
+      overlayLines +
       '<polyline points="' + coords + '" class="spectrum-line" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
       '<text x="' + left + '" y="' + (height-10) + '" class="spectrum-label">0</text>' +
       '<text x="' + (width-right) + '" y="' + (height-10) + '" text-anchor="end" class="spectrum-label">' + maxFrequency.toFixed(0) + ' Hz</text>' +
@@ -227,6 +247,10 @@
       '<div class="peak-row"><span>' + (index + 1) + '</span><strong>' + peak.frequency_hz.toFixed(3) + ' Hz</strong><span>' + peak.amplitude.toPrecision(4) + '</span></div>'
     ).join("") : '<div class="chart-empty">No distinct non-DC spectral peaks detected.</div>';
   }
+
+  document.getElementById("vibration-bearing-overlay").addEventListener("change", () => {
+    if (latestVibrationResult) renderVibration(latestVibrationResult);
+  });
 
   vibrationForm.addEventListener("submit", async event => {
     event.preventDefault();
