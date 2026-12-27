@@ -84,3 +84,51 @@ def test_vibration_analysis_rejects_non_finite_samples() -> None:
     with pytest.raises(HTTPException) as error:
         analyze_vibration(payload)
     assert error.value.status_code == 422
+
+
+def test_vibration_envelope_psd_bands_and_order_analysis() -> None:
+    import math
+
+    from bearing_toolkit.web_api import VibrationAnalysisRequest, analyze_vibration
+
+    sample_rate = 16_384.0
+    shaft_speed_rpm = 1800.0
+    samples = []
+    for index in range(4096):
+        time_s = index / sample_rate
+        modulation = 1.0 + 0.6 * math.sin(2.0 * math.pi * 30.0 * time_s)
+        carrier = math.sin(2.0 * math.pi * 2000.0 * time_s)
+        samples.append(modulation * carrier)
+    response = analyze_vibration(
+        VibrationAnalysisRequest(
+            sampling_rate_hz=sample_rate,
+            samples=samples,
+            shaft_speed_rpm=shaft_speed_rpm,
+            envelope_low_hz=1500.0,
+            envelope_high_hz=2500.0,
+        )
+    )
+    assert response["envelope_analysis"]["available"] is True
+    envelope_peak = response["envelope_analysis"]["dominant_peaks"][0]
+    assert envelope_peak["frequency_hz"] == pytest.approx(30.0, abs=5.0)
+    assert response["welch_psd"]
+    assert response["spectral_features"]["centroid_hz"] > 0
+    assert response["band_rms"]
+    assert response["order_spectrum"]
+    order_peak = max(response["order_spectrum"], key=lambda item: item["amplitude"])
+    assert order_peak["order"] == pytest.approx(2000.0 / 30.0, abs=1.0)
+
+
+def test_vibration_envelope_reports_invalid_carrier_band() -> None:
+    from bearing_toolkit.web_api import VibrationAnalysisRequest, analyze_vibration
+
+    response = analyze_vibration(
+        VibrationAnalysisRequest(
+            sampling_rate_hz=100.0,
+            samples=[float(index % 3) for index in range(128)],
+            envelope_low_hz=500.0,
+            envelope_high_hz=10_000.0,
+        )
+    )
+    assert response["envelope_analysis"]["available"] is False
+    assert response["envelope_analysis"]["spectrum"] == []
