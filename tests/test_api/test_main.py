@@ -134,7 +134,8 @@ def test_vibration_envelope_reports_invalid_carrier_band() -> None:
     assert response["envelope_analysis"]["spectrum"] == []
 
 
-def test_gmsh_mesh_generation_endpoint_returns_neutral_or_msh_file() -> None:
+@pytest.mark.parametrize("mesh_format", ["msh", "neu"])
+def test_gmsh_mesh_generation_endpoint_returns_mesh_file(mesh_format: str) -> None:
     from fastapi.testclient import TestClient
 
     from bearing_toolkit.web_api import app
@@ -145,11 +146,11 @@ def test_gmsh_mesh_generation_endpoint_returns_neutral_or_msh_file() -> None:
             "diameter_m": 0.02,
             "length_m": 0.04,
             "target_size_m": 0.01,
-            "mesh_format": "msh",
+            "mesh_format": mesh_format,
         },
     )
     assert response.status_code == 200
-    assert response.headers["content-disposition"].endswith('"circular-pipe.msh"')
+    assert response.headers["content-disposition"].endswith(f'"circular-pipe.{mesh_format}"')
     assert int(response.headers["x-mesh-node-count"]) > 0
     assert int(response.headers["x-mesh-volume-element-count"]) > 0
     assert response.content
