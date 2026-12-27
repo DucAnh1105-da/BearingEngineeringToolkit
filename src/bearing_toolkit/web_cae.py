@@ -65,6 +65,27 @@ class RotatingGapRequest(BaseModel):
     dynamic_viscosity_pa_s: float = Field(gt=0)
 
 
+class GridConvergenceRequest(BaseModel):
+    coarse_size_m: float = Field(gt=0)
+    medium_size_m: float = Field(gt=0)
+    fine_size_m: float = Field(gt=0)
+    coarse_result: float
+    medium_result: float
+    fine_result: float
+    safety_factor: float = Field(default=1.25, ge=1.0, le=3.0)
+
+    @model_validator(mode="after")
+    def validate_refinement_order(self) -> "GridConvergenceRequest":
+        if not self.coarse_size_m > self.medium_size_m > self.fine_size_m:
+            raise ValueError(
+                "Grid sizes must be ordered coarse > medium > fine."
+            )
+        values = (self.coarse_result, self.medium_result, self.fine_result)
+        if not all(math.isfinite(value) for value in values):
+            raise ValueError("Grid results must be finite.")
+        return self
+
+
 class CfdBoundaryZone(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     role: str = Field(min_length=1, max_length=40)
@@ -515,6 +536,100 @@ def analyze_cfd_field_csv(filename: str, data: bytes) -> dict[str, Any]:
                 "documented by the solver user."
             ),
         ],
+    }
+
+
+def analyze_grid_convergence(payload: GridConvergenceRequest) -> dict[str, Any]:
+    """Estimate observed order and fine-grid GCI for three monotonically converged grids."""
+    coarse, medium, fine = (
+        payload.coarse_result,
+        payload.medium_result,
+        payload.fine_result,
+    )
+    delta_coarse_medium = coarse - medium
+    delta_medium_fine = medium - fine
+    if delta_coarse_medium * delta_medium_fine <= 0:
+        return {
+            "available": False,
+            "convergence_type": "oscillatory_or_non_monotonic",
+            "note": (
+                "The three results do not show monotonic convergence. "
+                "Do not report a standard monotonic Richardson/GCI estimate."
+            ),
+        }
+    if abs(fine) <= 1e-15:
+        return {
+            "available": False,
+            "convergence_type": "zero_fine_result",
+            "note": "Relative GCI is undefined when the fine-grid result is zero.",
+        }
+
+    ratio_21 = payload.coarse_size_m / payload.medium_size_m
+    ratio_32 = payload.medium_size_m / payload.fine_size_m
+    observed_ratio = abs(delta_coarse_medium / delta_medium_fine)
+
+    def residual(order: float) -> float:
+        numerator = ratio_21**order - 1.0
+        denominator = ratio_32**order - 1.0
+        return numerator / denominator - observed_ratio
+
+    lower, upper = 0.01, 10.0
+    lower_value, upper_value = residual(lower), residual(upper)
+    if lower_value * upper_value > 0:
+        return {
+            "available": False,
+            "convergence_type": "order_not_bracketed",
+            "refinement_ratio_21": ratio_21,
+            "refinement_ratio_32": ratio_32,
+            "note": "Observed order could not be bracketed between 0.01 and 10.",
+        }
+    for _ in range(100):
+        middle_order = 0.5 * (lower + upper)
+        middle_value = residual(middle_order)
+        if abs(middle_value) < 1e-12:
+            lower = upper = middle_order
+            break
+        if lower_value * middle_value <= 0:
+            upper, upper_value = middle_order, middle_value
+        else:
+            lower, lower_value = middle_order, middle_value
+    observed_order = 0.5 * (lower + upper)
+    denominator_32 = ratio_32**observed_order - 1.0
+    denominator_21 = ratio_21**observed_order - 1.0
+    extrapolated_fine = fine + (fine - medium) / denominator_32
+    gci_fine = (
+        payload.safety_factor
+        * abs((fine - medium) / fine)
+        / denominator_32
+        * 100.0
+    )
+    gci_medium = (
+        payload.safety_factor
+        * abs((medium - coarse) / medium)
+        / denominator_21
+        * 100.0
+        if abs(medium) > 1e-15 else None
+    )
+    asymptotic_ratio = (
+        gci_medium / (ratio_21**observed_order * gci_fine)
+        if gci_medium is not None and gci_fine > 0 else None
+    )
+    return {
+        "available": True,
+        "convergence_type": "monotonic",
+        "observed_order": observed_order,
+        "refinement_ratio_21": ratio_21,
+        "refinement_ratio_32": ratio_32,
+        "richardson_extrapolated_fine_result": extrapolated_fine,
+        "fine_grid_gci_percent": gci_fine,
+        "medium_grid_gci_percent": gci_medium,
+        "asymptotic_range_ratio": asymptotic_ratio,
+        "safety_factor": payload.safety_factor,
+        "note": (
+            "Three-grid scalar Richardson/GCI estimate. It does not establish "
+            "mesh quality, solver convergence, physical validity or spatial error "
+            "for fields not represented by the supplied scalar."
+        ),
     }
 
 
