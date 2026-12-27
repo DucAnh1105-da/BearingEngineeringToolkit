@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-import io
+import tempfile
+from pathlib import Path
 
 import meshio
 import numpy as np
@@ -31,9 +32,10 @@ def _tetra_vtu_bytes() -> bytes:
         ]),
         cells=[("tetra", np.array([[0, 1, 2, 3]]))],
     )
-    buffer = io.BytesIO()
-    meshio.write(buffer, mesh, file_format="vtu")
-    return buffer.getvalue()
+    with tempfile.TemporaryDirectory() as temporary_directory:
+        mesh_path = Path(temporary_directory) / "unit-tetra.vtu"
+        meshio.write(mesh_path, mesh, file_format="vtu")
+        return mesh_path.read_bytes()
 
 
 def test_mesh_inspection_reports_tetra_quality_and_preview() -> None:
