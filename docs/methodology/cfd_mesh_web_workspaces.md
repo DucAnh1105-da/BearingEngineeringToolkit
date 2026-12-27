@@ -62,8 +62,11 @@ unauthenticated command-execution endpoint to the public API.
 
 The CFD CSV analyzer accepts pressure_pa, velocity_x_m_s, velocity_y_m_s and
 velocity_z_m_s columns, calculates sample-level pressure and velocity magnitude
-statistics and returns a bounded sample preview. Results are not volume-weighted;
-the service does not reconstruct contours or interpolate a spatial field. Pressure
+statistics and returns a bounded sample preview. Optional x_m and y_m columns enable
+a spatial sample scatter plot with velocity vectors; optional z_m and temperature_k
+are retained in the preview/statistics. If boundary_role labels include inlet and
+outlet, sample-mean pressure drop is reported. Results are not volume-weighted; the
+service does not reconstruct contours or interpolate a spatial field. Pressure
 reference and field location (cell or node) must be documented by the solver export.
 
 ## API endpoints
