@@ -9,7 +9,6 @@ from __future__ import annotations
 import csv
 import io
 import math
-from collections import Counter
 from typing import Any
 
 import numpy as np
@@ -31,7 +30,7 @@ class RefinementPlanRequest(BaseModel):
     kinematic_viscosity_m2_s: float | None = Field(default=None, gt=0)
 
     @model_validator(mode="after")
-    def validate_wall_inputs(self) -> "RefinementPlanRequest":
+    def validate_wall_inputs(self) -> RefinementPlanRequest:
         supplied = (
             self.target_y_plus,
             self.friction_velocity_m_s,
@@ -82,7 +81,7 @@ class CfdCaseRequest(BaseModel):
     energy_equation: bool = False
 
     @model_validator(mode="after")
-    def validate_zone_names(self) -> "CfdCaseRequest":
+    def validate_zone_names(self) -> CfdCaseRequest:
         names = [zone.name.casefold() for zone in self.boundary_zones]
         if len(names) != len(set(names)):
             raise ValueError("Boundary zone names must be unique.")
@@ -368,7 +367,10 @@ def validate_cfd_case(payload: CfdCaseRequest) -> dict[str, Any]:
     roles = [zone.role.lower() for zone in payload.boundary_zones]
     names = [zone.name for zone in payload.boundary_zones]
     checks = [
-        {"name": "unique_boundary_names", "passed": len(names) == len(set(n.casefold() for n in names))},
+        {
+            "name": "unique_boundary_names",
+            "passed": len(names) == len(set(n.casefold() for n in names)),
+        },
         {"name": "inlet_zone", "passed": "inlet" in roles},
         {"name": "outlet_zone", "passed": "outlet" in roles},
         {"name": "wall_zone", "passed": "wall" in roles or "rotating_wall" in roles},
@@ -384,9 +386,13 @@ def validate_cfd_case(payload: CfdCaseRequest) -> dict[str, Any]:
             "treatment and y+ suitability still require engineering review."
         )
     if payload.analysis_type == "transient":
-        warnings.append("Transient time-step, Courant number and temporal convergence are not validated.")
+        warnings.append(
+            "Transient time-step, Courant number and temporal convergence are not validated."
+        )
     if not payload.energy_equation:
-        warnings.append("Energy equation is disabled; temperature and heat-transfer outputs are unavailable.")
+        warnings.append(
+            "Energy equation is disabled; temperature and heat-transfer outputs are unavailable."
+        )
     return {
         "case_name": payload.case_name,
         "solver": payload.solver,
@@ -401,7 +407,10 @@ def validate_cfd_case(payload: CfdCaseRequest) -> dict[str, Any]:
         "ready_for_solver_review": all(item["passed"] for item in checks),
         "warnings": warnings,
         "solver_execution": "not_started",
-        "note": "This endpoint validates case metadata only; it does not write or run a Fluent case.",
+        "note": (
+            "This endpoint validates case metadata only; it does not write "
+            "or run a Fluent case."
+        ),
     }
 
 
@@ -417,7 +426,10 @@ def analyze_cfd_field_csv(filename: str, data: bytes) -> dict[str, Any]:
         raise ValueError("CSV requires a header row.")
     required = {"pressure_pa", "velocity_x_m_s", "velocity_y_m_s", "velocity_z_m_s"}
     if not required.issubset(set(reader.fieldnames)):
-        raise ValueError("Required columns: pressure_pa, velocity_x_m_s, velocity_y_m_s, velocity_z_m_s.")
+        raise ValueError(
+            "Required columns: pressure_pa, velocity_x_m_s, "
+            "velocity_y_m_s, velocity_z_m_s."
+        )
     records = []
     for row_number, row in enumerate(reader, start=2):
         try:
@@ -455,7 +467,10 @@ def analyze_cfd_field_csv(filename: str, data: bytes) -> dict[str, Any]:
         "limitations": [
             "CSV statistics describe exported samples/cells and are not volume-weighted.",
             "No spatial interpolation or contour reconstruction is performed.",
-            "Pressure reference and exported field locations must be documented by the solver user.",
+            (
+                "Pressure reference and exported field locations must be "
+                "documented by the solver user."
+            ),
         ],
     }
 
@@ -472,7 +487,8 @@ def solver_capabilities() -> dict[str, Any]:
         "python_package_available": available,
         "execution_enabled": False,
         "reason": (
-            "The hosted API does not have an Ansys license or a user-controlled local solver runtime. "
+            "The hosted API does not have an Ansys license or a user-controlled "
+            "local solver runtime. "
             "Solver execution is intentionally disabled rather than simulated."
         ),
         "next_requirement": (
