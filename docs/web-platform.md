@@ -41,6 +41,6 @@
 
 Open `web/index.html` in a browser or serve the folder with any static HTTP server. Browser-only calculation works without Python. For the API, install `.[web]` and run:
 
-    uvicorn api.main:app --reload
+    uvicorn bearing_toolkit.web_api:app --reload
 
 Then open `http://127.0.0.1:8000/docs` and configure `http://127.0.0.1:8000` in the frontend. Browser CORS is enabled by `FRONTEND_ORIGINS`.
