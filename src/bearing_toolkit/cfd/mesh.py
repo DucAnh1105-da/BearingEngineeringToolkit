@@ -64,7 +64,8 @@ def _generate_circular_pipe_mesh(
 
     owns_session = not gmsh.isInitialized()
     if owns_session:
-        gmsh.initialize()
+        # The API may call Gmsh from a worker thread; do not install a main-thread SIGINT handler.
+        gmsh.initialize(interruptible=False)
 
     try:
         gmsh.model.add("circular_oil_feed")
