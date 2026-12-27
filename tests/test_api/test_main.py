@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 from fastapi import HTTPException
 
-from api.main import BearingFrequencyRequest, bearing_frequencies, health
+from bearing_toolkit.web_api import BearingFrequencyRequest, bearing_frequencies, health
 
 
 def _payload(**overrides: object) -> BearingFrequencyRequest:
