@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 import io
 import math
+import tempfile
 from typing import Any
 
 import numpy as np
@@ -168,7 +169,13 @@ def inspect_mesh_bytes(filename: str, data: bytes) -> dict[str, Any]:
         raise ValueError("Mesh file exceeds the 20 MiB upload limit.")
     import meshio
 
-    mesh = meshio.read(io.BytesIO(data), file_format=_mesh_format(filename))
+    mesh_format = _mesh_format(filename)
+    suffix = "." + filename.rsplit(".", 1)[-1].lower()
+    with tempfile.TemporaryDirectory() as temporary_directory:
+        mesh_path = f"{temporary_directory}/upload{suffix}"
+        with open(mesh_path, "wb") as mesh_file:
+            mesh_file.write(data)
+        mesh = meshio.read(mesh_path, file_format=mesh_format)
     points = np.asarray(mesh.points, dtype=np.float64)
     if points.ndim != 2 or points.shape[1] < 3 or not np.all(np.isfinite(points)):
         raise ValueError("Mesh coordinates must be finite 3D points.")
@@ -222,7 +229,7 @@ def inspect_mesh_bytes(filename: str, data: bytes) -> dict[str, Any]:
     }
     return {
         "filename": filename,
-        "format": _mesh_format(filename),
+        "format": mesh_format,
         "node_count": int(len(points3)),
         "element_count": int(sum(cell_counts.values())),
         "cell_counts": cell_counts,
