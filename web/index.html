@@ -83,9 +83,11 @@
             <form class="panel input-panel" id="bearing-form">
               <div class="panel-heading"><div><div class="eyebrow">INPUT PARAMETERS</div><h3>Bearing geometry</h3></div><span class="step-number">01</span></div>
               <label>Bearing designation<input name="designation" value="Demo-6205" maxlength="40"></label>
-              <div class="field-grid"><label>Pitch diameter <span>(mm)</span><input name="pitch" type="number" min="0.1" step="0.1" value="38.5" required></label><label>Ball diameter <span>(mm)</span><input name="ball" type="number" min="0.1" step="0.1" value="7.94" required></label></div>
-              <div class="field-grid"><label>Rolling elements <span>(count)</span><input name="count" type="number" min="3" max="100" step="1" value="9" required></label><label>Contact angle <span>(deg)</span><input name="angle" type="number" min="0" max="89.9" step="0.1" value="0" required></label></div>
-              <label>Shaft speed <span>(rpm)</span><input name="speed" type="number" min="0.1" step="1" value="1800" required></label>
+              <div class="field-grid"><label>Bore diameter <span>(mm)</span><input name="bore" type="number" min="0.1" step="0.1" value="25" required></label><label>Outside diameter <span>(mm)</span><input name="outside" type="number" min="0.1" step="0.1" value="52" required></label></div>
+              <div class="field-grid"><label>Bearing width <span>(mm)</span><input name="width" type="number" min="0.1" step="0.1" value="15" required></label><label>Pitch diameter <span>(mm)</span><input name="pitch" type="number" min="0.1" step="0.1" value="38.5" required></label></div>
+              <div class="field-grid"><label>Ball diameter <span>(mm)</span><input name="ball" type="number" min="0.1" step="0.1" value="7.94" required></label><label>Rolling elements <span>(count)</span><input name="count" type="number" min="3" max="100" step="1" value="9" required></label></div>
+              <div class="field-grid"><label>Contact angle <span>(deg)</span><input name="angle" type="number" min="0" max="89.9" step="0.1" value="0" required></label><label>Shaft speed <span>(rpm)</span><input name="speed" type="number" min="0.1" step="1" value="1800" required></label></div>
+
               <div class="form-actions"><button class="primary-button" type="submit">Calculate frequencies <span>→</span></button><button class="subtle-button" type="reset">Reset</button></div>
               <p class="form-note">Calculations run locally in your browser. Connect the Python API to use the toolkit engine.</p>
             </form>
