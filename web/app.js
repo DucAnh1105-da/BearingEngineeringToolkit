@@ -80,7 +80,7 @@
     const pitch = values.pitch / 1000, ball = values.ball / 1000;
     const count = values.count, angle = values.angle * Math.PI / 180;
     const speedHz = values.speed / 60;
-    if (!(pitch > 0 && ball > 0 && ball < pitch && count >= 3 && Number.isInteger(count) && values.speed > 0 && values.angle >= 0 && values.angle < 90)) {
+    if (!(values.bore > 0 && values.bore < values.pitch && values.pitch < values.outside && values.width > 0 && pitch > 0 && ball > 0 && ball < pitch && count >= 3 && Number.isInteger(count) && values.speed > 0 && values.angle >= 0 && values.angle < 90)) {
       throw new Error("Check inputs: 0 < ball diameter < pitch diameter, at least 3 balls, positive speed and angle below 90°.");
     }
     const ratio = ball / pitch;
@@ -109,7 +109,7 @@
   }
   function readForm() {
     const data = new FormData(form);
-    return {designation:String(data.get("designation") || ""),pitch:Number(data.get("pitch")),ball:Number(data.get("ball")),count:Number(data.get("count")),angle:Number(data.get("angle")),speed:Number(data.get("speed"))};
+    return {designation:String(data.get("designation") || ""),bore:Number(data.get("bore")),outside:Number(data.get("outside")),width:Number(data.get("width")),pitch:Number(data.get("pitch")),ball:Number(data.get("ball")),count:Number(data.get("count")),angle:Number(data.get("angle")),speed:Number(data.get("speed"))};
   }
   form.addEventListener("submit", async event => {
     event.preventDefault();
@@ -121,7 +121,7 @@
         try {
           const response = await fetch(apiBase.replace(/\/$/, "") + "/api/v1/bearing/frequencies", {
             method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
-            body:JSON.stringify({designation:input.designation,bearing_type:"ball",bore_diameter_m:input.pitch/2000,outside_diameter_m:input.pitch/1000*1.5,width_m:input.pitch/1000*.3,pitch_diameter_m:input.pitch/1000,rolling_element_diameter_m:input.ball/1000,rolling_element_count:input.count,contact_angle_deg:input.angle,shaft_speed_rpm:input.speed})
+            body:JSON.stringify({designation:input.designation,bearing_type:"ball",bore_diameter_m:input.bore/1000,outside_diameter_m:input.outside/1000,width_m:input.width/1000,pitch_diameter_m:input.pitch/1000,rolling_element_diameter_m:input.ball/1000,rolling_element_count:input.count,contact_angle_deg:input.angle,shaft_speed_rpm:input.speed})
           });
           if (!response.ok) throw new Error("HTTP " + response.status);
           const payload = await response.json();
