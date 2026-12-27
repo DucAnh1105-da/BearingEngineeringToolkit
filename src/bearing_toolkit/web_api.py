@@ -3,15 +3,22 @@
 from __future__ import annotations
 
 import os
+import shutil
+import tempfile
+from pathlib import Path
 from typing import Annotated, Any
 
 import numpy as np
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.background import BackgroundTask
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, ValidationError
 
 from bearing_toolkit import __version__
 from bearing_toolkit.core.bearing import BearingGeometry
+from bearing_toolkit.cfd.mesh import CircularPipeMeshConfig, generate_circular_pipe_mesh, generate_circular_pipe_neutral_mesh
+from bearing_toolkit.cfd.pressure_drop import CircularOilFeedPassage
 from bearing_toolkit.dynamics.frequencies import calculate_bearing_frequencies
 from bearing_toolkit.web_cae import (
     CfdCaseRequest,
@@ -41,6 +48,13 @@ class BearingFrequencyRequest(BaseModel):
     rolling_element_count: int = Field(ge=3, le=200)
     contact_angle_deg: float = Field(ge=0, lt=90)
     shaft_speed_rpm: float = Field(gt=0)
+
+
+class MeshGenerationRequest(BaseModel):
+    diameter_m: float = Field(gt=0, le=2.0)
+    length_m: float = Field(gt=0, le=20.0)
+    target_size_m: float = Field(gt=0, le=0.25)
+    mesh_format: str = Field(default="msh", pattern="^(msh|neu)$")
 
 
 class VibrationAnalysisRequest(BaseModel):
@@ -381,6 +395,42 @@ async def mesh_inspect(file: Annotated[UploadFile, File()]) -> dict[str, Any]:
     finally:
         await file.close()
 
+
+@app.post("/api/v1/mesh/generate")
+def mesh_generate(payload: MeshGenerationRequest) -> FileResponse:
+    """Generate a straight circular pipe mesh with named CFD boundary zones."""
+    temporary_directory = tempfile.mkdtemp(prefix="bearing-toolkit-mesh-")
+    extension = payload.mesh_format
+    output_path = Path(temporary_directory) / f"circular-pipe.{extension}"
+    config = CircularPipeMeshConfig(
+        passage=CircularOilFeedPassage(diameter_m=payload.diameter_m, length_m=payload.length_m),
+        target_size_m=payload.target_size_m,
+    )
+    try:
+        result = (
+            generate_circular_pipe_mesh(config, output_path)
+            if extension == "msh"
+            else generate_circular_pipe_neutral_mesh(config, output_path)
+        )
+        if result.volume_element_count <= 0 or not output_path.is_file():
+            raise RuntimeError("Gmsh did not produce a non-empty volume mesh.")
+        return FileResponse(
+            path=output_path,
+            filename=output_path.name,
+            media_type="application/octet-stream",
+            background=BackgroundTask(shutil.rmtree, temporary_directory, ignore_errors=True),
+            headers={
+                "X-Mesh-Node-Count": str(result.node_count),
+                "X-Mesh-Volume-Element-Count": str(result.volume_element_count),
+                "X-Mesh-Format": extension,
+            },
+        )
+    except ImportError as exc:
+        shutil.rmtree(temporary_directory, ignore_errors=True)
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except (ValueError, RuntimeError) as exc:
+        shutil.rmtree(temporary_directory, ignore_errors=True)
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 @app.post("/api/v1/mesh/refinement-plan")
 def mesh_refinement_plan(payload: RefinementPlanRequest) -> dict[str, Any]:
