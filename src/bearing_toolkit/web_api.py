@@ -69,6 +69,9 @@ def api_info() -> dict[str, Any]:
         "available_calculations": [
             "bearing-characteristic-frequencies",
             "vibration-time-and-frequency-domain-analysis",
+            "envelope-demodulation-and-envelope-spectrum",
+            "welch-power-spectral-density-and-spectral-features",
+            "frequency-band-rms-and-constant-speed-order-spectrum",
         ],
         "solver_execution": "not exposed by this API",
     }
