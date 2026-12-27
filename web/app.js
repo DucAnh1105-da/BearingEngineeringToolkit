@@ -345,6 +345,367 @@
     vibrationMessage.textContent = "No signal loaded.";
   }, 0));
 
+
+  // CFD and mesh workspaces
+  const apiRequest = async (path, options = {}) => {
+    if (!apiBase) throw new Error("Python API is not connected.");
+    const response = await fetch(apiBase.replace(/\/$/, "") + path, options);
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.detail || "HTTP " + response.status);
+    return payload;
+  };
+  const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[char]);
+  const numberText = (value, digits = 4) =>
+    value === null || value === undefined || !Number.isFinite(Number(value))
+      ? "—" : Number(value).toLocaleString(undefined, {maximumFractionDigits:digits});
+  const renderMetricGrid = (id, items) => {
+    document.getElementById(id).innerHTML = items.map(([label, value]) =>
+      '<div><small>' + label + '</small><strong>' + value + '</strong></div>'
+    ).join("");
+  };
+
+  const pipeForm = document.getElementById("cfd-pipe-form");
+  pipeForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = pipeForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      const data = Object.fromEntries(new FormData(pipeForm).entries());
+      for (const key of Object.keys(data)) data[key] = Number(data[key]);
+      const result = await apiRequest("/api/v1/cfd/pipe/analyze", {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)
+      });
+      renderMetricGrid("cfd-pipe-results", [
+        ["REYNOLDS", numberText(result.reynolds_number, 1)],
+        ["PRESSURE DROP", result.pressure_drop_pa === null ? "Outside laminar range" : numberText(result.pressure_drop_pa, 3) + " Pa"],
+        ["MEAN VELOCITY", numberText(result.mean_velocity_m_s, 5) + " m/s"]
+      ]);
+      document.getElementById("cfd-pipe-assumptions").textContent =
+        result.model + " · " + result.assumptions.join(" ");
+      document.getElementById("cfd-pipe-message").textContent =
+        result.warning || "Laminar correlation is applicable under the configured Reynolds screening limit.";
+      setApiStatus(true, "Connected · CFD pipe benchmark");
+    } catch (error) {
+      document.getElementById("cfd-pipe-message").textContent = "Analysis failed: " + error.message;
+    } finally { button.disabled = false; }
+  });
+
+  const gapForm = document.getElementById("cfd-gap-form");
+  gapForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = gapForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      const data = Object.fromEntries(new FormData(gapForm).entries());
+      for (const key of Object.keys(data)) data[key] = Number(data[key]);
+      const result = await apiRequest("/api/v1/cfd/rotating-gap/analyze", {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)
+      });
+      renderMetricGrid("cfd-gap-results", [
+        ["WALL SHEAR", numberText(result.wall_shear_stress_pa, 3) + " Pa"],
+        ["VISCOUS POWER", numberText(result.estimated_viscous_power_w, 4) + " W"],
+        ["GAP REYNOLDS", numberText(result.gap_reynolds_number, 2)]
+      ]);
+      document.getElementById("cfd-gap-assumptions").textContent =
+        result.model + " · " + result.assumptions.join(" ");
+      document.getElementById("cfd-gap-message").textContent = result.warning;
+      setApiStatus(true, "Connected · rotating gap estimate");
+    } catch (error) {
+      document.getElementById("cfd-gap-message").textContent = "Analysis failed: " + error.message;
+    } finally { button.disabled = false; }
+  });
+
+  const caseForm = document.getElementById("cfd-case-form");
+  caseForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = caseForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      const form = new FormData(caseForm);
+      const zones = String(form.get("boundary_zones") || "").split(/\r?\n/)
+        .map(line => line.trim()).filter(Boolean).map(line => {
+          const parts = line.split(",");
+          return {name:(parts[0] || "").trim(), role:(parts[1] || "").trim()};
+        });
+      const rpm = String(form.get("rotating_wall_rpm") || "").trim();
+      const payload = {
+        case_name:String(form.get("case_name")),
+        analysis_type:String(form.get("analysis_type")),
+        flow_regime:String(form.get("flow_regime")),
+        density_kg_m3:Number(form.get("density_kg_m3")),
+        dynamic_viscosity_pa_s:Number(form.get("dynamic_viscosity_pa_s")),
+        boundary_zones:zones,
+        rotating_wall_rpm:rpm ? Number(rpm) : null,
+        energy_equation:form.has("energy_equation")
+      };
+      const result = await apiRequest("/api/v1/cfd/case/validate", {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)
+      });
+      const checks = result.checks.map(item =>
+        (item.passed ? "✓ " : "✕ ") + item.name.replaceAll("_"," ")
+      ).join(" · ");
+      document.getElementById("cfd-case-result").textContent =
+        (result.ready_for_solver_review ? "Metadata checks passed. " : "Review required. ") +
+        checks + (result.warnings.length ? " · " + result.warnings.join(" ") : "");
+      setApiStatus(true, "Connected · CFD case validation");
+    } catch (error) {
+      document.getElementById("cfd-case-result").textContent = "Validation failed: " + error.message;
+    } finally { button.disabled = false; }
+  });
+
+  document.getElementById("cfd-solver-check").addEventListener("click", async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      const result = await apiRequest("/api/v1/cfd/solver/capabilities");
+      document.getElementById("cfd-solver-result").textContent =
+        "PyFluent package: " + (result.python_package_available ? "available" : "not available") +
+        ". Solver execution: disabled on hosted service. " + result.reason;
+    } catch (error) {
+      document.getElementById("cfd-solver-result").textContent = "Status check failed: " + error.message;
+    } finally { button.disabled = false; }
+  });
+
+  document.getElementById("cfd-gci-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const payload = {};
+    for (const [key, value] of form.entries()) payload[key] = Number(value);
+    try {
+      const result = await apiRequest("/api/v1/cfd/grid-convergence/analyze", {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)
+      });
+      if (!result.available) {
+        renderMetricGrid("cfd-gci-results", [
+          ["OBSERVED ORDER","—"],["FINE GRID GCI","—"],["EXTRAPOLATED φ","—"]
+        ]);
+        document.getElementById("cfd-gci-message").textContent =
+          result.convergence_type + " · " + result.note;
+        return;
+      }
+      renderMetricGrid("cfd-gci-results", [
+        ["OBSERVED ORDER", numberText(result.observed_order,3)],
+        ["FINE GRID GCI", numberText(result.fine_grid_gci_percent,4) + "%"],
+        ["EXTRAPOLATED φ", numberText(result.richardson_extrapolated_fine_result,6)]
+      ]);
+      document.getElementById("cfd-gci-message").textContent =
+        "Monotonic convergence. Medium-grid GCI: " +
+        numberText(result.medium_grid_gci_percent,4) + "% · Asymptotic ratio: " +
+        numberText(result.asymptotic_range_ratio,4) + ". " + result.note;
+      setApiStatus(true, "Connected · CFD grid convergence");
+    } catch (error) {
+      document.getElementById("cfd-gci-message").textContent = "GCI analysis failed: " + error.message;
+    }
+  });
+
+  document.getElementById("cfd-results-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const file = document.getElementById("cfd-results-file").files[0];
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    if (!file) return;
+    button.disabled = true;
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const result = await apiRequest("/api/v1/cfd/results/analyze", {method:"POST", body});
+      renderMetricGrid("cfd-results-stats", [
+        ["PRESSURE RANGE", numberText(result.pressure_pa.minimum, 1) + "–" + numberText(result.pressure_pa.maximum, 1) + " Pa"],
+        ["VELOCITY RANGE", numberText(result.velocity_magnitude_m_s.minimum, 3) + "–" + numberText(result.velocity_magnitude_m_s.maximum, 3) + " m/s"],
+        ["INLET − OUTLET ΔP", result.pressure_drop_inlet_to_outlet_pa === null ? "Zone labels needed" : numberText(result.pressure_drop_inlet_to_outlet_pa, 2) + " Pa"],
+        ["DATA ROWS", numberText(result.row_count, 0)]
+      ]);
+      const fieldCanvas = document.getElementById("cfd-field-canvas");
+      const fieldContext = fieldCanvas.getContext("2d");
+      const fieldWidth = fieldCanvas.width, fieldHeight = fieldCanvas.height;
+      fieldContext.clearRect(0, 0, fieldWidth, fieldHeight);
+      fieldContext.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--surface-2").trim() || "#1b2a3a";
+      fieldContext.fillRect(0, 0, fieldWidth, fieldHeight);
+      if (result.spatial_preview_available) {
+        const rows = result.preview;
+        const minX = Math.min(...rows.map(row => row.x_m)), maxX = Math.max(...rows.map(row => row.x_m));
+        const minY = Math.min(...rows.map(row => row.y_m)), maxY = Math.max(...rows.map(row => row.y_m));
+        const spanX = Math.max(maxX-minX,1e-12), spanY = Math.max(maxY-minY,1e-12);
+        const minP = result.pressure_pa.minimum, spanP = Math.max(result.pressure_pa.maximum-minP,1e-12);
+        rows.forEach(row => {
+          const x = 35 + (row.x_m-minX)/spanX*(fieldWidth-70);
+          const y = fieldHeight-35 - (row.y_m-minY)/spanY*(fieldHeight-70);
+          const ratio = (row.pressure_pa-minP)/spanP;
+          fieldContext.fillStyle = "hsl(" + (210-190*ratio) + " 72% 55%)";
+          fieldContext.beginPath(); fieldContext.arc(x,y,4,0,Math.PI*2); fieldContext.fill();
+          const vectorScale = Math.min(fieldWidth,fieldHeight)*.025/Math.max(result.velocity_magnitude_m_s.maximum,1e-12);
+          const dx = row.velocity_x_m_s*vectorScale, dy = -row.velocity_y_m_s*vectorScale;
+          fieldContext.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--text").trim();
+          fieldContext.lineWidth = 1; fieldContext.beginPath(); fieldContext.moveTo(x,y); fieldContext.lineTo(x+dx,y+dy); fieldContext.stroke();
+        });
+      } else {
+        fieldContext.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim();
+        fieldContext.font = "16px sans-serif"; fieldContext.textAlign = "center";
+        fieldContext.fillText("Add x_m and y_m columns to visualize sample locations and velocity vectors.", fieldWidth/2, fieldHeight/2);
+      }
+      document.getElementById("cfd-results-preview").innerHTML = result.preview.slice(0, 12).map((row, index) =>
+        '<div class="peak-row"><span>' + (index + 1) + '</span><strong>' +
+        numberText(row.pressure_pa, 1) + ' Pa</strong><span>' +
+        numberText(row.velocity_magnitude_m_s, 3) + ' m/s</span></div>'
+      ).join("");
+      document.getElementById("cfd-results-message").textContent =
+        "Processed " + result.row_count + " exported samples. " + result.limitations.join(" ");
+      setApiStatus(true, "Connected · CFD field post-processing");
+    } catch (error) {
+      document.getElementById("cfd-results-message").textContent = "Post-processing failed: " + error.message;
+    } finally { button.disabled = false; }
+  });
+
+  let meshResult = null;
+  let meshRotationX = -0.45;
+  let meshRotationY = 0.65;
+  let meshZoom = 1;
+  const meshCanvas = document.getElementById("mesh-canvas");
+  const meshContext = meshCanvas.getContext("2d");
+  function drawMesh() {
+    const ctx = meshContext;
+    const width = meshCanvas.width, height = meshCanvas.height;
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--surface-2").trim() || "#1b2a3a";
+    ctx.fillRect(0, 0, width, height);
+    if (!meshResult) {
+      ctx.fillStyle = "#91a1b3"; ctx.font = "18px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("Upload a mesh file to inspect the geometry", width/2, height/2);
+      return;
+    }
+    const points = meshResult.preview.points;
+    const cells = meshResult.preview.cells;
+    if (!points.length) return;
+    const mins = [0,1,2].map(axis => Math.min(...points.map(p => p[axis])));
+    const maxs = [0,1,2].map(axis => Math.max(...points.map(p => p[axis])));
+    const center = mins.map((v, i) => (v + maxs[i]) / 2);
+    const span = Math.max(...maxs.map((v, i) => v - mins[i]), 1e-12);
+    const cosY = Math.cos(meshRotationY), sinY = Math.sin(meshRotationY);
+    const cosX = Math.cos(meshRotationX), sinX = Math.sin(meshRotationX);
+    const projected = points.map(point => {
+      const x = (point[0]-center[0])/span, y = (point[1]-center[1])/span, z = (point[2]-center[2])/span;
+      const rx = x*cosY - z*sinY, rz = x*sinY + z*cosY;
+      const ry = y*cosX - rz*sinX, depth = y*sinX + rz*cosX;
+      const perspective = 2.6 / (2.6 + depth);
+      return {x:width/2 + rx*width*.72*meshZoom*perspective, y:height/2 - ry*height*.72*meshZoom*perspective, depth};
+    });
+    const edges = {
+      tetra:[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],
+      tetra10:[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],
+      triangle:[[0,1],[1,2],[2,0]],
+      triangle6:[[0,1],[1,2],[2,0]],
+      quad:[[0,1],[1,2],[2,3],[3,0]],
+      hexahedron:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]],
+      wedge:[[0,1],[1,2],[2,0],[3,4],[4,5],[5,3],[0,3],[1,4],[2,5]],
+      pyramid:[[0,1],[1,2],[2,3],[3,0],[0,4],[1,4],[2,4],[3,4]]
+    };
+    ctx.lineWidth = 1.15; ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#75d4bc";
+    ctx.globalAlpha = .72; ctx.beginPath();
+    cells.forEach(cell => {
+      const ids = cell.nodes, pairs = edges[cell.type] || (ids.length === 3 ? edges.triangle : edges.tetra);
+      pairs.forEach(([a,b]) => {
+        if (ids[a] === undefined || ids[b] === undefined) return;
+        const p = projected[ids[a]], q = projected[ids[b]];
+        if (!p || !q) return;
+        ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y);
+      });
+    });
+    ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#91a1b3";
+    ctx.font = "12px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(meshResult.format.toUpperCase() + " · " + meshResult.element_count + " elements · preview", 18, 25);
+  }
+  let meshDragging = false, meshLastX = 0, meshLastY = 0;
+  meshCanvas.addEventListener("pointerdown", event => {
+    meshDragging = true; meshLastX = event.clientX; meshLastY = event.clientY;
+    meshCanvas.setPointerCapture(event.pointerId);
+  });
+  meshCanvas.addEventListener("pointermove", event => {
+    if (!meshDragging) return;
+    meshRotationY += (event.clientX - meshLastX) * .009;
+    meshRotationX += (event.clientY - meshLastY) * .009;
+    meshLastX = event.clientX; meshLastY = event.clientY; drawMesh();
+  });
+  meshCanvas.addEventListener("pointerup", () => meshDragging = false);
+  meshCanvas.addEventListener("pointercancel", () => meshDragging = false);
+  meshCanvas.addEventListener("wheel", event => {
+    event.preventDefault(); meshZoom = Math.max(.3, Math.min(4, meshZoom * (event.deltaY < 0 ? 1.1 : .9))); drawMesh();
+  }, {passive:false});
+  document.getElementById("mesh-view-reset").addEventListener("click", () => {
+    meshRotationX = -.45; meshRotationY = .65; meshZoom = 1; drawMesh();
+  });
+  document.getElementById("mesh-upload-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const file = document.getElementById("mesh-file").files[0];
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    if (!file) return;
+    button.disabled = true; document.getElementById("mesh-message").textContent = "Uploading and inspecting mesh…";
+    try {
+      const body = new FormData(); body.append("file", file);
+      meshResult = await apiRequest("/api/v1/mesh/inspect", {method:"POST", body});
+      renderMetricGrid("mesh-summary", [
+        ["NODES", numberText(meshResult.node_count,0)],
+        ["ELEMENTS", numberText(meshResult.element_count,0)],
+        ["CELL TYPES", Object.keys(meshResult.cell_counts).join(", ")]
+      ]);
+      const q = meshResult.quality;
+      renderMetricGrid("mesh-quality-stats", [
+        ["MIN QUALITY", numberText(q.minimum,4)],
+        ["MEAN QUALITY", numberText(q.mean,4)],
+        ["MAX ASPECT RATIO", numberText(q.aspect_ratio_max,3)]
+      ]);
+      document.getElementById("mesh-quality-hist").innerHTML = q.quality_histogram.length
+        ? q.quality_histogram.map(bin => '<div class="mesh-hist-row"><span>' +
+          bin.lower.toFixed(1) + '–' + bin.upper.toFixed(1) + '</span><div class="mesh-hist-track"><i style="width:' +
+          (bin.count / Math.max(...q.quality_histogram.map(item => item.count),1) * 100).toFixed(1) +
+          '%"></i></div><b>' + bin.count + '</b></div>').join("")
+        : '<div class="chart-empty">No supported triangle/tetra quality elements found.</div>';
+      document.getElementById("mesh-quality-note").textContent = q.definition + " " + meshResult.limitations.join(" ");
+      const groups = Object.entries(meshResult.physical_groups);
+      document.getElementById("mesh-groups").innerHTML = groups.length
+        ? groups.map(([name, group]) => '<div class="peak-row"><strong>' + escapeHtml(name) + '</strong><span>tag ' + group.physical_tag + '</span><span>dim ' + group.dimension + '</span></div>').join("")
+        : '<div class="chart-empty">No physical group metadata in this mesh.</div>';
+      const bounds = meshResult.bounds_m_or_model_units;
+      document.getElementById("mesh-bounds").innerHTML = ["X","Y","Z"].map((axis,i) =>
+        '<div class="peak-row"><strong>' + axis + '</strong><span>' + numberText(bounds.min[i],5) +
+        '</span><span>to ' + numberText(bounds.max[i],5) + '</span></div>').join("");
+      document.getElementById("mesh-view-info").textContent =
+        meshResult.preview.truncated ? "Bounded preview · not all elements shown" : "Complete preview";
+      drawMesh();
+      document.getElementById("mesh-message").textContent =
+        "Mesh inspected: " + file.name + ". Coordinate units are preserved from the source file.";
+      setApiStatus(true, "Connected · mesh inspection");
+    } catch (error) {
+      meshResult = null; drawMesh();
+      document.getElementById("mesh-message").textContent = "Mesh inspection failed: " + error.message;
+    } finally { button.disabled = false; }
+  });
+  drawMesh();
+
+  document.getElementById("mesh-refinement-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const payload = {};
+    for (const [key, value] of form.entries()) payload[key] = value === "" ? null : Number(value);
+    try {
+      const result = await apiRequest("/api/v1/mesh/refinement-plan", {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)
+      });
+      const levels = result.levels.map(level =>
+        '<div class="peak-row"><strong>Level ' + level.level + '</strong><span>' +
+        numberText(level.characteristic_size_m,6) + ' m</span><span>~' +
+        numberText(level.estimated_3d_element_count_factor,1) + '× cells</span></div>'
+      ).join("");
+      document.getElementById("mesh-refinement-result").innerHTML =
+        levels + (result.first_layer_height_m ? '<div class="peak-row"><strong>First layer</strong><span>' +
+        numberText(result.first_layer_height_m,8) + ' m</span><span>from y+</span></div>' : "");
+      setApiStatus(true, "Connected · mesh refinement plan");
+    } catch (error) {
+      document.getElementById("mesh-refinement-result").textContent = "Plan failed: " + error.message;
+    }
+  });
+
   const initialPage = location.hash.slice(1);
   navigate(pages.includes(initialPage) ? initialPage : "dashboard");
   if (!apiBase) setApiStatus(false, "Browser mode · API not connected");

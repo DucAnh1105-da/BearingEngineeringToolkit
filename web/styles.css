@@ -42,3 +42,39 @@
 .feature-grid strong{display:block;margin-top:6px;font:600 13px 'DM Mono',monospace;overflow-wrap:anywhere}
 #order-panel .spectrum-chart{min-height:190px}
 @media(max-width:760px){.feature-grid{grid-template-columns:1fr}.compact-fields{grid-template-columns:1fr 1fr}}
+
+
+/* CFD and mesh workspaces */
+select,textarea{font:inherit;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:10px;width:100%;outline:none}
+select:focus,textarea:focus,input:focus{border-color:var(--accent)}
+textarea{resize:vertical;line-height:1.55;font:11px 'DM Mono',monospace}
+.cfd-case-form{display:grid;gap:14px}
+.cfd-case-form label{display:grid;gap:7px;color:var(--muted);font-size:10px;font-weight:600}
+.cfd-case-form input:not([type=checkbox]){width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:10px;outline:none}
+.inline-check{display:flex!important;align-items:center;grid-template-columns:auto 1fr;justify-content:start;gap:9px}
+.inline-check input{accent-color:var(--accent)}
+.upload-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.upload-row input[type=file]{min-width:220px;flex:1;color:var(--muted);font-size:11px}
+.upload-row input::file-selector-button{border:1px solid var(--border);border-radius:5px;padding:9px 12px;margin-right:10px;background:var(--surface-2);color:var(--text);cursor:pointer}
+.mesh-viewer-wrap{margin-top:16px}
+.mesh-canvas-shell{position:relative;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:var(--surface-2)}
+#mesh-canvas{display:block;width:100%;height:auto;aspect-ratio:5/3;touch-action:none;cursor:grab}
+#mesh-canvas:active{cursor:grabbing}
+.mesh-view-hint{position:absolute;right:12px;bottom:10px;padding:6px 8px;border-radius:5px;background:color-mix(in srgb,var(--bg) 85%,transparent);color:var(--muted);font-size:9px;pointer-events:none}
+.mesh-view-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;color:var(--muted);font-size:10px}
+.mesh-histogram{display:grid;gap:8px;margin-top:13px}
+.mesh-hist-row{display:grid;grid-template-columns:72px minmax(40px,1fr) 48px;align-items:center;gap:10px;color:var(--muted);font:10px 'DM Mono',monospace}
+.mesh-hist-row b{text-align:right;color:var(--text);font-weight:500}
+.mesh-hist-track{height:8px;background:var(--surface-2);border-radius:5px;overflow:hidden}
+.mesh-hist-track i{display:block;height:100%;background:var(--accent);border-radius:5px}
+#mesh-groups .peak-row strong{overflow-wrap:anywhere}
+#cfd-case-result,#cfd-solver-result{margin-top:12px;line-height:1.65;overflow-wrap:anywhere}
+#cfd-results-preview{margin-top:10px}
+@media(max-width:760px){
+ .upload-row{align-items:stretch;flex-direction:column}
+ .upload-row input[type=file]{width:100%}
+ .mesh-view-controls{align-items:flex-start;flex-direction:column}
+ .mesh-hist-row{grid-template-columns:64px minmax(30px,1fr) 38px}
+}
+
+#cfd-field-canvas{display:block;width:100%;height:auto;aspect-ratio:15/7}
