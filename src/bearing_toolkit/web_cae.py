@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Mesh inspection and CFD pre/post-processing services for the web API.
 
 The module deliberately separates deterministic engineering calculations from
@@ -375,7 +376,6 @@ def validate_cfd_case(payload: CfdCaseRequest) -> dict[str, Any]:
             payload.rotating_wall_rpm is not None
             if "rotating_wall" in roles else True
         )},
-        {"name": "energy_model_review", "passed": True if payload.energy_equation else False},
     ]
     warnings = []
     if payload.flow_regime != "laminar":
