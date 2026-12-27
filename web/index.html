@@ -220,7 +220,6 @@ housing-wall,wall</textarea></label>
             <article class="panel"><div class="panel-heading"><div><div class="eyebrow">03 / PHYSICAL GROUPS</div><h3>Mesh metadata</h3></div></div><div id="mesh-groups" class="peak-list"><div class="chart-empty">No physical groups available.</div></div><div class="chart-title"><strong>Bounding box</strong><span>Source coordinate units</span></div><div id="mesh-bounds" class="peak-list"><div class="chart-empty">No geometry bounds available.</div></div></article>
           </div>
           <article class="panel">
-          <article class="panel">
             <div class="panel-heading"><div><div class="eyebrow">04 / GMSH MESH GENERATION</div><h3>Generate a CFD pipe mesh</h3></div><span class="status-tag">GMSH</span></div>
             <form id="mesh-generate-form" class="cfd-case-form">
               <div class="field-grid"><label>Pipe diameter <span>(m)</span><input name="diameter_m" type="number" min="0.0001" max="2" step="any" value="0.02" required></label><label>Pipe length <span>(m)</span><input name="length_m" type="number" min="0.0001" max="20" step="any" value="0.1" required></label></div>
@@ -238,7 +237,7 @@ housing-wall,wall</textarea></label>
               <button class="primary-button" type="submit">Build refinement plan</button>
             </form>
             <div id="mesh-refinement-result" class="peak-list"><div class="chart-empty">Set target sizes and refinement levels to create a study plan.</div></div>
-            <div class="notice warning">This produces sizing recommendations, not a generated mesh. Mesh generation remains a local Gmsh operation; compare solver outputs across actual meshes before claiming grid independence.</div>
+            <div class="notice warning">This produces sizing recommendations only. The current generator covers a straight circular pipe, not a complete bearing oil-film geometry. Compare solver outputs across actual meshes before claiming grid independence.</div>
           </article>
         </section>
         <section class="page-view placeholder-view" id="page-reports"><div class="placeholder-icon">▤</div><div class="eyebrow">MODULE 06 / ENGINEERING DOCUMENTATION</div><h2>Reports and evidence</h2><p>Future report browser for JSON/CSV results, solver metadata, checksums and reproducibility records.</p><div class="notice">No reports are stored or uploaded by this static frontend.</div></section>
