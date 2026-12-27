@@ -64,3 +64,18 @@ bearing calculation refer to the same operating condition and sensor location.
 ```
 
 Use at least 16 samples; the example values are illustrative, not measured bearing data.
+
+
+## Advanced vibration analyses
+
+The API also calculates:
+
+- **Envelope spectrum:** an ideal frequency-domain band-pass over the user-selected carrier band, followed by an FFT-based analytic signal (Hilbert transform), envelope magnitude, mean removal and Hann-windowed spectrum. The carrier band must lie below Nyquist. Select it based on the machine, sensor, resonance and sampling setup; the default is only a starting point.
+- **Welch PSD:** 50%-overlapped Hann-windowed segments (up to 2,048 samples) averaged into a single-sided power spectral density. Segment count and frequency resolution depend on record length.
+- **Spectral features:** amplitude-weighted spectral centroid, power-weighted RMS frequency and spectral flatness.
+- **Frequency-band RMS:** approximate RMS contributions from fixed frequency bands, truncated at Nyquist. The finite record's FFT-bin resolution limits narrow-band accuracy.
+- **Constant-speed order spectrum:** frequency bins divided by shaft frequency when shaft speed is supplied. This is a fixed-speed order axis, not computed order tracking for a changing RPM signal.
+
+Envelope demodulation is sensitive to carrier-band selection and edge effects from finite records. The ideal FFT band-pass is not a substitute for a designed analog anti-alias filter or a validated bearing-specific demodulation procedure. Welch PSD values are density estimates and should not be confused with FFT amplitude. Spectral features are descriptors, not condition thresholds. Frequency-band RMS is approximate.
+
+Variable-speed order tracking, tachometer pulse resampling, synchronous averaging, cepstrum, automated fault classification and trend alarms are not implemented.
