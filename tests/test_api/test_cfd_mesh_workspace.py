@@ -183,3 +183,45 @@ def test_cfd_field_csv_inlet_outlet_pressure_drop_and_coordinates() -> None:
     assert result["spatial_preview_available"] is True
     assert result["pressure_drop_inlet_to_outlet_pa"] == pytest.approx(20_000.0)
     assert result["preview"][0]["x_m"] == 0.0
+
+
+def test_three_grid_gci_for_monotonic_convergence() -> None:
+    from bearing_toolkit.web_cae import (
+        GridConvergenceRequest,
+        analyze_grid_convergence,
+    )
+
+    result = analyze_grid_convergence(
+        GridConvergenceRequest(
+            coarse_size_m=0.004,
+            medium_size_m=0.002,
+            fine_size_m=0.001,
+            coarse_result=105.0,
+            medium_result=101.2,
+            fine_result=100.3,
+        )
+    )
+    assert result["available"] is True
+    assert result["observed_order"] == pytest.approx(2.0, abs=0.05)
+    assert result["fine_grid_gci_percent"] > 0
+    assert result["richardson_extrapolated_fine_result"] == pytest.approx(100.0, abs=0.1)
+
+
+def test_three_grid_gci_rejects_non_monotonic_results() -> None:
+    from bearing_toolkit.web_cae import (
+        GridConvergenceRequest,
+        analyze_grid_convergence,
+    )
+
+    result = analyze_grid_convergence(
+        GridConvergenceRequest(
+            coarse_size_m=0.004,
+            medium_size_m=0.002,
+            fine_size_m=0.001,
+            coarse_result=105.0,
+            medium_result=99.0,
+            fine_result=101.0,
+        )
+    )
+    assert result["available"] is False
+    assert result["convergence_type"] == "oscillatory_or_non_monotonic"
