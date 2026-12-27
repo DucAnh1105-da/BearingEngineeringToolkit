@@ -151,6 +151,9 @@
   const vibrationForm = document.getElementById("vibration-form");
   const vibrationFile = document.getElementById("vibration-file");
   const vibrationRate = document.getElementById("vibration-rate");
+  const vibrationSpeed = document.getElementById("vibration-speed");
+  const envelopeLow = document.getElementById("envelope-low");
+  const envelopeHigh = document.getElementById("envelope-high");
   const vibrationMessage = document.getElementById("vibration-message");
 
   function parseSignalCsv(text) {
@@ -186,6 +189,30 @@
     if (!(samplingRate > 0) || !Number.isFinite(samplingRate)) throw new Error("Enter a valid positive sampling rate.");
     if (samples.length > 65536) throw new Error("Maximum supported record length is 65,536 samples.");
     return {samples, samplingRate};
+  }
+
+  function renderSignalChart(containerId, values, xKey, yKey, xLabel, yLabel) {
+    const container = document.getElementById(containerId);
+    if (!values || !values.length) {
+      container.innerHTML = '<div class="chart-empty">No data available for this analysis.</div>';
+      return;
+    }
+    const stride = Math.max(1, Math.ceil(values.length / 1600));
+    const points = values.filter((_, index) => index % stride === 0);
+    const xMax = Math.max(...points.map(point => Number(point[xKey])), 1e-12);
+    const yMax = Math.max(...points.map(point => Number(point[yKey])), 1e-12);
+    const width = 760, height = 210, left = 54, right = 14, top = 12, bottom = 34;
+    const coords = points.map(point => {
+      const x = left + Number(point[xKey]) / xMax * (width - left - right);
+      const y = top + (1 - Number(point[yKey]) / yMax) * (height - top - bottom);
+      return x.toFixed(1) + "," + y.toFixed(1);
+    }).join(" ");
+    container.innerHTML = '<svg viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="' + xLabel + ' versus ' + yLabel + '">' +
+      '<line x1="' + left + '" y1="' + (height-bottom) + '" x2="' + (width-right) + '" y2="' + (height-bottom) + '" class="spectrum-axis"/>' +
+      '<polyline points="' + coords + '" class="spectrum-line" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<text x="' + left + '" y="' + (height-9) + '" class="spectrum-label">0</text>' +
+      '<text x="' + (width-right) + '" y="' + (height-9) + '" text-anchor="end" class="spectrum-label">' + xMax.toPrecision(4) + ' ' + xLabel + '</text>' +
+      '<text x="5" y="13" class="spectrum-label">' + yMax.toPrecision(3) + '</text></svg>';
   }
 
   function renderVibration(result) {
@@ -247,6 +274,23 @@
     document.getElementById("vibration-peaks").innerHTML = peaks.length ? peaks.map((peak, index) =>
       '<div class="peak-row"><span>' + (index + 1) + '</span><strong>' + peak.frequency_hz.toFixed(3) + ' Hz</strong><span>' + peak.amplitude.toPrecision(4) + '</span></div>'
     ).join("") : '<div class="chart-empty">No distinct non-DC spectral peaks detected.</div>';
+    const envelope = result.envelope_analysis;
+    document.getElementById("envelope-note").textContent = envelope.note + " · Carrier band " +
+      envelope.band_hz[0].toFixed(1) + "–" + envelope.band_hz[1].toFixed(1) + " Hz";
+    renderSignalChart("envelope-spectrum", envelope.spectrum, "frequency_hz", "amplitude", "Hz", "Amplitude");
+    document.getElementById("envelope-peaks").innerHTML = envelope.dominant_peaks.length
+      ? envelope.dominant_peaks.map((peak, index) => '<div class="peak-row"><span>' + (index+1) + '</span><strong>' + peak.frequency_hz.toFixed(3) + ' Hz</strong><span>' + peak.amplitude.toPrecision(4) + '</span></div>').join("")
+      : '<div class="chart-empty">No envelope peaks detected or carrier band is unavailable.</div>';
+    renderSignalChart("vibration-psd", result.welch_psd, "frequency_hz", "power_spectral_density", "Hz", "PSD");
+    const features = result.spectral_features;
+    document.getElementById("spectral-features").innerHTML =
+      '<div><small>SPECTRAL CENTROID</small><strong>' + features.centroid_hz.toFixed(3) + ' Hz</strong></div>' +
+      '<div><small>RMS FREQUENCY</small><strong>' + features.rms_frequency_hz.toFixed(3) + ' Hz</strong></div>' +
+      '<div><small>SPECTRAL FLATNESS</small><strong>' + features.flatness.toFixed(5) + '</strong></div>';
+    document.getElementById("vibration-band-rms").innerHTML = result.band_rms.length
+      ? result.band_rms.map((band, index) => '<div class="peak-row"><span>' + (index+1) + '</span><strong>' + band.band_hz[0].toFixed(0) + '–' + band.band_hz[1].toFixed(0) + ' Hz</strong><span>' + band.rms.toPrecision(4) + '</span></div>').join("")
+      : '<div class="chart-empty">No frequency bands below Nyquist.</div>';
+    renderSignalChart("vibration-order", result.order_spectrum, "order", "amplitude", "orders", "Amplitude");
   }
 
   document.getElementById("vibration-bearing-overlay").addEventListener("change", () => {
@@ -268,7 +312,13 @@
       const response = await fetch(apiBase.replace(/\/$/, "") + "/api/v1/vibration/analyze", {
         method: "POST",
         headers: {"Content-Type":"application/json", "Accept":"application/json"},
-        body: JSON.stringify({sampling_rate_hz: parsed.samplingRate, samples: parsed.samples})
+        body: JSON.stringify({
+          sampling_rate_hz: parsed.samplingRate,
+          samples: parsed.samples,
+          shaft_speed_rpm: vibrationSpeed.value ? Number(vibrationSpeed.value) : null,
+          envelope_low_hz: Number(envelopeLow.value),
+          envelope_high_hz: Number(envelopeHigh.value)
+        })
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.detail || "HTTP " + response.status);
@@ -289,6 +339,9 @@
     document.getElementById("vibration-meta").textContent = "Sample count, duration and frequency resolution will appear here.";
     document.getElementById("vibration-spectrum").innerHTML = '<div class="chart-empty">Upload a signal to calculate its FFT spectrum.</div>';
     document.getElementById("vibration-peaks").innerHTML = '<div class="chart-empty">No peaks available.</div>';
+    ["envelope-spectrum","vibration-psd","vibration-order"].forEach(id => document.getElementById(id).innerHTML = '<div class="chart-empty">Run an analysis to view results.</div>');
+    ["envelope-peaks","vibration-band-rms"].forEach(id => document.getElementById(id).innerHTML = '<div class="chart-empty">No data available.</div>');
+    document.getElementById("spectral-features").innerHTML = '<div><small>SPECTRAL CENTROID</small><strong>—</strong></div><div><small>RMS FREQUENCY</small><strong>—</strong></div><div><small>SPECTRAL FLATNESS</small><strong>—</strong></div>';
     vibrationMessage.textContent = "No signal loaded.";
   }, 0));
 
