@@ -441,7 +441,19 @@ def analyze_cfd_field_csv(filename: str, data: bytes) -> dict[str, Any]:
                 + values["velocity_y_m_s"]**2
                 + values["velocity_z_m_s"]**2
             )
-            records.append({**values, "velocity_magnitude_m_s": velocity})
+            record: dict[str, Any] = {**values, "velocity_magnitude_m_s": velocity}
+            for coordinate in ("x_m", "y_m", "z_m"):
+                if coordinate in row and row[coordinate] not in (None, ""):
+                    record[coordinate] = float(row[coordinate])
+                    if not math.isfinite(record[coordinate]):
+                        raise ValueError
+            if "boundary_role" in row and row["boundary_role"]:
+                record["boundary_role"] = row["boundary_role"].strip().lower()
+            if "temperature_k" in row and row["temperature_k"] not in (None, ""):
+                record["temperature_k"] = float(row["temperature_k"])
+                if not math.isfinite(record["temperature_k"]):
+                    raise ValueError
+            records.append(record)
         except (TypeError, ValueError, KeyError) as exc:
             raise ValueError(f"Invalid numeric CFD data on CSV row {row_number}.") from exc
     if not records:
@@ -450,6 +462,22 @@ def analyze_cfd_field_csv(filename: str, data: bytes) -> dict[str, Any]:
     velocity = np.asarray([item["velocity_magnitude_m_s"] for item in records])
     stride = max(1, math.ceil(len(records) / 1500))
     preview = records[::stride][:1500]
+    role_pressures: dict[str, list[float]] = {}
+    for record in records:
+        role = record.get("boundary_role")
+        if role in {"inlet", "outlet"}:
+            role_pressures.setdefault(role, []).append(record["pressure_pa"])
+    pressure_drop = None
+    if role_pressures.get("inlet") and role_pressures.get("outlet"):
+        pressure_drop = float(
+            np.mean(role_pressures["inlet"]) - np.mean(role_pressures["outlet"])
+        )
+    coordinates_available = all(
+        coordinate in records[0] for coordinate in ("x_m", "y_m")
+    )
+    temperature_values = [
+        record["temperature_k"] for record in records if "temperature_k" in record
+    ]
     return {
         "filename": filename,
         "row_count": len(records),
@@ -463,10 +491,19 @@ def analyze_cfd_field_csv(filename: str, data: bytes) -> dict[str, Any]:
             "maximum": float(np.max(velocity)),
             "mean": float(np.mean(velocity)),
         },
+        "pressure_drop_inlet_to_outlet_pa": pressure_drop,
+        "temperature_k": {
+            "minimum": float(min(temperature_values)),
+            "maximum": float(max(temperature_values)),
+            "mean": float(np.mean(temperature_values)),
+        } if temperature_values else None,
+        "spatial_preview_available": coordinates_available,
         "preview": preview,
         "limitations": [
             "CSV statistics describe exported samples/cells and are not volume-weighted.",
             "No spatial interpolation or contour reconstruction is performed.",
+            "Spatial preview, when coordinates are provided, is a sample scatter/vector plot only.",
+            "Pressure drop is reported only when boundary_role labels include inlet and outlet.",
             (
                 "Pressure reference and exported field locations must be "
                 "documented by the solver user."
