@@ -481,8 +481,37 @@
       renderMetricGrid("cfd-results-stats", [
         ["PRESSURE RANGE", numberText(result.pressure_pa.minimum, 1) + "–" + numberText(result.pressure_pa.maximum, 1) + " Pa"],
         ["VELOCITY RANGE", numberText(result.velocity_magnitude_m_s.minimum, 3) + "–" + numberText(result.velocity_magnitude_m_s.maximum, 3) + " m/s"],
+        ["INLET − OUTLET ΔP", result.pressure_drop_inlet_to_outlet_pa === null ? "Zone labels needed" : numberText(result.pressure_drop_inlet_to_outlet_pa, 2) + " Pa"],
         ["DATA ROWS", numberText(result.row_count, 0)]
       ]);
+      const fieldCanvas = document.getElementById("cfd-field-canvas");
+      const fieldContext = fieldCanvas.getContext("2d");
+      const fieldWidth = fieldCanvas.width, fieldHeight = fieldCanvas.height;
+      fieldContext.clearRect(0, 0, fieldWidth, fieldHeight);
+      fieldContext.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--surface-2").trim() || "#1b2a3a";
+      fieldContext.fillRect(0, 0, fieldWidth, fieldHeight);
+      if (result.spatial_preview_available) {
+        const rows = result.preview;
+        const minX = Math.min(...rows.map(row => row.x_m)), maxX = Math.max(...rows.map(row => row.x_m));
+        const minY = Math.min(...rows.map(row => row.y_m)), maxY = Math.max(...rows.map(row => row.y_m));
+        const spanX = Math.max(maxX-minX,1e-12), spanY = Math.max(maxY-minY,1e-12);
+        const minP = result.pressure_pa.minimum, spanP = Math.max(result.pressure_pa.maximum-minP,1e-12);
+        rows.forEach(row => {
+          const x = 35 + (row.x_m-minX)/spanX*(fieldWidth-70);
+          const y = fieldHeight-35 - (row.y_m-minY)/spanY*(fieldHeight-70);
+          const ratio = (row.pressure_pa-minP)/spanP;
+          fieldContext.fillStyle = "hsl(" + (210-190*ratio) + " 72% 55%)";
+          fieldContext.beginPath(); fieldContext.arc(x,y,4,0,Math.PI*2); fieldContext.fill();
+          const vectorScale = Math.min(fieldWidth,fieldHeight)*.025/Math.max(result.velocity_magnitude_m_s.maximum,1e-12);
+          const dx = row.velocity_x_m_s*vectorScale, dy = -row.velocity_y_m_s*vectorScale;
+          fieldContext.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--text").trim();
+          fieldContext.lineWidth = 1; fieldContext.beginPath(); fieldContext.moveTo(x,y); fieldContext.lineTo(x+dx,y+dy); fieldContext.stroke();
+        });
+      } else {
+        fieldContext.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim();
+        fieldContext.font = "16px sans-serif"; fieldContext.textAlign = "center";
+        fieldContext.fillText("Add x_m and y_m columns to visualize sample locations and velocity vectors.", fieldWidth/2, fieldHeight/2);
+      }
       document.getElementById("cfd-results-preview").innerHTML = result.preview.slice(0, 12).map((row, index) =>
         '<div class="peak-row"><span>' + (index + 1) + '</span><strong>' +
         numberText(row.pressure_pa, 1) + ' Pa</strong><span>' +
