@@ -259,7 +259,7 @@ The project is organized into deliverable-based milestones from analytical found
 - [x] V0.44 — Integrated CSV torque-monitor stability and analytical Couette comparison workflow
 - [x] V0.45 — Versioned JSON/CSV export for integrated rotating-wall torque validation reports
 - [x] V0.46 — Structured rotating-wall Fluent validation evidence manifest and JSON/CSV export
-- [ ] V0.47 — Live rotating-wall Fluent validation on an installed Ansys release
+- [x] V0.50 — CSV vibration analysis, time-domain condition indicators, FFT spectrum and bearing-frequency overlays\n- [ ] V0.47 — Live rotating-wall Fluent validation on an installed Ansys release
 
 ## License
 
