@@ -24,3 +24,12 @@
 #analyze-vibration:disabled{opacity:.65;cursor:wait}
 @media(max-width:1050px){.vibration-layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.peak-row{grid-template-columns:20px 1fr 80px}}
+
+.toggle-line{display:flex!important;align-items:center;gap:8px;margin:10px 0 12px!important;color:var(--muted);font-size:10px}
+.toggle-line input{width:auto!important;margin:0!important;accent-color:var(--accent)}
+.fault-marker{stroke-width:1.2;stroke-dasharray:4 3;opacity:.9}
+.fault-marker-0{stroke:var(--gold)}
+.fault-marker-1{stroke:#e28e8e}
+.fault-marker-2{stroke:#8aa9ed}
+.fault-marker-3{stroke:#b89ae8}
+.fault-label{font:9px 'DM Mono',monospace;fill:var(--text)}
