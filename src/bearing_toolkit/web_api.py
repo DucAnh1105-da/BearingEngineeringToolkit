@@ -6,6 +6,7 @@ import os
 import shutil
 import tempfile
 from pathlib import Path
+from threading import Lock
 from typing import Annotated, Any
 
 import numpy as np
@@ -13,7 +14,7 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.background import BackgroundTask
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, model_validator
 
 from bearing_toolkit import __version__
 from bearing_toolkit.core.bearing import BearingGeometry
@@ -60,6 +61,20 @@ class MeshGenerationRequest(BaseModel):
     target_size_m: float = Field(gt=0, le=0.25)
     mesh_format: str = Field(default="msh", pattern="^(msh|neu)$")
 
+    @model_validator(mode="after")
+    def validate_mesh_budget(self) -> MeshGenerationRequest:
+        estimated_elements = (
+            np.pi * (self.diameter_m / 2.0) ** 2 * self.length_m
+            / self.target_size_m**3
+            * 6.0
+        )
+        if not np.isfinite(estimated_elements) or estimated_elements > 300_000:
+            raise ValueError(
+                "Requested mesh is too fine for the hosted generator; "
+                "increase target element size to keep the estimated count below 300,000."
+            )
+        return self
+
 
 class VibrationAnalysisRequest(BaseModel):
     sampling_rate_hz: float = Field(gt=0, le=2_000_000)
@@ -67,6 +82,9 @@ class VibrationAnalysisRequest(BaseModel):
     shaft_speed_rpm: float | None = Field(default=None, gt=0, le=1_000_000)
     envelope_low_hz: float = Field(default=500.0, ge=0)
     envelope_high_hz: float = Field(default=10_000.0, gt=0)
+
+
+GMSH_GENERATION_LOCK = Lock()
 
 
 app = FastAPI(
@@ -415,11 +433,12 @@ def mesh_generate(payload: MeshGenerationRequest) -> FileResponse:
         target_size_m=payload.target_size_m,
     )
     try:
-        result = (
-            generate_circular_pipe_mesh(config, output_path)
-            if extension == "msh"
-            else generate_circular_pipe_neutral_mesh(config, output_path)
-        )
+        with GMSH_GENERATION_LOCK:
+            result = (
+                generate_circular_pipe_mesh(config, output_path)
+                if extension == "msh"
+                else generate_circular_pipe_neutral_mesh(config, output_path)
+            )
         if result.volume_element_count <= 0 or not output_path.is_file():
             raise RuntimeError("Gmsh did not produce a non-empty volume mesh.")
         return FileResponse(
