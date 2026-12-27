@@ -38,6 +38,9 @@ jobs:
           assert 'envelope_analysis' in Path("src/bearing_toolkit/web_api.py").read_text(encoding="utf-8")
           assert 'welch_psd' in Path("src/bearing_toolkit/web_api.py").read_text(encoding="utf-8")
           assert '/api/v1/mesh/inspect' in js
+          assert '/api/v1/mesh/generate' in js
+          assert 'mesh-generate-form' in html
+          assert 'mesh_format' in Path('src/bearing_toolkit/web_api.py').read_text(encoding='utf-8')
           assert '/api/v1/mesh/refinement-plan' in js
           assert '/api/v1/cfd/case/validate' in js
           assert '/api/v1/cfd/results/analyze' in js
@@ -53,7 +56,9 @@ jobs:
           python-version: "3.14"
       - name: Install API test dependencies
         run: |
+          sudo apt-get update
+          sudo apt-get install -y libglu1-mesa
           python -m pip install --upgrade pip
-          python -m pip install ".[web]" pytest
+          python -m pip install ".[web,cfd-mesh]" pytest
       - name: Test Python API adapter
         run: python -m pytest tests/test_api -q
