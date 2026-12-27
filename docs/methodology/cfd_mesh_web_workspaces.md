@@ -12,7 +12,7 @@ solution.
 
 ## Mesh workflow
 
-1. Upload a supported MSH, VTU, VTK, UNV, Abaqus INP, MED or XDMF file.
+1. Upload a supported MSH, VTU, VTK, UNV or Abaqus INP file.
 2. The API reads it with meshio, reports node/element counts, cell types, field
    physical-group metadata and coordinate bounds.
 3. The viewer renders a bounded wireframe preview. Drag rotates the model and the
