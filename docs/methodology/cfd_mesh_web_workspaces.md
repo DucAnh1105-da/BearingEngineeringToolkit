@@ -86,3 +86,15 @@ preview, exercise refinement planning and analytical calculations, validate CFD
 case metadata, and upload a small field CSV. Passing these tests validates the
 implemented API behavior; it does not validate a real Fluent solve, a production
 mesh workflow or grid independence.
+
+
+## Grid-convergence calculation
+
+The three-grid endpoint requires coarse, medium and fine characteristic sizes in
+strictly decreasing order and the corresponding scalar results. It checks for
+monotonic convergence, estimates observed order from the two refinement ratios,
+calculates a Richardson-extrapolated fine result, and reports fine/medium GCI using
+the supplied safety factor. Oscillatory or non-monotonic data are reported without
+a standard GCI value. The scalar quantity must be consistently defined and extracted
+from converged solver runs; GCI does not replace residual, conservation, mesh-quality
+or physical-model validation.
