@@ -197,8 +197,8 @@ housing-wall,wall</textarea></label>
           <div class="section-row"><div><div class="eyebrow">MODULE 05 / CAD & DISCRETIZATION</div><h2>Mesh engineering workspace</h2><p class="muted">Upload, inspect, visualize and assess mesh quality before solver use.</p></div><span class="status-tag">MESH QA</span></div>
           <article class="panel">
             <div class="panel-heading"><div><div class="eyebrow">01 / MESH IMPORT & 3D VIEWER</div><h3>Inspect mesh file</h3></div><span class="step-number">01</span></div>
-            <form id="mesh-upload-form" class="upload-row"><input id="mesh-file" type="file" accept=".msh,.vtu,.vtk,.unv,.inp,.med,.xdmf" required><button class="primary-button" type="submit">Upload & inspect</button></form>
-            <p class="form-note" id="mesh-message" role="status">Supported: Gmsh MSH, VTU, VTK, UNV, Abaqus INP, MED and XDMF. Maximum 20 MiB.</p>
+            <form id="mesh-upload-form" class="upload-row"><input id="mesh-file" type="file" accept=".msh,.vtu,.vtk,.unv,.inp" required><button class="primary-button" type="submit">Upload & inspect</button></form>
+            <p class="form-note" id="mesh-message" role="status">Supported: Gmsh MSH, VTU, VTK, UNV and Abaqus INP. Maximum 20 MiB.</p>
             <div class="mesh-viewer-wrap"><div class="mesh-canvas-shell"><canvas id="mesh-canvas" width="900" height="540" aria-label="Interactive mesh wireframe viewer"></canvas><div class="mesh-view-hint">Drag to rotate · Scroll to zoom</div></div><div class="mesh-view-controls"><button type="button" class="subtle-button" id="mesh-view-reset">Reset view</button><span id="mesh-view-info">No mesh loaded</span></div></div>
             <div class="feature-grid" id="mesh-summary"><div><small>NODES</small><strong>—</strong></div><div><small>ELEMENTS</small><strong>—</strong></div><div><small>CELL TYPES</small><strong>—</strong></div></div>
           </article>
