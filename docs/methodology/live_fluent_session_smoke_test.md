@@ -14,33 +14,25 @@ Open PowerShell in the repository and use the same Python environment in which
 the toolkit is installed.
 
 1. Confirm the Ansys 2026 R1 installation root. For PyFluent auto-discovery,
-   set \`AWP_ROOT261\` to the actual \`v261\` installation directory:
+   set **AWP_ROOT261** to the actual **v261** installation directory:
 
-   \`\`\`powershell
-   $env:AWP_ROOT261 = "C:\path\to\ANSYS\v261"
-   \`\`\`
+       $env:AWP_ROOT261 = "C:\path\to\ANSYS\v261"
 
-   Do not include the \`fluent\ntbin\win64\` subdirectory in this variable.
+   Do not include the **fluent\ntbin\win64** subdirectory in this variable.
    Use the actual installation path on this machine.
 
 2. If Fluent is not discoverable through the Ansys installation environment
    or PATH, set the executable explicitly:
 
-   \`\`\`powershell
-   $env:ANSYS_FLUENT_EXECUTABLE = "C:\path\to\fluent.exe"
-   \`\`\`
+       $env:ANSYS_FLUENT_EXECUTABLE = "C:\path\to\fluent.exe"
 
 3. Check the prerequisites:
 
-   \`\`\`powershell
-   python -m bearing_toolkit preflight
-   \`\`\`
+       python -m bearing_toolkit preflight
 
 4. Run the short-lived session test:
 
-   \`\`\`powershell
-   python examples/cfd/smoke_test_fluent_session.py --cores 1
-   \`\`\`
+       python examples/cfd/smoke_test_fluent_session.py --cores 1
 
 The script prints the Python/PyFluent/Fluent versions, whether the server is
 healthy, and whether any common license environment-variable names were
@@ -53,18 +45,18 @@ launch attempt determines whether this environment can start Fluent.
 
 A successful run must show:
 
-- \`RESULT: PASS\`
+- **RESULT: PASS**
 - a non-empty Fluent product version
-- \`server_healthy: true\`
-- \`solver_iterations_run: 0\`
-- \`Fluent session closed.\`
+- **server_healthy: true**
+- **solver_iterations_run: 0**
+- **Fluent session closed.**
 
 Record the complete terminal output with the Python version, PyFluent version,
 Fluent version, OS, and run date when attaching evidence to M7.3. Do not include
 license values, credentials, or other secrets.
 
 If launch fails, preserve the exception type and message. Common causes include
-an incorrect \`AWP_ROOT261\`, a Fluent executable that is not discoverable,
+an incorrect **AWP_ROOT261**, a Fluent executable that is not discoverable,
 incompatible Python/PyFluent/Fluent versions, and unavailable license access.
 A successful process launch alone does not prove that a mesh imports or that a
 CFD solution is physically valid.
