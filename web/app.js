@@ -468,6 +468,38 @@
     } finally { button.disabled = false; }
   });
 
+  document.getElementById("cfd-gci-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const payload = {};
+    for (const [key, value] of form.entries()) payload[key] = Number(value);
+    try {
+      const result = await apiRequest("/api/v1/cfd/grid-convergence/analyze", {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)
+      });
+      if (!result.available) {
+        renderMetricGrid("cfd-gci-results", [
+          ["OBSERVED ORDER","—"],["FINE GRID GCI","—"],["EXTRAPOLATED φ","—"]
+        ]);
+        document.getElementById("cfd-gci-message").textContent =
+          result.convergence_type + " · " + result.note;
+        return;
+      }
+      renderMetricGrid("cfd-gci-results", [
+        ["OBSERVED ORDER", numberText(result.observed_order,3)],
+        ["FINE GRID GCI", numberText(result.fine_grid_gci_percent,4) + "%"],
+        ["EXTRAPOLATED φ", numberText(result.richardson_extrapolated_fine_result,6)]
+      ]);
+      document.getElementById("cfd-gci-message").textContent =
+        "Monotonic convergence. Medium-grid GCI: " +
+        numberText(result.medium_grid_gci_percent,4) + "% · Asymptotic ratio: " +
+        numberText(result.asymptotic_range_ratio,4) + ". " + result.note;
+      setApiStatus(true, "Connected · CFD grid convergence");
+    } catch (error) {
+      document.getElementById("cfd-gci-message").textContent = "GCI analysis failed: " + error.message;
+    }
+  });
+
   document.getElementById("cfd-results-form").addEventListener("submit", async event => {
     event.preventDefault();
     const file = document.getElementById("cfd-results-file").files[0];
