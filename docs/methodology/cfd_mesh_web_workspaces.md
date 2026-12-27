@@ -21,6 +21,9 @@ solution.
    quality descriptors. A histogram is returned for supported cells.
 5. The refinement planner proposes a sequence of global characteristic sizes.
    Optional first-layer height is estimated from the formula y1 = y_plus * nu / u_tau.
+4. The Gmsh generation endpoint creates a straight circular pipe volume mesh in MSH
+   or GAMBIT Neutral format, with named inlet, outlet, wall and fluid groups. The
+   browser downloads the generated file; it can then be uploaded for inspection.
 
 The quality descriptors are not substitutes for solver-specific skewness,
 orthogonal quality, scaled Jacobian or high-order element Jacobian checks. Hexahedra,
@@ -28,7 +31,7 @@ prisms, pyramids and other unsupported cells are counted but are not assigned
 invented quality values. File coordinates retain their original units.
 
 Uploads are limited to 20 MiB and previews are bounded to 2,500 nodes and 3,500
-elements. The API does not persist uploaded meshes.
+elements. The API does not persist uploaded meshes. Generated mesh files are held in a temporary directory and removed after the response is sent.
 
 ## CFD workflow
 
@@ -72,6 +75,7 @@ reference and field location (cell or node) must be documented by the solver exp
 ## API endpoints
 
 - POST /api/v1/mesh/inspect — multipart mesh upload.
+- POST /api/v1/mesh/generate — generate a circular-pipe MSH or GAMBIT Neutral mesh.
 - POST /api/v1/mesh/refinement-plan — mesh sizing and optional first-layer plan.
 - POST /api/v1/cfd/pipe/analyze — laminar pipe reference calculation.
 - POST /api/v1/cfd/rotating-gap/analyze — narrow-gap Couette estimate.
@@ -98,3 +102,12 @@ the supplied safety factor. Oscillatory or non-monotonic data are reported witho
 a standard GCI value. The scalar quantity must be consistently defined and extracted
 from converged solver runs; GCI does not replace residual, conservation, mesh-quality
 or physical-model validation.
+
+
+## Generated mesh scope
+
+The first browser-driven generator is intentionally limited to a straight circular
+pipe. It is suitable for exercising the Gmsh-to-Fluent mesh path and boundary-zone
+naming, not for representing a complete bearing lubricant domain. The endpoint caps
+diameter, length and target size, but users must still inspect mesh convergence,
+near-wall resolution and Fluent import compatibility on their own solver installation.
