@@ -190,7 +190,7 @@ housing-wall,wall</textarea></label>
             <form id="cfd-results-form" class="upload-row"><input id="cfd-results-file" type="file" accept=".csv,text/csv" required><button class="primary-button" type="submit">Analyze results</button></form>
             <p class="form-note" id="cfd-results-message" role="status">No solver field data loaded.</p>
             <div class="feature-grid" id="cfd-results-stats"><div><small>PRESSURE RANGE</small><strong>—</strong></div><div><small>VELOCITY RANGE</small><strong>—</strong></div><div><small>DATA ROWS</small><strong>—</strong></div></div>
-            <div class="chart-title"><strong>Exported field samples</strong><span>Pressure and velocity magnitude</span></div><div id="cfd-results-preview" class="peak-list"><div class="chart-empty">Upload solver-exported CSV to inspect the field statistics.</div></div>
+            <div class="chart-title"><strong>Spatial sample map</strong><span>Optional x_m / y_m columns · velocity vectors</span></div><div class="mesh-canvas-shell"><canvas id="cfd-field-canvas" width="900" height="420" aria-label="CFD exported field sample map"></canvas></div><div class="chart-title"><strong>Exported field samples</strong><span>Pressure and velocity magnitude</span></div><div id="cfd-results-preview" class="peak-list"><div class="chart-empty">Upload solver-exported CSV to inspect the field statistics.</div></div>
           </article>
         </section>
         <section class="page-view" id="page-mesh">
