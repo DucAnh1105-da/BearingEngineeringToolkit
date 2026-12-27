@@ -58,7 +58,7 @@ class BearingFrequencyRequest(BaseModel):
 class MeshGenerationRequest(BaseModel):
     diameter_m: float = Field(gt=0, le=2.0)
     length_m: float = Field(gt=0, le=20.0)
-    target_size_m: float = Field(gt=0, le=0.25)
+    target_size_m: float = Field(gt=1e-5, le=0.25)
     mesh_format: str = Field(default="msh", pattern="^(msh|neu)$")
 
     @model_validator(mode="after")
