@@ -570,7 +570,7 @@ def analyze_grid_convergence(payload: GridConvergenceRequest) -> dict[str, Any]:
 
     def residual(order: float) -> float:
         numerator = ratio_21**order - 1.0
-        denominator = ratio_32**order - 1.0
+        denominator = 1.0 - ratio_32**(-order)
         return numerator / denominator - observed_ratio
 
     lower, upper = 0.01, 10.0
